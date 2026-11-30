@@ -1,41 +1,52 @@
+"""The Heating Coil Controller
+Author: Jozef Moravcik
+email: jozef.moravcik@moravcik.eu
+
+heating_coil_controller.py
+
+Coordinator for Heating Coil Controller.
+"""
 from __future__ import annotations
-"""The Heating Coil Controller"""
-"""Author: Jozef Moravcik"""
-"""email: jozef.moravcik@moravcik.eu"""
 
-""" heating_coil_controller.py """
-
-"""Coordinator for Heating Coil Controller."""
-
-from datetime import timedelta
 import logging
-import struct
 import dataclasses
-import json
-import asyncio
 import time
 import math
 
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 #from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
-from homeassistant.const import STATE_ON, STATE_OFF, STATE_UNKNOWN, STATE_UNAVAILABLE, STATE_OK, STATE_PROBLEM
+from homeassistant.const import STATE_OFF, STATE_UNKNOWN, STATE_UNAVAILABLE
 from .const import *
 from .heating_coil_power_automation import HeatingCoilPowerAutomation
+from .helpers import (
+    get_all_entry_data,
+    get_entry_data,
+    get_modbus_node_instance,
+    get_shared_data,
+    get_slave_entry_ids,
+)
 
 LOGGER = logging.getLogger(__name__)
 
-class Heating_Coil_Controller_Instance:
+class HeatingCoilControllerInstance:
 
     def __init__(self) -> None:
 #        self._Data = self.Data()
         self.settings = self.Settings()
         self._is_running = False
+        self._immediate_update_pending = False  # požiadavka na okamžitý cyklus prišla počas behu
         self._first_cycle_done = False  # Ochrana prvého cyklu – preskočiť total power limit
         self._power_automation = HeatingCoilPowerAutomation()
         self._ramp_cancel_callback = None  # Cancel handle pre naplánovaný ramp callback
         self._last_dac_count: int | None = None  # Posledná odoslaná DAC hodnota (pre deduplikáciu)
+        self._warned_keys: set[str] = set()  # senzory/vstupy, ktorých výpadok už bol zalogovaný
+        self._dac_problem: str | None = None  # posledný problém so zápisom do DAC (log len raz)
+        self._last_dac_write_time: float = 0.0  # monotonic time of the last successful DAC write
+        self._shutdown: bool = False  # set on unload / HA stop – controller no longer runs
+        self._thermal_sensor_unavailable_since: float | None = None  # monotonic time since the thermal sensor is unusable
         self._prev_solar_w: float | None = None  # Predchádzajúca hodnota solárneho senzora [W] pre nezávislú detekciu
         self._prev_solar_w_s2: float | None = None  # Predchádzajúca hodnota solárneho senzora [W] pre Strategy 2
         self._was_enabled: bool = False  # Predchádzajúci stav enable switcha pre detekciu OFF→ON
@@ -50,17 +61,11 @@ class Heating_Coil_Controller_Instance:
             ENTITY_ENABLE: None,
             ENTITY_MAX_POWER: None,
             ENTITY_THERMAL_PROTECTION_ACTIVE: False,
+            ENTITY_BATTERY_CHARGING_STALLED: False,
         }
 
         # Stav bezpečnostnej poistky – interná premenná
         self._thermal_protection_active: bool = False
-
-        # Entity ID budú nastavené po nastavení entry_id
-        self.SENSOR_ENTITY_OUTPUT_POWER_PERCENT = None
-        self.SENSOR_ENTITY_OUTPUT_POWER_KW = None
-        self.SWITCH_ENTITY_ENABLE = None
-        self.SWITCH_ENTITY_ONLY_USE_POWER_ABOVE_EXPORT_LIMIT = None
-        self.NUMBER_ENTITY_MAX_POWER = None
 
         # Virtualne operacne premenne pre sensory
         self.output_power_percent = None
@@ -69,18 +74,15 @@ class Heating_Coil_Controller_Instance:
         self.max_power = None
         self._requested_power_percent: float = 0.0  # požadovaný výkon pred aplikáciou total power limitu
     
-    def setup_entity_ids(self):
-        """Setup entity IDs after entry_id is set."""
-        if self._entry_id:
-            from .const import sanitize_device_name
-            device_name_sanitized = sanitize_device_name(self.settings.device_name)
-            
-            self.SENSOR_ENTITY_OUTPUT_POWER_PERCENT = f"sensor.{device_name_sanitized}_{ENTITY_OUTPUT_POWER_PERCENT}"
-            self.SENSOR_ENTITY_OUTPUT_POWER_KW = f"sensor.{device_name_sanitized}_{ENTITY_OUTPUT_POWER_KW}"
-            self.SWITCH_ENTITY_ENABLE = f"switch.{device_name_sanitized}_{ENTITY_ENABLE}"
-            self.SWITCH_ENTITY_ONLY_USE_POWER_ABOVE_EXPORT_LIMIT = f"switch.{device_name_sanitized}_{ENTITY_ONLY_USE_POWER_ABOVE_EXPORT_LIMIT}"
-            self.NUMBER_ENTITY_MAX_POWER = f"number.{device_name_sanitized}_{ENTITY_MAX_POWER}"
-    
+    @property
+    def SWITCH_ENTITY_ENABLE(self) -> str | None:
+        """Entity ID of the ON/OFF switch of this coil (resolved from the entity registry)."""
+        if self.hass is None or self._entry_id is None:
+            return None
+        return er.async_get(self.hass).async_get_entity_id(
+            "switch", DOMAIN, f"{self._entry_id}_{ENTITY_ENABLE}"
+        )
+
     def close_modbus_client(self):
         """Zatvorí Modbus klienta – deleguje na referovaný Modbus Node."""
         modbus_node = self._get_modbus_node()
@@ -91,8 +93,7 @@ class Heating_Coil_Controller_Instance:
         """Vráti ModbusNodeInstance pre tento Heating Coil."""
         if self.hass is None or self._entry_id is None:
             return None
-        from . import get_modbus_node_instance
-        entry_data = self.hass.data.get(DOMAIN, {}).get(self._entry_id, {})
+        entry_data = get_entry_data(self.hass, self._entry_id)
         modbus_node_entry_id = entry_data.get(CONF_MODBUS_NODE_ENTRY_ID, "")
         if not modbus_node_entry_id:
             return None
@@ -102,14 +103,14 @@ class Heating_Coil_Controller_Instance:
         """Vráti inštanciu Master Heating Coil pre tento slave.
 
         Returns:
-            Heating_Coil_Controller_Instance mastera alebo None ak nemá mastera.
+            HeatingCoilControllerInstance mastera alebo None ak nemá mastera.
         """
         if self.hass is None or self._entry_id is None:
             return None
         if self.settings.master_heating_coil_id == DEFAULT_MASTER_HEATING_COIL_ID:
             return None
 
-        domain_data = self.hass.data.get(DOMAIN, {})
+        domain_data = get_all_entry_data(self.hass)
         master_data = domain_data.get(self.settings.master_heating_coil_id, {})
         if not isinstance(master_data, dict):
             return None
@@ -119,17 +120,16 @@ class Heating_Coil_Controller_Instance:
         """Vráti zoznam inštancií Slave Heating Coil pre tohto mastera.
 
         Returns:
-            list[Heating_Coil_Controller_Instance] slave špirál (prázdny ak nemá slaves).
+            list[HeatingCoilControllerInstance] slave špirál (prázdny ak nemá slaves).
         """
         if self.hass is None or self._entry_id is None:
             return []
 
-        from .helpers import get_slave_entry_ids
         slave_entry_ids = get_slave_entry_ids(self.hass, self._entry_id)
         if not slave_entry_ids:
             return []
 
-        domain_data = self.hass.data.get(DOMAIN, {})
+        domain_data = get_all_entry_data(self.hass)
         slaves = []
         for sid in slave_entry_ids:
             sdata = domain_data.get(sid, {})
@@ -146,7 +146,6 @@ class Heating_Coil_Controller_Instance:
 
         # Základné konfiguračné parametre
         device_name: str = DEFAULT_DEVICE_NAME                          # názov zariadenia
-        include_device_name_in_entity: bool = DEFAULT_INCLUDE_DEVICE_NAME_IN_ENTITY  # zahrnúť názov zariadenia v entity
         virtual_heating_coil: bool = DEFAULT_VIRTUAL_HEATING_COIL        # virtuálna špirála (bez Modbus komunikácie)
         grid_export_status_entity = DEFAULT_CONF_GRID_EXPORT_STATUS_ENTITY            # referencia na externu entitu stavu exportu do siete
         grid_export_status_entity_available: bool = False                              # dostupnosť entity stavu exportu do siete
@@ -163,7 +162,7 @@ class Heating_Coil_Controller_Instance:
         parity: str = DEFAULT_MODBUS_PARITY                             # (parity) - len pre USB
         delay: int = DEFAULT_MODBUS_DELAY                               # (delay) - len pre USB
         message_wait_millisecond: int = DEFAULT_MODBUS_MESSAGE_WAIT     # (message_wait_millisecond)
-        timeout: int = DEFAULT_MODBUS_TIMEOUT                           # (timeout)
+        timeout: float = DEFAULT_MODBUS_TIMEOUT                         # (timeout) – sekundy, povolené desatinné
         host: str = ""                                                   # (host) - len pre TCP/UDP
         modbus_device_id: int = DEFAULT_MODBUS_DEVICE_ID              # Modbus Device ID (1-254)
         dac_output_port_id: int = DEFAULT_DAC_OUTPUT_PORT_ID           # ID portu analógového výstupu (1-32)
@@ -251,12 +250,25 @@ class Heating_Coil_Controller_Instance:
         strategy_1_battery_state_of_charge: str = DEFAULT_STRATEGY_1_BATTERY_STATE_OF_CHARGE
         strategy_1_battery_state_of_charge_available: bool = False
         strategy_1_battery_state_of_charge_value: float = 0.0
+        strategy_1_battery_max_charge_current_entity: str = DEFAULT_STRATEGY_1_BATTERY_MAX_CHARGE_CURRENT_ENTITY
+        strategy_1_battery_max_charge_current_entity_available: bool = False
+        strategy_1_battery_max_charge_current_value_a: float = 0.0
+        strategy_1_battery_charge_current_limit_entity: str = DEFAULT_STRATEGY_1_BATTERY_CHARGE_CURRENT_LIMIT_ENTITY
+        strategy_1_battery_charge_current_limit_entity_available: bool = False
+        strategy_1_battery_charge_current_limit_value_a: float = 0.0
+        strategy_1_battery_voltage_entity: str = DEFAULT_STRATEGY_1_BATTERY_VOLTAGE_ENTITY
+        strategy_1_battery_voltage_entity_available: bool = False
+        strategy_1_battery_voltage_value_v: float = 0.0
+        strategy_1_battery_max_power_w: float = -1.0
         strategy_1_battery_power_entity: str = DEFAULT_STRATEGY_1_BATTERY_POWER_ENTITY
         strategy_1_battery_power_entity_available: bool = False
         strategy_1_battery_power_unit: str = DEFAULT_STRATEGY_1_BATTERY_POWER_UNIT
         strategy_1_battery_power_value_w: float = 0.0
         strategy_1_battery_power_dead_zone_w: int = DEFAULT_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_W
+        strategy_1_battery_power_dead_zone_idle_w: int = DEFAULT_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_IDLE_W
         strategy_1_battery_power_offset_w: int = DEFAULT_STRATEGY_1_BATTERY_POWER_OFFSET_W
+        strategy_1_battery_stall_threshold_w: int = DEFAULT_STRATEGY_1_BATTERY_STALL_THRESHOLD_W
+        strategy_1_battery_stall_duration_s: int = DEFAULT_STRATEGY_1_BATTERY_STALL_DURATION_S
         only_use_power_above_export_limit: bool = False
         strategy_1_solar_sensor_entity: str = DEFAULT_STRATEGY_1_SOLAR_SENSOR_ENTITY
         strategy_1_solar_sensor_entity_available: bool = False
@@ -309,22 +321,41 @@ class Heating_Coil_Controller_Instance:
     async def my_controller(self, _notify_others: bool = True):
         """Main My Controller logic."""
         LOGGER.debug("=== MY CONTROLLER - START ===")
-        
-        # Mode: single - prevent concurrent runs for this instance
-        if self._is_running:
-            LOGGER.debug("Already running, skipping this cycle")
+
+        if self._shutdown:
+            LOGGER.debug("Controller is shut down, skipping cycle")
             return
-        
+
+        # Mode: single - prevent concurrent runs for this instance
+        # _is_running je True aj počas ČAKANIA na controller_lock – inak by sa pri pomalej
+        # Modbus komunikácii každý periodický tick zaradil do fronty na lock a cykly by sa
+        # hromadili (zmena výkonu by sa prejavila až po desiatkach sekúnd).
+        if self._is_running:
+            LOGGER.debug("Already running or waiting for controller lock, skipping this cycle")
+            return
+
+        self._is_running = True
+
         # Domain-level lock – serializuje beh naprieč všetkými Heating Coil inštanciami
         # Acquiruje sa len pri top-level volaní, nie pri vnútornom volaní z _notify_other_coils
         controller_lock = None
         if _notify_others:
-            shared = self.hass.data.get(DOMAIN, {}).get("shared", {})
+            shared = get_shared_data(self.hass)
             controller_lock = shared.get("controller_lock")
             if controller_lock is not None:
-                await controller_lock.acquire()
+                try:
+                    await controller_lock.acquire()
+                except BaseException:
+                    # Zrušenie počas čakania na lock – lock nebol získaný
+                    self._is_running = False
+                    raise
 
-        self._is_running = True
+        if self._shutdown:
+            LOGGER.debug("Controller shut down while waiting for lock, skipping cycle")
+            self._is_running = False
+            if controller_lock is not None and controller_lock.locked():
+                controller_lock.release()
+            return
 
 # ******************************************************************************************
 # ********************** LOAD CONFIGURATION ************************************************
@@ -336,7 +367,7 @@ class Heating_Coil_Controller_Instance:
         # Get INTERNAL ENTITIES states (Internal Entities created by this integration, Entity IDs are generated from entity names, not unique_ids)
             try:
                 
-                entry_data = self.hass.data.get(DOMAIN, {}).get(self._entry_id, {})
+                entry_data = get_entry_data(self.hass, self._entry_id)
                 switches = entry_data.get("switches", {})
                 numbers  = entry_data.get("numbers", {})
 
@@ -373,11 +404,14 @@ class Heating_Coil_Controller_Instance:
                             self.enable, self.max_power, auto_power_control_on, effective_strategy)
 
             except Exception as e:
-                LOGGER.error(f"Failed to load entities created by this integration. Error details: {e}")
+                LOGGER.error("Failed to load entities created by this integration. Error details: %s", e)
                 return
 
         # Ak je špirála vypnutá, preskočiť celý algoritmus
-            if not self.enable and _notify_others:
+        # Platí aj pri notifikácii z inej špirály (_notify_others=False) – vypnutá špirála
+        # nemá čo prepočítavať. DAC=0 sa reálne odošle len raz: _send_dac_value preskočí
+        # zápis, ak už bola 0 úspešne zapísaná (a znova ju pošle až po DAC_REFRESH_INTERVAL).
+            if not self.enable:
                 self._requested_power_percent = 0.0
                 self._power_automation.sync_output(0.0)
                 self.sensor_states[ENTITY_OUTPUT_POWER_PERCENT] = 0.0
@@ -425,10 +459,11 @@ class Heating_Coil_Controller_Instance:
                     val = self._get_sensor_value(self.settings.grid_export_status_entity)
                     if val is not None:
                         self.settings.grid_export_status_entity_available = True
+                        self._clear_warning(self.settings.grid_export_status_entity)
                         self.settings.grid_export_status_value = str(val) if not isinstance(val, str) else val
                         LOGGER.debug("Grid export status value = %s", self.settings.grid_export_status_value)
                     else:
-                        LOGGER.warning(f"Sensor {self.settings.grid_export_status_entity} is not available!")
+                        self._warn_once(self.settings.grid_export_status_entity, "Sensor %s is not available!", self.settings.grid_export_status_entity)
                         self.settings.grid_export_status_entity_available = False
                         self.settings.grid_export_status_value = None
                 else:
@@ -436,7 +471,7 @@ class Heating_Coil_Controller_Instance:
                     self.settings.grid_export_status_value = None
 
             except (ValueError, TypeError) as e:
-                LOGGER.error(f"Could not convert grid_export_status sensor: {e}")
+                self._warn_once(self.settings.grid_export_status_entity, "Could not convert grid_export_status sensor: %s", e)
                 self.settings.grid_export_status_entity_available = False
                 self.settings.grid_export_status_value = None
 
@@ -446,6 +481,7 @@ class Heating_Coil_Controller_Instance:
                     val = self._get_sensor_value(self.settings.solar_sensor_entity)
                     if val is not None and isinstance(val, (int, float)):
                         self.settings.solar_sensor_entity_available = True
+                        self._clear_warning(self.settings.solar_sensor_entity)
                         solar_value_raw = float(val)
                         if self.settings.solar_sensor_unit == "kW":
                             solar_value_w = solar_value_raw * 1000
@@ -460,7 +496,7 @@ class Heating_Coil_Controller_Instance:
                         LOGGER.debug("Solar sensor: raw=%.2f, value_w=%.1f, percent=%.2f%%",
                                     solar_value_raw, solar_value_w, self.settings.solar_radiation_value_percent)
                     else:
-                        LOGGER.warning(f"Sensor {self.settings.solar_sensor_entity} is not available!")
+                        self._warn_once(self.settings.solar_sensor_entity, "Sensor %s is not available!", self.settings.solar_sensor_entity)
                         self.settings.solar_sensor_entity_available = False
                         self.settings.solar_radiation_value_percent = 0.0
                 else:
@@ -468,7 +504,7 @@ class Heating_Coil_Controller_Instance:
                     self.settings.solar_radiation_value_percent = 0.0
 
             except (ValueError, TypeError) as e:
-                LOGGER.error(f"Could not check solar_sensor_entity: {e}")
+                self._warn_once(self.settings.solar_sensor_entity, "Could not check solar_sensor_entity: %s", e)
                 self.settings.solar_sensor_entity_available = False
                 self.settings.solar_radiation_value_percent = 0.0
 
@@ -478,6 +514,7 @@ class Heating_Coil_Controller_Instance:
                     val = self._get_sensor_value(self.settings.pv_power_entity)
                     if val is not None and isinstance(val, (int, float)):
                         self.settings.pv_power_entity_available = True
+                        self._clear_warning(self.settings.pv_power_entity)
                         pv_value_raw = float(val)
                         if self.settings.pv_power_unit == "kW":
                             pv_value_w = pv_value_raw * 1000
@@ -492,7 +529,7 @@ class Heating_Coil_Controller_Instance:
                         LOGGER.debug("PV power: raw=%.2f, value_w=%.1f, percent=%.2f%%",
                                     pv_value_raw, pv_value_w, self.settings.pv_power_max_power_percent)
                     else:
-                        LOGGER.warning(f"Sensor {self.settings.pv_power_entity} is not available!")
+                        self._warn_once(self.settings.pv_power_entity, "Sensor %s is not available!", self.settings.pv_power_entity)
                         self.settings.pv_power_entity_available = False
                         self.settings.pv_power_max_power_percent = 0.0
                 else:
@@ -500,7 +537,7 @@ class Heating_Coil_Controller_Instance:
                     self.settings.pv_power_max_power_percent = 0.0
 
             except (ValueError, TypeError) as e:
-                LOGGER.error(f"Could not check pv_power_entity: {e}")
+                self._warn_once(self.settings.pv_power_entity, "Could not check pv_power_entity: %s", e)
                 self.settings.pv_power_entity_available = False
                 self.settings.pv_power_max_power_percent = 0.0
 
@@ -510,6 +547,7 @@ class Heating_Coil_Controller_Instance:
                     val = self._get_sensor_value(self.settings.power_grid_entity)
                     if val is not None and isinstance(val, (int, float)):
                         self.settings.power_grid_entity_available = True
+                        self._clear_warning(self.settings.power_grid_entity)
                         power_grid_raw = float(val)
                         if self.settings.power_grid_unit == "kW":
                             self.settings.power_grid_value_w = power_grid_raw * 1000
@@ -518,7 +556,7 @@ class Heating_Coil_Controller_Instance:
                         LOGGER.debug("Power grid: raw=%.2f, value_w=%.1f",
                                     power_grid_raw, self.settings.power_grid_value_w)
                     else:
-                        LOGGER.warning(f"Sensor {self.settings.power_grid_entity} is not available!")
+                        self._warn_once(self.settings.power_grid_entity, "Sensor %s is not available!", self.settings.power_grid_entity)
                         self.settings.power_grid_entity_available = False
                         self.settings.power_grid_value_w = 0.0
                 else:
@@ -526,7 +564,7 @@ class Heating_Coil_Controller_Instance:
                     self.settings.power_grid_value_w = 0.0
 
             except (ValueError, TypeError) as e:
-                LOGGER.error(f"Could not check power_grid_entity: {e}")
+                self._warn_once(self.settings.power_grid_entity, "Could not check power_grid_entity: %s", e)
                 self.settings.power_grid_entity_available = False
                 self.settings.power_grid_value_w = 0.0
 
@@ -536,6 +574,7 @@ class Heating_Coil_Controller_Instance:
                     val = self._get_sensor_value(self.settings.battery_power_entity)
                     if val is not None and isinstance(val, (int, float)):
                         self.settings.battery_power_entity_available = True
+                        self._clear_warning(self.settings.battery_power_entity)
                         battery_power_raw = float(val)
                         if self.settings.battery_power_unit == "kW":
                             self.settings.battery_power_value_w = battery_power_raw * 1000
@@ -544,7 +583,7 @@ class Heating_Coil_Controller_Instance:
                         LOGGER.debug("Battery power: raw=%.2f, value_w=%.1f",
                                     battery_power_raw, self.settings.battery_power_value_w)
                     else:
-                        LOGGER.warning(f"Sensor {self.settings.battery_power_entity} is not available!")
+                        self._warn_once(self.settings.battery_power_entity, "Sensor %s is not available!", self.settings.battery_power_entity)
                         self.settings.battery_power_entity_available = False
                         self.settings.battery_power_value_w = 0.0
                 else:
@@ -552,7 +591,7 @@ class Heating_Coil_Controller_Instance:
                     self.settings.battery_power_value_w = 0.0
 
             except (ValueError, TypeError) as e:
-                LOGGER.error(f"Could not check battery_power_entity: {e}")
+                self._warn_once(self.settings.battery_power_entity, "Could not check battery_power_entity: %s", e)
                 self.settings.battery_power_entity_available = False
                 self.settings.battery_power_value_w = 0.0
 
@@ -565,9 +604,10 @@ class Heating_Coil_Controller_Instance:
                         val = self._get_sensor_value(self.settings.strategy_1_grid_export_status_entity)
                         if val is not None:
                             self.settings.strategy_1_grid_export_status_entity_available = True
+                            self._clear_warning(self.settings.strategy_1_grid_export_status_entity)
                             self.settings.strategy_1_grid_export_status_value = str(val) if not isinstance(val, str) else val
                         else:
-                            LOGGER.warning("Strategy 1 grid export status entity %s is not available", self.settings.strategy_1_grid_export_status_entity)
+                            self._warn_once(self.settings.strategy_1_grid_export_status_entity, "Strategy 1 grid export status entity %s is not available", self.settings.strategy_1_grid_export_status_entity)
                             self.settings.strategy_1_grid_export_status_entity_available = False
                             self.settings.strategy_1_grid_export_status_value = None
                     else:
@@ -579,6 +619,7 @@ class Heating_Coil_Controller_Instance:
                         val = self._get_sensor_value(self.settings.strategy_1_solar_sensor_entity)
                         if val is not None and isinstance(val, (int, float)):
                             self.settings.strategy_1_solar_sensor_entity_available = True
+                            self._clear_warning(self.settings.strategy_1_solar_sensor_entity)
                             s1_solar_raw = float(val)
                             s1_solar_w = s1_solar_raw * 1000 if self.settings.strategy_1_solar_sensor_unit == "kW" else s1_solar_raw
                             self.settings.strategy_1_solar_sensor_value_w = s1_solar_w
@@ -588,7 +629,7 @@ class Heating_Coil_Controller_Instance:
                             else:
                                 self.settings.strategy_1_solar_radiation_value_percent = 0.0
                         else:
-                            LOGGER.warning("Strategy 1 solar sensor %s is not available", self.settings.strategy_1_solar_sensor_entity)
+                            self._warn_once(self.settings.strategy_1_solar_sensor_entity, "Strategy 1 solar sensor %s is not available", self.settings.strategy_1_solar_sensor_entity)
                             self.settings.strategy_1_solar_sensor_entity_available = False
                             self.settings.strategy_1_solar_radiation_value_percent = 0.0
                             self.settings.strategy_1_solar_sensor_value_w = 0.0
@@ -602,10 +643,11 @@ class Heating_Coil_Controller_Instance:
                         val = self._get_sensor_value(self.settings.strategy_1_power_grid_entity)
                         if val is not None and isinstance(val, (int, float)):
                             self.settings.strategy_1_power_grid_entity_available = True
+                            self._clear_warning(self.settings.strategy_1_power_grid_entity)
                             s1_grid_raw = float(val)
                             self.settings.strategy_1_power_grid_value_w = s1_grid_raw * 1000 if self.settings.strategy_1_power_grid_unit == "kW" else s1_grid_raw
                         else:
-                            LOGGER.warning("Strategy 1 power grid sensor %s is not available", self.settings.strategy_1_power_grid_entity)
+                            self._warn_once(self.settings.strategy_1_power_grid_entity, "Strategy 1 power grid sensor %s is not available", self.settings.strategy_1_power_grid_entity)
                             self.settings.strategy_1_power_grid_entity_available = False
                             self.settings.strategy_1_power_grid_value_w = 0.0
                     else:
@@ -617,6 +659,7 @@ class Heating_Coil_Controller_Instance:
                         val = self._get_sensor_value(self.settings.strategy_1_battery_charging_enablement_state)
                         if val is not None:
                             self.settings.strategy_1_battery_charging_enablement_state_available = True
+                            self._clear_warning(self.settings.strategy_1_battery_charging_enablement_state)
                             self.settings.strategy_1_battery_charging_enablement_state_value = str(val) if not isinstance(val, str) else val
                         else:
                             self.settings.strategy_1_battery_charging_enablement_state_available = False
@@ -630,6 +673,7 @@ class Heating_Coil_Controller_Instance:
                         val = self._get_sensor_value(self.settings.strategy_1_battery_state_of_charge)
                         if val is not None and isinstance(val, (int, float)):
                             self.settings.strategy_1_battery_state_of_charge_available = True
+                            self._clear_warning(self.settings.strategy_1_battery_state_of_charge)
                             self.settings.strategy_1_battery_state_of_charge_value = max(0.0, min(100.0, float(val)))
                         else:
                             self.settings.strategy_1_battery_state_of_charge_available = False
@@ -638,15 +682,112 @@ class Heating_Coil_Controller_Instance:
                         self.settings.strategy_1_battery_state_of_charge_available = False
                         self.settings.strategy_1_battery_state_of_charge_value = 0.0
 
+                    # Battery maximum charge current [A]
+                    if self.settings.strategy_1_battery_max_charge_current_entity:
+                        val = self._get_sensor_value(self.settings.strategy_1_battery_max_charge_current_entity)
+                        if val is not None and isinstance(val, (int, float)):
+                            self.settings.strategy_1_battery_max_charge_current_entity_available = True
+                            self._clear_warning(self.settings.strategy_1_battery_max_charge_current_entity)
+                            self.settings.strategy_1_battery_max_charge_current_value_a = float(val)
+                        else:
+                            self._warn_once(self.settings.strategy_1_battery_max_charge_current_entity, "Strategy 1 battery max charge current sensor %s is not available", self.settings.strategy_1_battery_max_charge_current_entity)
+                            self.settings.strategy_1_battery_max_charge_current_entity_available = False
+                            self.settings.strategy_1_battery_max_charge_current_value_a = 0.0
+                    else:
+                        self.settings.strategy_1_battery_max_charge_current_entity_available = False
+                        self.settings.strategy_1_battery_max_charge_current_value_a = 0.0
+
+                    # Dodatočný (nezávislý) obmedzovač nabíjacieho prúdu v meniči [A] – voliteľný.
+                    # Ak nie je nastavený (prázdny reťazec), entity_available zostane False a pri
+                    # výpočte battery_max_power_w sa to berie ako "žiadny ďalší limit" (nie ako
+                    # nedostupnosť vstupu – pozri if/else nižšie).
+                    if self.settings.strategy_1_battery_charge_current_limit_entity:
+                        val = self._get_sensor_value(self.settings.strategy_1_battery_charge_current_limit_entity)
+                        if val is not None and isinstance(val, (int, float)):
+                            self.settings.strategy_1_battery_charge_current_limit_entity_available = True
+                            self._clear_warning(self.settings.strategy_1_battery_charge_current_limit_entity)
+                            self.settings.strategy_1_battery_charge_current_limit_value_a = float(val)
+                        else:
+                            self._warn_once(self.settings.strategy_1_battery_charge_current_limit_entity, "Strategy 1 battery charge current limit sensor %s is not available", self.settings.strategy_1_battery_charge_current_limit_entity)
+                            self.settings.strategy_1_battery_charge_current_limit_entity_available = False
+                            self.settings.strategy_1_battery_charge_current_limit_value_a = 0.0
+                    else:
+                        self.settings.strategy_1_battery_charge_current_limit_entity_available = False
+                        self.settings.strategy_1_battery_charge_current_limit_value_a = 0.0
+
+                    # Battery voltage [V]
+                    if self.settings.strategy_1_battery_voltage_entity:
+                        val = self._get_sensor_value(self.settings.strategy_1_battery_voltage_entity)
+                        if val is not None and isinstance(val, (int, float)):
+                            self.settings.strategy_1_battery_voltage_entity_available = True
+                            self._clear_warning(self.settings.strategy_1_battery_voltage_entity)
+                            self.settings.strategy_1_battery_voltage_value_v = float(val)
+                        else:
+                            self._warn_once(self.settings.strategy_1_battery_voltage_entity, "Strategy 1 battery voltage sensor %s is not available", self.settings.strategy_1_battery_voltage_entity)
+                            self.settings.strategy_1_battery_voltage_entity_available = False
+                            self.settings.strategy_1_battery_voltage_value_v = 0.0
+                    else:
+                        self.settings.strategy_1_battery_voltage_entity_available = False
+                        self.settings.strategy_1_battery_voltage_value_v = 0.0
+
+                    # battery_max_power [W] = min(Maximálny povolený nabíjací prúd batérie [A],
+                    #                              Dodatočný obmedzovač nabíjacieho prúdu v meniči [A] - ak nastavený)
+                    #                          * Napätie batérie [V]
+                    # Dôvod: BMS môže hlásiť vysoký povolený prúd (napr. 20A), zatiaľ čo menič
+                    # má vlastný, nezávislý (a BMS neviditeľný) limit nabíjacieho prúdu, ktorý
+                    # reálne dosiahnuteľný nabíjací výkon obmedzuje na nižšiu hodnotu. Bez tohto
+                    # by algoritmus počítal s nereálne vysokým stropom a trvalo by "kradol"
+                    # výkon špirále v prospech batérie, hoci tá viac reálne nedokáže prijať.
+                    if self.settings.strategy_1_battery_charge_current_limit_entity:
+                        # Dodatočný limit je nakonfigurovaný -> musí byť dostupný, inak je
+                        # celý výpočet (rovnako ako pri ostatných vstupoch) nedostupný.
+                        current_inputs_available = (
+                            self.settings.strategy_1_battery_max_charge_current_entity_available
+                            and self.settings.strategy_1_battery_charge_current_limit_entity_available
+                        )
+                        effective_max_charge_current_a = min(
+                            self.settings.strategy_1_battery_max_charge_current_value_a,
+                            self.settings.strategy_1_battery_charge_current_limit_value_a,
+                        )
+                    else:
+                        # Dodatočný limit nie je nastavený -> správanie ako doteraz.
+                        current_inputs_available = self.settings.strategy_1_battery_max_charge_current_entity_available
+                        effective_max_charge_current_a = self.settings.strategy_1_battery_max_charge_current_value_a
+
+                    # OPRAVA (30.9.) - cachovanie poslednej platnej hodnoty: doteraz sa pri
+                    # akejkoľvek (čo i len jednorazovej/prechodnej) nedostupnosti niektorého
+                    # zo vstupov okamžite nastavilo battery_max_power_w = -1 (sentinel). To
+                    # v heating_coil_power_automation.py spôsobí, že sa orezanie cieľa úplne
+                    # preskočí a použije sa plná nakonfigurovaná hodnota (napr. 10000 W) -
+                    # oproti reálnej (nízkej, BMS-obmedzenej) nabíjacej kapacite obrovský,
+                    # nereálny cieľ. Algoritmus potom trvalo vyhodnocuje "batéria nenabíja
+                    # zďaleka dosť" a kradne výkon špirále aj vtedy, keď batéria reálne
+                    # nabíja presne na svojom (nízkom) strope (pozorované 30.9. - 51 minút
+                    # nepretržitého poklesu výkonu špirály, hoci batéria bola BMS-kom
+                    # pribitá na ustálenú hodnotu). Krátky/prechodný výpadok jedného zo
+                    # vstupov (napr. Modbus/goodwe timing) preto už neresetuje hodnotu na
+                    # -1, ale ponechá poslednú platnú (self.settings.strategy_1_battery_max_power_w
+                    # nezmeníme). Sentinel -1 sa použije len vtedy, keď ešte VÔBEC nemáme
+                    # žiadnu platnú hodnotu (typicky hneď po štarte/reloade) - vtedy je
+                    # dataclass default -1.0 stále platný.
+                    if current_inputs_available and self.settings.strategy_1_battery_voltage_entity_available:
+                        self.settings.strategy_1_battery_max_power_w = (
+                            effective_max_charge_current_a
+                            * self.settings.strategy_1_battery_voltage_value_v
+                        )
+                    # else: vstup dočasne nedostupný -> ponechať poslednú platnú hodnotu
+                    # (žiadna zmena self.settings.strategy_1_battery_max_power_w).
+
                     # Battery power
                     if self.settings.strategy_1_battery_power_entity:
                         val = self._get_sensor_value(self.settings.strategy_1_battery_power_entity)
                         if val is not None and isinstance(val, (int, float)):
                             self.settings.strategy_1_battery_power_entity_available = True
+                            self._clear_warning(self.settings.strategy_1_battery_power_entity)
                             s1_batt_raw = float(val)
                             self.settings.strategy_1_battery_power_value_w = s1_batt_raw * 1000 if self.settings.strategy_1_battery_power_unit == "kW" else s1_batt_raw
                         else:
-                            LOGGER.warning("Strategy 1 battery power sensor %s is not available", self.settings.strategy_1_battery_power_entity)
+                            self._warn_once(self.settings.strategy_1_battery_power_entity, "Strategy 1 battery power sensor %s is not available", self.settings.strategy_1_battery_power_entity)
                             self.settings.strategy_1_battery_power_entity_available = False
                             self.settings.strategy_1_battery_power_value_w = 0.0
                     else:
@@ -654,7 +795,7 @@ class Heating_Coil_Controller_Instance:
                         self.settings.strategy_1_battery_power_value_w = 0.0
 
                 except Exception as e:
-                    LOGGER.error(f"Error reading Strategy 1 sensors: {e}")
+                    LOGGER.error("Error reading Strategy 1 sensors: %s", e)
 
 
         # **** Get Strategy 2 sensor entities (ak je aktívna Strategy 2) ****
@@ -665,9 +806,10 @@ class Heating_Coil_Controller_Instance:
                         val = self._get_sensor_value(self.settings.strategy_2_grid_export_status_entity)
                         if val is not None:
                             self.settings.strategy_2_grid_export_status_entity_available = True
+                            self._clear_warning(self.settings.strategy_2_grid_export_status_entity)
                             self.settings.strategy_2_grid_export_status_value = str(val) if not isinstance(val, str) else val
                         else:
-                            LOGGER.warning("Strategy 2 grid export status entity %s is not available", self.settings.strategy_2_grid_export_status_entity)
+                            self._warn_once(self.settings.strategy_2_grid_export_status_entity, "Strategy 2 grid export status entity %s is not available", self.settings.strategy_2_grid_export_status_entity)
                             self.settings.strategy_2_grid_export_status_entity_available = False
                             self.settings.strategy_2_grid_export_status_value = None
                     else:
@@ -679,6 +821,7 @@ class Heating_Coil_Controller_Instance:
                         val = self._get_sensor_value(self.settings.strategy_2_solar_sensor_entity)
                         if val is not None and isinstance(val, (int, float)):
                             self.settings.strategy_2_solar_sensor_entity_available = True
+                            self._clear_warning(self.settings.strategy_2_solar_sensor_entity)
                             s2_solar_raw = float(val)
                             s2_solar_w = s2_solar_raw * 1000 if self.settings.strategy_2_solar_sensor_unit == "kW" else s2_solar_raw
                             self.settings.strategy_2_solar_sensor_value_w = s2_solar_w
@@ -688,7 +831,7 @@ class Heating_Coil_Controller_Instance:
                             else:
                                 self.settings.strategy_2_solar_radiation_value_percent = 0.0
                         else:
-                            LOGGER.warning("Strategy 2 solar sensor %s is not available", self.settings.strategy_2_solar_sensor_entity)
+                            self._warn_once(self.settings.strategy_2_solar_sensor_entity, "Strategy 2 solar sensor %s is not available", self.settings.strategy_2_solar_sensor_entity)
                             self.settings.strategy_2_solar_sensor_entity_available = False
                             self.settings.strategy_2_solar_radiation_value_percent = 0.0
                             self.settings.strategy_2_solar_sensor_value_w = 0.0
@@ -702,10 +845,11 @@ class Heating_Coil_Controller_Instance:
                         val = self._get_sensor_value(self.settings.strategy_2_power_grid_entity)
                         if val is not None and isinstance(val, (int, float)):
                             self.settings.strategy_2_power_grid_entity_available = True
+                            self._clear_warning(self.settings.strategy_2_power_grid_entity)
                             s2_grid_raw = float(val)
                             self.settings.strategy_2_power_grid_value_w = s2_grid_raw * 1000 if self.settings.strategy_2_power_grid_unit == "kW" else s2_grid_raw
                         else:
-                            LOGGER.warning("Strategy 2 power grid sensor %s is not available", self.settings.strategy_2_power_grid_entity)
+                            self._warn_once(self.settings.strategy_2_power_grid_entity, "Strategy 2 power grid sensor %s is not available", self.settings.strategy_2_power_grid_entity)
                             self.settings.strategy_2_power_grid_entity_available = False
                             self.settings.strategy_2_power_grid_value_w = 0.0
                     else:
@@ -713,7 +857,7 @@ class Heating_Coil_Controller_Instance:
                         self.settings.strategy_2_power_grid_value_w = 0.0
 
                 except Exception as e:
-                    LOGGER.error(f"Error reading Strategy 2 sensors: {e}")
+                    LOGGER.error("Error reading Strategy 2 sensors: %s", e)
 # ******************************************************************************************
 
             # Automatické riadenie výkonu (power automation)
@@ -733,8 +877,18 @@ class Heating_Coil_Controller_Instance:
                     # Dočasne aplikovať effective_strategy (môže byť MANUAL kvôli auto_power_control)
                     _original_strategy = self.settings.power_control_strategy
                     self.settings.power_control_strategy = effective_strategy
-                    automation_output = self._power_automation.power_automation(self.settings)
-                    self.settings.power_control_strategy = _original_strategy
+                    try:
+                        automation_output = self._power_automation.power_automation(self.settings)
+                    finally:
+                        self.settings.power_control_strategy = _original_strategy
+
+                    # Aktualizovať binary_sensor stavu "zamrznuté nabíjanie batérie"
+                    # (Strategy 1) – len pri zmene, rovnaký vzor ako thermal protection.
+                    battery_stall_now = self._power_automation.battery_stall_active
+                    if self.sensor_states.get(ENTITY_BATTERY_CHARGING_STALLED) != battery_stall_now:
+                        self.sensor_states[ENTITY_BATTERY_CHARGING_STALLED] = battery_stall_now
+                        if self.hass is not None and self._entry_id is not None:
+                            async_dispatcher_send(self.hass, f"{DOMAIN}_feedback_update_{self._entry_id}")
                 else:
                     # Notifikácia z iného coilu – len prepočet výstupu z aktuálneho stavu
                     # (stratégia sa nevyhodnocuje znova, aby sa zabránilo viacnásobným krokom)
@@ -876,7 +1030,7 @@ class Heating_Coil_Controller_Instance:
             LOGGER.debug("Control cycle completed with sucess")
             
         except Exception as e:
-            LOGGER.error(f"Error !!! {e}")
+            LOGGER.exception("%s: unexpected error in control cycle: %s", self.settings.device_name, e)
             return
 
         finally:
@@ -896,6 +1050,31 @@ class Heating_Coil_Controller_Instance:
             if controller_lock is not None and controller_lock.locked():
                 controller_lock.release()
 
+            # Počas behu prišla požiadavka na okamžitú aktualizáciu (napr. zapnutie/vypnutie
+            # špirály) – tento cyklus mohol pracovať so starým stavom, preto spustiť ďalší hneď
+            self._run_pending_immediate_update()
+
+    async def async_request_immediate_update(self) -> None:
+        """Okamžite prepočíta výkon a odošle DAC hodnotu (bez čakania na interval).
+
+        Ak cyklus práve beží (alebo čaká na controller_lock), mohol načítať starý stav
+        entít – vtedy sa požiadavka zapamätá a nový cyklus sa spustí hneď po jeho skončení.
+        """
+        if self._shutdown:
+            return
+        if self._is_running:
+            LOGGER.debug("Immediate update requested while cycle is running – will re-run after it")
+            self._immediate_update_pending = True
+            return
+        await self.my_controller()
+
+    def _run_pending_immediate_update(self) -> None:
+        """Spustí odloženú okamžitú aktualizáciu (volá sa po skončení behu)."""
+        if not self._immediate_update_pending or self._shutdown or self.hass is None:
+            return
+        self._immediate_update_pending = False
+        self.hass.async_create_task(self.my_controller())
+
 # ******************************************************************************************
 # ************************ Pomocné metódy **************************************************
 # ******************************************************************************************
@@ -908,7 +1087,7 @@ class Heating_Coil_Controller_Instance:
         bez čakania na tracked_entities_interval.
         """
         # Určiť aktívnu stratégiu (s ohľadom na auto_power_control override)
-        _entry_data_h = self.hass.data.get(DOMAIN, {}).get(self._entry_id, {})
+        _entry_data_h = get_entry_data(self.hass, self._entry_id)
         _sw_apc = _entry_data_h.get("switches", {}).get(ENTITY_AUTO_POWER_CONTROL)
         _apc_on = _sw_apc.is_on if _sw_apc is not None else True
         active_strategy = self.settings.power_control_strategy
@@ -954,7 +1133,8 @@ class Heating_Coil_Controller_Instance:
             return
 
         # Ak je špirála vypnutá, preskočiť
-        if self.hass.states.is_state(self.SWITCH_ENTITY_ENABLE, STATE_OFF):
+        enable_entity_id = self.SWITCH_ENTITY_ENABLE
+        if enable_entity_id and self.hass.states.is_state(enable_entity_id, STATE_OFF):
             return
 
         # Ak práve beží my_controller, preskočiť – prevezme to my_controller
@@ -1000,7 +1180,7 @@ class Heating_Coil_Controller_Instance:
         # Okamžitá aktualizácia výstupu – zjednodušený pipeline
         self._is_running = True
         try:
-            _entry_data  = self.hass.data.get(DOMAIN, {}).get(self._entry_id, {})
+            _entry_data  = get_entry_data(self.hass, self._entry_id)
             _switches    = _entry_data.get("switches", {})
             _numbers     = _entry_data.get("numbers", {})
             _sw_enable   = _switches.get(ENTITY_ENABLE)
@@ -1054,9 +1234,10 @@ class Heating_Coil_Controller_Instance:
             async_dispatcher_send(self.hass, f"{DOMAIN}_feedback_update_{self._entry_id}")
 
         except Exception as e:
-            LOGGER.error(f"Solar handler error ({strategy_label}): {e}")
+            LOGGER.exception("%s: solar handler error (%s): %s", self.settings.device_name, strategy_label, e)
         finally:
             self._is_running = False
+            self._run_pending_immediate_update()
 
     def _get_sensor_value(self, entity_id: str) -> float | str | None:
         """Načíta aktuálnu hodnotu senzora z HA states.
@@ -1094,6 +1275,8 @@ class Heating_Coil_Controller_Instance:
             def _ramp_callback(_now=None):
                 """Callback pre ďalší krok rampy."""
                 self._ramp_cancel_callback = None
+                if self._shutdown:
+                    return
                 self.hass.async_create_task(self.my_controller())
 
             self._ramp_cancel_callback = async_call_later(
@@ -1117,14 +1300,15 @@ class Heating_Coil_Controller_Instance:
             return
 
         try:
-            from . import get_modbus_node_instance
-
-            entry_data = self.hass.data.get(DOMAIN, {}).get(self._entry_id, {})
+            entry_data = get_entry_data(self.hass, self._entry_id)
             modbus_node_entry_id = entry_data.get(CONF_MODBUS_NODE_ENTRY_ID, "")
 
             modbus_node = get_modbus_node_instance(self.hass, modbus_node_entry_id)
             if modbus_node is None:
-                LOGGER.error("Cannot send DAC output: no Modbus Node available")
+                self._last_dac_count = None
+                self._report_dac_problem(
+                    "Cannot send DAC output: Modbus Node is not available (not loaded or removed)"
+                )
                 return
 
             device_id = modbus_node.settings.modbus_device_id
@@ -1132,10 +1316,19 @@ class Heating_Coil_Controller_Instance:
             port_id = self.settings.dac_output_port_id
             address = int(port_id) - 1  # Adresa 0-31
             dac_ratio = modbus_node.dac_conversion_ratio
+            if not math.isfinite(dac_value):
+                LOGGER.error("Cannot send DAC output: invalid value %s", dac_value)
+                return
             count = int(dac_value * dac_ratio)
+            # Clamp to the valid DAC range (0 – 100 %)
+            count = max(0, min(count, int(100 * dac_ratio)))
 
-            # Preskočiť zápis ak sa hodnota nezmenila
-            if count == self._last_dac_count:
+            # Skip the write if the value did not change – but re-send periodically
+            # (the DAC may have been restarted or lost its value)
+            if (
+                count == self._last_dac_count
+                and (time.monotonic() - self._last_dac_write_time) < DAC_REFRESH_INTERVAL
+            ):
                 LOGGER.debug("DAC value unchanged (%d), skipping Modbus write", count)
                 return
 
@@ -1154,46 +1347,71 @@ class Heating_Coil_Controller_Instance:
 
             if result['success']:
                 self._last_dac_count = count
+                self._last_dac_write_time = time.monotonic()
                 LOGGER.debug("DAC write successful (value=%d)", count)
+                self._report_dac_ok()
             else:
-                LOGGER.error("DAC write failed: %s", result['error'])
+                # Unknown DAC state after a failed write – force a re-send in the next cycle
+                self._last_dac_count = None
+                self._report_dac_problem(f"DAC write failed: {result['error']}")
 
-        except Exception as e:
-            LOGGER.error("Error sending DAC output: %s", e)
+        except Exception as e:  # noqa: BLE001 – controller nesmie spadnúť kvôli zápisu
+            self._last_dac_count = None
+            self._report_dac_problem(f"Error sending DAC output: {e}")
 
-    async def modbus_communication(
-        self,
-        device_id: int,
-        command: int,
-        address: int,
-        count: int
-    ) -> dict:
+    def _warn_once(self, key: str, message: str, *args) -> None:
+        """Zaloguje problém so vstupom (napr. nedostupný senzor) len PRVÝKRÁT.
+
+        Ďalšie výskyty idú len do debug logu, kým sa vstup neobnoví (_clear_warning).
         """
-        Modbus komunikácia – deleguje na referovaný ModbusNodeInstance.
-        
-        Args:
-            device_id: Modbus ID zariadenia (1 Byte)
-            command: Modbus príkaz/funkčný kód (1 Byte) - napr. 03=Read Holding, 06=Write Single
-            address: Modbus adresa registra (2 Bytes)
-            count: Počet registrov alebo hodnota na zápis (2 Bytes)
-            
-        Returns:
-            dict: Slovník s výsledkom {'success': bool, 'data': Any, 'error': str}
-        """
-        modbus_node = self._get_modbus_node()
-        if modbus_node is None:
-            return {
-                'success': False,
-                'data': None,
-                'error': "No Modbus Node configured or not available",
-            }
-        
-        return await modbus_node.modbus_communication(
-            device_id=device_id,
-            command=command,
-            address=address,
-            count=count,
+        if key in self._warned_keys:
+            LOGGER.debug(message, *args)
+            return
+        self._warned_keys.add(key)
+        LOGGER.warning(
+            "%s: " + message + " (logged once until it is available again)",
+            self.settings.device_name, *args,
         )
+
+    def _clear_warning(self, key: str) -> None:
+        """Vstup je znova v poriadku – zaloguje sa to jedným informačným záznamom."""
+        if key in self._warned_keys:
+            self._warned_keys.discard(key)
+            LOGGER.info("%s: %s is available again", self.settings.device_name, key)
+
+    def _report_dac_problem(self, message: str) -> None:
+        """Problém so zápisom do DAC sa zaloguje len PRVÝKRÁT (ďalšie len v debug logu)."""
+        if self._dac_problem is not None:
+            LOGGER.debug("%s: %s", self.settings.device_name, message)
+            self._dac_problem = message
+            return
+        self._dac_problem = message
+        LOGGER.warning(
+            "%s: %s (further errors are logged at debug level until the DAC output works again)",
+            self.settings.device_name, message,
+        )
+
+    def _report_dac_ok(self) -> None:
+        """Obnovenie zápisu do DAC sa zaloguje jedným informačným záznamom."""
+        if self._dac_problem is not None:
+            self._dac_problem = None
+            LOGGER.info("%s: DAC output works again", self.settings.device_name)
+
+    async def async_shutdown(self) -> None:
+        """Stop the controller and put the DAC output into a safe state (0 %).
+
+        Called on config entry unload and on Home Assistant stop.
+        """
+        self._shutdown = True
+        if self._ramp_cancel_callback is not None:
+            self._ramp_cancel_callback()
+            self._ramp_cancel_callback = None
+        # Force the write even if the last value was the same
+        self._last_dac_count = None
+        try:
+            await self._send_dac_value(0.0)
+        except Exception as err:  # noqa: BLE001 – shutdown must never raise
+            LOGGER.error("Error while putting DAC into safe state: %s", err)
 
     def _is_night(self) -> bool:
         """Zistí, či je noc podľa HA entity sun.sun.
@@ -1203,8 +1421,9 @@ class Heating_Coil_Controller_Instance:
         """
         sun_state = self.hass.states.get("sun.sun")
         if sun_state is None:
-            LOGGER.warning("sun.sun entity not available, assuming daytime")
+            self._warn_once("sun.sun", "sun.sun entity not available, assuming daytime")
             return False
+        self._clear_warning("sun.sun")
         return sun_state.state == "below_horizon"
 
     @staticmethod
@@ -1276,7 +1495,7 @@ class Heating_Coil_Controller_Instance:
         Returns:
             Maximálny súčtový výkon v kW (0 = bez limitu)
         """
-        shared = self.hass.data.get(DOMAIN, {}).get("shared", {})
+        shared = get_shared_data(self.hass)
         return float(shared.get(CONF_HEATING_COIL_TOTAL_POWER, DEFAULT_HEATING_COIL_TOTAL_POWER))
 
     def _read_coil_requested_power(self, coil_instance) -> float:
@@ -1312,13 +1531,11 @@ class Heating_Coil_Controller_Instance:
         if total_power_limit <= 0:
             return output_power
 
-        domain_data = self.hass.data.get(DOMAIN, {})
+        domain_data = get_all_entry_data(self.hass)
 
         # Ochrana pri štarte – ak nie všetky coily dokončili prvý cyklus,
         # preskočiť limit (inak by coil videl _requested=0 od ešte neinicializovaných coilov)
-        for entry_id, entry_data in domain_data.items():
-            if entry_id == "shared":
-                continue
+        for entry_id, entry_data in list(domain_data.items()):
             if not isinstance(entry_data, dict):
                 continue
             if entry_data.get(CONF_DEVICE_TYPE) != DEVICE_TYPE_HEATING_COIL:
@@ -1332,9 +1549,7 @@ class Heating_Coil_Controller_Instance:
 
         # Zozbierať POŽADOVANÉ výkony všetkých Heating Coil zariadení
         coils = []
-        for entry_id, entry_data in domain_data.items():
-            if entry_id == "shared":
-                continue
+        for entry_id, entry_data in list(domain_data.items()):
             if not isinstance(entry_data, dict):
                 continue
             if entry_data.get(CONF_DEVICE_TYPE) != DEVICE_TYPE_HEATING_COIL:
@@ -1439,15 +1654,42 @@ class Heating_Coil_Controller_Instance:
             return self._thermal_protection_active
 
         state_obj = self.hass.states.get(sensor_entity)
-        if state_obj is None or state_obj.state in (STATE_UNKNOWN, STATE_UNAVAILABLE, None, ""):
-            LOGGER.debug("Thermal protection: sensor %s unavailable, keeping current state=%s", sensor_entity, self._thermal_protection_active)
+        current_temp = None
+        if state_obj is not None and state_obj.state not in (STATE_UNKNOWN, STATE_UNAVAILABLE, None, ""):
+            try:
+                current_temp = float(state_obj.state)
+                if not math.isfinite(current_temp):
+                    current_temp = None
+            except (ValueError, TypeError):
+                self._warn_once(
+                    sensor_entity,
+                    "Thermal protection: cannot convert sensor %s state '%s' to float",
+                    sensor_entity, state_obj.state,
+                )
+
+        if current_temp is None:
+            # Sensor unusable: keep the current state for a grace period, then fail safe (protection ON)
+            now = time.monotonic()
+            if self._thermal_sensor_unavailable_since is None:
+                self._thermal_sensor_unavailable_since = now
+            if (
+                not self._thermal_protection_active
+                and now - self._thermal_sensor_unavailable_since >= THERMAL_SENSOR_UNAVAILABLE_TIMEOUT
+            ):
+                self._thermal_protection_active = True
+                LOGGER.warning(
+                    "Thermal protection ACTIVATED: sensor %s unavailable for more than %d s (fail-safe)",
+                    sensor_entity, THERMAL_SENSOR_UNAVAILABLE_TIMEOUT,
+                )
+                self.sensor_states[ENTITY_THERMAL_PROTECTION_ACTIVE] = True
+                if self._entry_id is not None:
+                    async_dispatcher_send(self.hass, f"{DOMAIN}_feedback_update_{self._entry_id}")
+            else:
+                LOGGER.debug("Thermal protection: sensor %s unavailable, keeping current state=%s", sensor_entity, self._thermal_protection_active)
             return self._thermal_protection_active
 
-        try:
-            current_temp = float(state_obj.state)
-        except (ValueError, TypeError):
-            LOGGER.warning("Thermal protection: cannot convert sensor %s state '%s' to float", sensor_entity, state_obj.state)
-            return self._thermal_protection_active
+        self._thermal_sensor_unavailable_since = None
+        self._clear_warning(sensor_entity)
 
         max_temp = float(self.settings.thermal_protection_max_temp)
         deactivate_temp = max_temp - THERMAL_PROTECTION_HYSTERESIS
@@ -1479,125 +1721,6 @@ class Heating_Coil_Controller_Instance:
 
         return self._thermal_protection_active
 
-    async def send_dac_output(self, _notify_others: bool = True) -> None:
-        """Vypočíta výstup cez power curve a odošle na DAC cez Modbus.
-
-        Čítava aktuálne stavy entít Enable a Max Power z HA,
-        aplikuje calculate_output_power → apply_total_power_limit →
-        calculate_dac_output transformáciu, aktualizuje senzory
-        a zapíše výsledok do Modbus registra.
-
-        Args:
-            _notify_others: ak True, po zápise notifikuje ostatné coily
-                aby prepočítali svoj výkon (ochrana pred slučkou)
-        """
-        if self.hass is None or self._entry_id is None:
-            LOGGER.error("Cannot send DAC output: hass or entry_id not set")
-            return
-
-        # Načítať aktuálne stavy entít
-        enable_state = self.hass.states.is_state(self.SWITCH_ENTITY_ENABLE, STATE_ON)
-
-        max_power_obj = self.hass.states.get(self.NUMBER_ENTITY_MAX_POWER)
-        if max_power_obj is None or max_power_obj.state in (STATE_UNKNOWN, STATE_UNAVAILABLE, None):
-            LOGGER.warning("Max Power entity not available, skipping DAC output")
-            return
-        try:
-            max_power_value = float(max_power_obj.state)
-        except (ValueError, TypeError):
-            LOGGER.error("Cannot convert Max Power state to float: %s", max_power_obj.state)
-            return
-
-        # Vypočítať výstupný výkon (rešpektuje enable switch)
-        if enable_state:
-            output_power = self.calculate_output_power(
-                max_power=max_power_value,
-            )
-            output_power = self.apply_total_power_limit(output_power)
-        else:
-            output_power = 0.0
-
-        # Obmedzenie výkonu len na denné hodiny (noc = 0)
-        if self.settings.output_power_during_day_only and output_power > 0.0:
-            if self._is_night():
-                LOGGER.debug("Night detected, output_power forced to 0 (day-only mode)")
-                output_power = 0.0
-
-        # Aktualizovať senzory
-        output_power_kw = round((output_power / 100.0) * self.settings.heating_coil_power, 1)
-        self.sensor_states[ENTITY_OUTPUT_POWER_PERCENT] = output_power
-        self.sensor_states[ENTITY_OUTPUT_POWER_KW] = output_power_kw
-        async_dispatcher_send(self.hass, f"{DOMAIN}_feedback_update_{self._entry_id}")
-
-        # Aktualizácia celkového výkonu v General zariadení
-        async_dispatcher_send(self.hass, f"{DOMAIN}_total_power_update")
-
-        # Vypočítať DAC výstup (enable je spracované interne pre offset)
-        dac_value = self.calculate_dac_output(
-            power=output_power,
-            enable=enable_state,
-            zero_power_point=self.settings.zero_power_point,
-            maximum_power_point=self.settings.maximum_power_point,
-            gamma=self.settings.gamma,
-        )
-
-        LOGGER.debug(
-            "Power curve: enable=%s, max_power=%.1f, output_power=%.1f, zero=%d, max=%d, gamma=%d → DAC=%.2f",
-            enable_state, max_power_value, output_power,
-            self.settings.zero_power_point, self.settings.maximum_power_point,
-            self.settings.gamma, dac_value,
-        )
-
-        # Odoslať na Modbus (len ak nie je virtuálna špirála)
-        if self.settings.virtual_heating_coil:
-            LOGGER.debug("Virtual heating coil – skipping Modbus DAC write (dac_value=%.2f)", dac_value)
-        else:
-            try:
-                from . import get_modbus_node_instance
-
-                entry_data = self.hass.data.get(DOMAIN, {}).get(self._entry_id, {})
-                modbus_node_entry_id = entry_data.get(
-                    CONF_MODBUS_NODE_ENTRY_ID, ""
-                )
-
-                modbus_node = get_modbus_node_instance(self.hass, modbus_node_entry_id)
-                if modbus_node is None:
-                    LOGGER.error("Cannot send DAC output: no Modbus Node available")
-                    return
-
-                device_id = modbus_node.settings.modbus_device_id
-                command = 6  # Write Single Register (0x06)
-                port_id = self.settings.dac_output_port_id
-                address = int(port_id) - 1  # Adresa 0-31
-                dac_ratio = modbus_node.dac_conversion_ratio
-                count = int(dac_value * dac_ratio)
-
-                LOGGER.debug(
-                    "Sending DAC via ModbusNode [%s]: device_id=%d, command=0x%02x, "
-                    "port_id=%d, address=%d, value=%d (dac_value=%.2f, ratio=%.2f)",
-                    modbus_node_entry_id[:8], device_id, command, port_id, address, count, dac_value, dac_ratio,
-                )
-
-                result = await modbus_node.modbus_communication(
-                    device_id=device_id,
-                    command=command,
-                    address=address,
-                    count=count,
-                )
-
-                if result['success']:
-                    LOGGER.debug("DAC write successful (value=%d)", count)
-                else:
-                    LOGGER.error("DAC write failed: %s", result['error'])
-
-            except Exception as e:
-                LOGGER.error("Error sending DAC output: %s", e)
-
-        # Notifikovať ostatné coily aby prepočítali svoj výkon
-        # (napr. keď sa tento coil vypne, ostatné môžu zvýšiť výkon)
-        if _notify_others:
-            await self._notify_other_coils()
-
     async def _notify_other_coils(self) -> None:
         """Notifikuje všetky ostatné Heating Coil zariadenia aby prepočítali
         svoj výkon a DAC výstup.
@@ -1607,10 +1730,10 @@ class Heating_Coil_Controller_Instance:
 
         Používa _notify_others=False aby sa zabránilo nekonečnej slučke.
         """
-        domain_data = self.hass.data.get(DOMAIN, {})
+        domain_data = get_all_entry_data(self.hass)
 
-        for entry_id, entry_data in domain_data.items():
-            if entry_id == "shared" or entry_id == self._entry_id:
+        for entry_id, entry_data in list(domain_data.items()):
+            if entry_id == self._entry_id:
                 continue
             if not isinstance(entry_data, dict):
                 continue

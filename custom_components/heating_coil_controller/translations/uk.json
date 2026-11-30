@@ -1,0 +1,664 @@
+{
+  "config": {
+    "step": {
+      "device_type": {
+        "title": "Тип пристрою",
+        "description": "Виберіть тип пристрою для додавання",
+        "data": {
+          "device_type": "Тип пристрою"
+        }
+      },
+      "control_parameters": {
+        "title": "Основні налаштування",
+        "description": "Налаштування сутностей",
+        "data": {
+          "heating_coil_power": "Потужність нагрівальної спіралі [кВт]",
+          "virtual_heating_coil": "Віртуальна нагрівальна спіраль (група)"
+        }
+      },
+      "modbus_connection_type": {
+        "title": "З’єднання Modbus",
+        "description": "Виберіть тип з’єднання Modbus",
+        "data": {
+          "modbus_connection_type": "Тип з’єднання"
+        }
+      },
+      "modbus_existing_node": {
+        "title": "Наявний Modbus Node",
+        "description": "Виберіть наявний Modbus node, визначений у системі",
+        "data": {
+          "modbus_node_name": "Modbus Node"
+        }
+      },
+      "modbus_usb": {
+        "title": "Modbus – порт USB (послідовний)",
+        "description": "Налаштуйте послідовне (USB) з’єднання Modbus",
+        "data": {
+          "port": "Порт USB (port)",
+          "baudrate": "Швидкість передавання (baudrate)",
+          "bytesize": "Кількість біт даних (bytesize)",
+          "stopbits": "Стоп-біти (stopbits)",
+          "parity": "Парність (parity)",
+          "delay": "Затримка в секундах (delay)",
+          "message_wait_millisecond": "Очікування між повідомленнями в мілісекундах (message_wait_millisecond)",
+          "timeout": "Тайм-аут у секундах (timeout)"
+        }
+      },
+      "modbus_tcp": {
+        "title": "Modbus – сервер TCP",
+        "description": "Налаштуйте з’єднання Modbus TCP",
+        "data": {
+          "host": "IP-адреса / ім’я хоста (host)",
+          "port": "Порт (port)",
+          "message_wait_millisecond": "Очікування між повідомленнями в мілісекундах (message_wait_millisecond)",
+          "timeout": "Тайм-аут у секундах (timeout)",
+          "rtu_conversion": "RTU over TCP/UDP (перетворювач у прозорому режимі)"
+        },
+        "data_description": {
+          "rtu_conversion": "Вмикайте лише тоді, коли власне перетворення Modbus TCP → RTU у перетворювачі ВИМКНЕНО (прозорий режим). Якщо перетворювач сам перетворює Modbus TCP на RTU, залиште вимкненим."
+        }
+      },
+      "modbus_udp": {
+        "title": "Modbus – сервер UDP",
+        "description": "Налаштуйте з’єднання Modbus UDP",
+        "data": {
+          "host": "IP-адреса / ім’я хоста (host)",
+          "port": "Порт (port)",
+          "message_wait_millisecond": "Очікування між повідомленнями в мілісекундах (message_wait_millisecond)",
+          "timeout": "Тайм-аут у секундах (timeout)",
+          "rtu_conversion": "RTU over TCP/UDP (перетворювач у прозорому режимі)"
+        },
+        "data_description": {
+          "rtu_conversion": "Вмикайте лише тоді, коли власне перетворення Modbus TCP → RTU у перетворювачі ВИМКНЕНО (прозорий режим). Якщо перетворювач сам перетворює Modbus TCP на RTU, залиште вимкненим."
+        }
+      },
+      "modbus_device_settings": {
+        "title": "Налаштування пристрою Modbus",
+        "description": "Налаштуйте параметри пристрою Modbus",
+        "data": {
+          "dac_output_port_id": "ID порту аналогового виходу",
+          "modbus_node_entry_id": "Пристрій вузла Modbus"
+        }
+      },
+      "output_power_curve": {
+        "title": "Налаштування кривої вихідної потужності",
+        "description": "Задайте параметри кривої вихідної потужності",
+        "data": {
+          "zero_power_point": "Точка нульової потужності [%]",
+          "maximum_power_point": "Точка максимальної потужності [%]",
+          "gamma": "Гамма [%]"
+        }
+      },
+      "solar_sensor_details": {
+        "title": "Налаштування параметрів керування за потужністю з сонячного датчика",
+        "data": {
+          "solar_sensor_entity": "Виберіть датчик сонячної радіації",
+          "solar_sensor_unit": "Одиниця датчика",
+          "maximum_solar_radiation_value": "Максимальне значення сонячної радіації",
+          "solar_sensor_attenuation": "Послаблення потужності датчиком сонячної радіації [%]",
+          "solar_sensor_ramp_up_power_step": "Крок збільшення потужності [%]",
+          "solar_sensor_ramp_up_power_cycle": "Цикл збільшення потужності [с]",
+          "solar_sensor_ramp_down_power_step": "Крок зменшення потужності [%]",
+          "solar_sensor_ramp_down_power_cycle": "Цикл зменшення потужності [с]"
+        }
+      },
+      "pv_power_details": {
+        "title": "Налаштування параметрів керування за потужністю з фотоелектричної системи",
+        "data": {
+          "pv_power_entity": "Виберіть датчик поточної фотоелектричної потужності",
+          "pv_power_unit": "Одиниця датчика",
+          "pv_power_max_power": "Максимальна фотоелектрична потужність",
+          "pv_power_ratio": "Співвідношення потужності ФЕ до вихідної потужності [%]",
+          "pv_power_ramp_up_power_step": "Крок збільшення потужності [%]",
+          "pv_power_ramp_up_power_cycle": "Цикл збільшення потужності [с]",
+          "pv_power_ramp_down_power_step": "Крок зменшення потужності [%]",
+          "pv_power_ramp_down_power_cycle": "Цикл зменшення потужності [с]"
+        }
+      },
+      "power_grid_details": {
+        "title": "Налаштування параметрів керування за потужністю до/з мережі (лічильник електроенергії)",
+        "data": {
+          "power_grid_entity": "Виберіть датчик потужності, що надходить до/з мережі (лічильник електроенергії)",
+          "power_grid_unit": "Одиниця датчика",
+          "power_grid_dead_zone_w": "Ширина мертвої зони [Вт]",
+          "power_grid_offset_w": "Зміщення [Вт]",
+          "power_grid_offset_export_limit_w": "Зміщення для ліміту експорту [Вт]",
+          "power_grid_ramp_up_power_step": "Крок збільшення потужності [%]",
+          "power_grid_ramp_up_power_cycle": "Цикл збільшення потужності [с]",
+          "power_grid_ramp_down_power_step": "Крок зменшення потужності [%]",
+          "power_grid_ramp_down_power_cycle": "Цикл зменшення потужності [с]"
+        }
+      },
+      "battery_power_details": {
+        "title": "Налаштування параметрів керування за потужністю до/з батареї",
+        "data": {
+          "battery_power_entity": "Виберіть датчик потужності, що надходить до/з батареї",
+          "battery_power_unit": "Одиниця датчика",
+          "battery_power_dead_zone_w": "Ширина мертвої зони [Вт]",
+          "battery_power_offset_w": "Зміщення [Вт]",
+          "battery_power_ramp_up_power_step": "Крок збільшення потужності [%]",
+          "battery_power_ramp_up_power_cycle": "Цикл збільшення потужності [с]",
+          "battery_power_ramp_down_power_step": "Крок зменшення потужності [%]",
+          "battery_power_ramp_down_power_cycle": "Цикл зменшення потужності [с]"
+        }
+      },
+      "general_basic_settings": {
+        "title": "Основні налаштування",
+        "description": "Загальні налаштування пристрою",
+        "data": {
+          "heating_coil_total_power": "Загальний ліміт потужності всіх спіралей (захист від перевантаження) [кВт]"
+        }
+      },
+      "modbus_node_basic_settings": {
+        "title": "Основні налаштування",
+        "description": "Налаштування пристрою вузла Modbus",
+        "data": {
+          "modbus_device_id": "ID пристрою",
+          "dac_type": "Тип ЦАП"
+        }
+      },
+      "power_control_strategy": {
+        "title": "Стратегія керування потужністю нагрівальної спіралі",
+        "data": {
+          "power_control_strategy": "Стратегія керування потужністю",
+          "output_power_during_day_only": "Дозволити використання нагрівальної спіралі лише вдень",
+          "master_heating_coil_id": "Виберіть спіраль MASTER",
+          "tracked_entities_interval": "Інтервал отримання стану вхідних сутностей [с]"
+        }
+      },
+      "strategy_1_settings_part_1": {
+        "title": "СТРАТЕГІЯ 1 – частина 1",
+        "data": {
+          "strategy_1_grid_export_status_entity": "Сутність стану експорту в мережу",
+          "strategy_1_power_grid_entity": "Сутність потужності мережі",
+          "strategy_1_power_grid_unit": "Одиниця потужності мережі",
+          "strategy_1_power_grid_dead_zone_w": "Ширина мертвої зони [Вт]",
+          "strategy_1_power_grid_offset_w": "Зміщення [Вт]",
+          "strategy_1_power_grid_offset_export_limit_w": "Зміщення для ліміту експорту [Вт]",
+          "strategy_1_entity_battery_charging_enablement_state": "Сутність дозволу заряджання батареї",
+          "strategy_1_entity_battery_state_of_charge": "Сутність рівня заряду батареї (SOC)",
+          "strategy_1_battery_max_charge_current_entity": "Максимальний зарядний струм батареї [А]",
+          "strategy_1_battery_charge_current_limit_entity": "Додатковий обмежувач зарядного струму в інверторі [А] (необов’язково)",
+          "strategy_1_battery_voltage_entity": "Напруга батареї [В]",
+          "strategy_1_battery_power_entity": "Сутність потужності батареї",
+          "strategy_1_battery_power_unit": "Одиниця потужності батареї",
+          "strategy_1_battery_power_dead_zone_w": "Ширина мертвої зони [Вт]",
+          "strategy_1_battery_power_dead_zone_idle_w": "Ширина мертвої зони без заряджання (сценарій 3/4) [Вт]",
+          "strategy_1_battery_power_offset_w": "Зміщення [Вт]",
+          "strategy_1_battery_stall_threshold_w": "Поріг виявлення зупинки заряджання [Вт]",
+          "strategy_1_battery_stall_duration_s": "Тривалість виявлення зупинки заряджання [с]",
+          "strategy_1_solar_sensor_entity": "Виберіть датчик сонячної радіації",
+          "strategy_1_solar_sensor_unit": "Одиниця датчика",
+          "strategy_1_maximum_solar_radiation_value": "Максимальне значення сонячної радіації",
+          "strategy_1_solar_sensor_attenuation": "Послаблення потужності датчиком сонячної радіації [%]"
+        }
+      },
+      "strategy_1_settings_part_2": {
+        "title": "СТРАТЕГІЯ 1 – частина 2",
+        "data": {
+          "strategy_1_ramp_up_fast_power_step": "Швидкий крок збільшення потужності [%]",
+          "strategy_1_ramp_up_slow_power_step": "Повільний крок збільшення потужності [%]",
+          "strategy_1_ramp_down_fast_power_step": "Швидкий крок зменшення потужності [%]",
+          "strategy_1_ramp_down_slow_power_step": "Повільний крок зменшення потужності [%]",
+          "strategy_1_power_grid_ramp_up_fast_threshold": "Поріг зміни потужності мережі для швидкого збільшення [Вт]",
+          "strategy_1_power_grid_ramp_down_fast_threshold": "Поріг зміни потужності мережі для швидкого зменшення [Вт]",
+          "strategy_1_battery_ramp_up_fast_threshold": "Поріг зміни потужності батареї для швидкого збільшення [Вт]",
+          "strategy_1_battery_ramp_down_fast_threshold": "Поріг зміни потужності батареї для швидкого зменшення [Вт]",
+          "strategy_1_solar_sensor_ramp_down_fast_threshold": "Поріг падіння значення сонячного датчика для швидкого зменшення [Вт]"
+        }
+      },
+      "thermal_protection": {
+        "title": "Запобіжник",
+        "description": "Налаштуйте тепловий запобіжник для захисту від перегріву",
+        "data": {
+          "thermal_protection_sensor_entity": "Сутність датчика температури",
+          "thermal_protection_max_temp": "Максимально допустима температура [°C]"
+        }
+      },
+      "strategy_2_settings_part_1": {
+        "title": "СТРАТЕГІЯ 2 – частина 1",
+        "description": "Керування потужністю за мережею та сонячним датчиком (без батареї)",
+        "data": {
+          "strategy_2_grid_export_status_entity": "Сутність стану експорту в мережу",
+          "strategy_2_power_grid_entity": "Сутність потужності мережі",
+          "strategy_2_power_grid_unit": "Одиниця потужності мережі",
+          "strategy_2_power_grid_dead_zone_w": "Ширина мертвої зони [Вт]",
+          "strategy_2_power_grid_offset_w": "Зміщення [Вт]",
+          "strategy_2_power_grid_offset_export_limit_w": "Зміщення ліміту експорту [Вт]",
+          "strategy_2_solar_sensor_entity": "Сутність датчика сонячної радіації",
+          "strategy_2_solar_sensor_unit": "Одиниця датчика",
+          "strategy_2_maximum_solar_radiation_value": "Максимальне значення сонячної радіації",
+          "strategy_2_solar_sensor_attenuation": "Послаблення потужності сонячного датчика [%]"
+        }
+      },
+      "strategy_2_settings_part_2": {
+        "title": "СТРАТЕГІЯ 2 – частина 2",
+        "description": "Параметри рампи для СТРАТЕГІЇ 2",
+        "data": {
+          "strategy_2_power_grid_ramp_up_fast_threshold": "Поріг потужності мережі для швидкого збільшення [Вт]",
+          "strategy_2_power_grid_ramp_down_fast_threshold": "Поріг потужності мережі для швидкого зменшення [Вт]",
+          "strategy_2_solar_sensor_ramp_down_fast_threshold": "Поріг сонячного датчика для швидкого зменшення [Вт]",
+          "strategy_2_ramp_up_fast_power_step": "Швидкий крок збільшення потужності [%]",
+          "strategy_2_ramp_up_slow_power_step": "Повільний крок збільшення потужності [%]",
+          "strategy_2_ramp_down_fast_power_step": "Швидкий крок зменшення потужності [%]",
+          "strategy_2_ramp_down_slow_power_step": "Повільний крок зменшення потужності [%]"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Не вдалося підключитися",
+      "unknown": "Неочікувана помилка",
+      "no_modbus_nodes": "У системі не знайдено жодного Modbus node. Спершу визначте принаймні один Modbus-хаб.",
+      "no_serial_ports": "Вільних послідовних портів не знайдено. Можливо, усі порти вже використовуються.",
+      "zero_power_point_too_high": "Точка нульової потужності має бути меншою за точку максимальної потужності.",
+      "no_modbus_node_entries": "Пристроїв вузла Modbus не знайдено. Спочатку створіть принаймні один пристрій вузла Modbus."
+    },
+    "abort": {
+      "already_configured": "Пристрій уже налаштовано",
+      "general_already_configured": "Загальний пристрій уже налаштовано. Дозволено лише один загальний пристрій."
+    }
+  },
+  "options": {
+    "step": {
+      "control_parameters": {
+        "title": "Основні налаштування",
+        "description": "Налаштування сутностей",
+        "data": {
+          "heating_coil_power": "Потужність нагрівальної спіралі [кВт]",
+          "virtual_heating_coil": "Віртуальна нагрівальна спіраль (група)"
+        }
+      },
+      "modbus_connection_type": {
+        "title": "З’єднання Modbus",
+        "description": "Виберіть тип з’єднання Modbus",
+        "data": {
+          "modbus_connection_type": "Тип з’єднання"
+        }
+      },
+      "modbus_existing_node": {
+        "title": "Наявний Modbus Node",
+        "description": "Виберіть наявний Modbus node, визначений у системі",
+        "data": {
+          "modbus_node_name": "Modbus Node"
+        }
+      },
+      "modbus_usb": {
+        "title": "Modbus – порт USB (послідовний)",
+        "description": "Налаштуйте послідовне (USB) з’єднання Modbus",
+        "data": {
+          "port": "Порт USB (port)",
+          "baudrate": "Швидкість передавання (baudrate)",
+          "bytesize": "Кількість біт даних (bytesize)",
+          "stopbits": "Стоп-біти (stopbits)",
+          "parity": "Парність (parity)",
+          "delay": "Затримка в секундах (delay)",
+          "message_wait_millisecond": "Очікування між повідомленнями в мілісекундах (message_wait_millisecond)",
+          "timeout": "Тайм-аут у секундах (timeout)"
+        }
+      },
+      "modbus_tcp": {
+        "title": "Modbus – сервер TCP",
+        "description": "Налаштуйте з’єднання Modbus TCP",
+        "data": {
+          "host": "IP-адреса / ім’я хоста (host)",
+          "port": "Порт (port)",
+          "message_wait_millisecond": "Очікування між повідомленнями в мілісекундах (message_wait_millisecond)",
+          "timeout": "Тайм-аут у секундах (timeout)",
+          "rtu_conversion": "RTU over TCP/UDP (перетворювач у прозорому режимі)"
+        },
+        "data_description": {
+          "rtu_conversion": "Вмикайте лише тоді, коли власне перетворення Modbus TCP → RTU у перетворювачі ВИМКНЕНО (прозорий режим). Якщо перетворювач сам перетворює Modbus TCP на RTU, залиште вимкненим."
+        }
+      },
+      "modbus_udp": {
+        "title": "Modbus – сервер UDP",
+        "description": "Налаштуйте з’єднання Modbus UDP",
+        "data": {
+          "host": "IP-адреса / ім’я хоста (host)",
+          "port": "Порт (port)",
+          "message_wait_millisecond": "Очікування між повідомленнями в мілісекундах (message_wait_millisecond)",
+          "timeout": "Тайм-аут у секундах (timeout)",
+          "rtu_conversion": "RTU over TCP/UDP (перетворювач у прозорому режимі)"
+        },
+        "data_description": {
+          "rtu_conversion": "Вмикайте лише тоді, коли власне перетворення Modbus TCP → RTU у перетворювачі ВИМКНЕНО (прозорий режим). Якщо перетворювач сам перетворює Modbus TCP на RTU, залиште вимкненим."
+        }
+      },
+      "modbus_device_settings": {
+        "title": "Налаштування пристрою Modbus",
+        "description": "Налаштуйте параметри пристрою Modbus",
+        "data": {
+          "dac_output_port_id": "ID порту аналогового виходу",
+          "modbus_node_entry_id": "Пристрій вузла Modbus"
+        }
+      },
+      "output_power_curve": {
+        "title": "Налаштування кривої вихідної потужності",
+        "description": "Задайте параметри кривої вихідної потужності",
+        "data": {
+          "zero_power_point": "Точка нульової потужності [%]",
+          "maximum_power_point": "Точка максимальної потужності [%]",
+          "gamma": "Гамма [%]"
+        }
+      },
+      "solar_sensor_details": {
+        "title": "Налаштування параметрів керування за потужністю з сонячного датчика",
+        "data": {
+          "solar_sensor_entity": "Виберіть датчик сонячної радіації",
+          "solar_sensor_unit": "Одиниця датчика",
+          "maximum_solar_radiation_value": "Максимальне значення сонячної радіації",
+          "solar_sensor_attenuation": "Послаблення потужності датчиком сонячної радіації [%]",
+          "solar_sensor_ramp_up_power_step": "Крок збільшення потужності [%]",
+          "solar_sensor_ramp_up_power_cycle": "Цикл збільшення потужності [с]",
+          "solar_sensor_ramp_down_power_step": "Крок зменшення потужності [%]",
+          "solar_sensor_ramp_down_power_cycle": "Цикл зменшення потужності [с]"
+        }
+      },
+      "pv_power_details": {
+        "title": "Налаштування параметрів керування за потужністю з фотоелектричної системи",
+        "data": {
+          "pv_power_entity": "Виберіть датчик поточної фотоелектричної потужності",
+          "pv_power_unit": "Одиниця датчика",
+          "pv_power_max_power": "Максимальна фотоелектрична потужність",
+          "pv_power_ratio": "Співвідношення потужності ФЕ до вихідної потужності [%]",
+          "pv_power_ramp_up_power_step": "Крок збільшення потужності [%]",
+          "pv_power_ramp_up_power_cycle": "Цикл збільшення потужності [с]",
+          "pv_power_ramp_down_power_step": "Крок зменшення потужності [%]",
+          "pv_power_ramp_down_power_cycle": "Цикл зменшення потужності [с]"
+        }
+      },
+      "power_grid_details": {
+        "title": "Налаштування параметрів керування за потужністю до/з мережі (лічильник електроенергії)",
+        "data": {
+          "power_grid_entity": "Виберіть датчик потужності, що надходить до/з мережі (лічильник електроенергії)",
+          "power_grid_unit": "Одиниця датчика",
+          "power_grid_dead_zone_w": "Ширина мертвої зони [Вт]",
+          "power_grid_offset_w": "Зміщення [Вт]",
+          "power_grid_offset_export_limit_w": "Зміщення для ліміту експорту [Вт]",
+          "power_grid_ramp_up_power_step": "Крок збільшення потужності [%]",
+          "power_grid_ramp_up_power_cycle": "Цикл збільшення потужності [с]",
+          "power_grid_ramp_down_power_step": "Крок зменшення потужності [%]",
+          "power_grid_ramp_down_power_cycle": "Цикл зменшення потужності [с]"
+        }
+      },
+      "battery_power_details": {
+        "title": "Налаштування параметрів керування за потужністю до/з батареї",
+        "data": {
+          "battery_power_entity": "Виберіть датчик потужності, що надходить до/з батареї",
+          "battery_power_unit": "Одиниця датчика",
+          "battery_power_dead_zone_w": "Ширина мертвої зони [Вт]",
+          "battery_power_offset_w": "Зміщення [Вт]",
+          "battery_power_ramp_up_power_step": "Крок збільшення потужності [%]",
+          "battery_power_ramp_up_power_cycle": "Цикл збільшення потужності [с]",
+          "battery_power_ramp_down_power_step": "Крок зменшення потужності [%]",
+          "battery_power_ramp_down_power_cycle": "Цикл зменшення потужності [с]"
+        }
+      },
+      "general_basic_settings": {
+        "title": "Основні налаштування",
+        "description": "Загальні налаштування пристрою",
+        "data": {
+          "heating_coil_total_power": "Загальний ліміт потужності всіх спіралей (захист від перевантаження) [кВт]"
+        }
+      },
+      "modbus_node_basic_settings": {
+        "title": "Основні налаштування",
+        "description": "Налаштування пристрою вузла Modbus",
+        "data": {
+          "modbus_device_id": "ID пристрою",
+          "dac_type": "Тип ЦАП"
+        }
+      },
+      "power_control_strategy": {
+        "title": "Стратегія керування потужністю нагрівальної спіралі",
+        "data": {
+          "power_control_strategy": "Стратегія керування потужністю",
+          "output_power_during_day_only": "Дозволити використання нагрівальної спіралі лише вдень",
+          "master_heating_coil_id": "Виберіть спіраль MASTER",
+          "tracked_entities_interval": "Інтервал отримання стану вхідних сутностей [с]"
+        }
+      },
+      "strategy_1_settings_part_1": {
+        "title": "СТРАТЕГІЯ 1 – частина 1",
+        "data": {
+          "strategy_1_grid_export_status_entity": "Сутність стану експорту в мережу",
+          "strategy_1_power_grid_entity": "Сутність потужності мережі",
+          "strategy_1_power_grid_unit": "Одиниця потужності мережі",
+          "strategy_1_power_grid_dead_zone_w": "Ширина мертвої зони [Вт]",
+          "strategy_1_power_grid_offset_w": "Зміщення [Вт]",
+          "strategy_1_power_grid_offset_export_limit_w": "Зміщення для ліміту експорту [Вт]",
+          "strategy_1_entity_battery_charging_enablement_state": "Сутність дозволу заряджання батареї",
+          "strategy_1_entity_battery_state_of_charge": "Сутність рівня заряду батареї (SOC)",
+          "strategy_1_battery_max_charge_current_entity": "Максимальний зарядний струм батареї [А]",
+          "strategy_1_battery_charge_current_limit_entity": "Додатковий обмежувач зарядного струму в інверторі [А] (необов’язково)",
+          "strategy_1_battery_voltage_entity": "Напруга батареї [В]",
+          "strategy_1_battery_power_entity": "Сутність потужності батареї",
+          "strategy_1_battery_power_unit": "Одиниця потужності батареї",
+          "strategy_1_battery_power_dead_zone_w": "Ширина мертвої зони [Вт]",
+          "strategy_1_battery_power_dead_zone_idle_w": "Ширина мертвої зони без заряджання (сценарій 3/4) [Вт]",
+          "strategy_1_battery_power_offset_w": "Зміщення [Вт]",
+          "strategy_1_battery_stall_threshold_w": "Поріг виявлення зупинки заряджання [Вт]",
+          "strategy_1_battery_stall_duration_s": "Тривалість виявлення зупинки заряджання [с]",
+          "strategy_1_solar_sensor_entity": "Виберіть датчик сонячної радіації",
+          "strategy_1_solar_sensor_unit": "Одиниця датчика",
+          "strategy_1_maximum_solar_radiation_value": "Максимальне значення сонячної радіації",
+          "strategy_1_solar_sensor_attenuation": "Послаблення потужності датчиком сонячної радіації [%]"
+        }
+      },
+      "strategy_1_settings_part_2": {
+        "title": "СТРАТЕГІЯ 1 – частина 2",
+        "data": {
+          "strategy_1_ramp_up_fast_power_step": "Швидкий крок збільшення потужності [%]",
+          "strategy_1_ramp_up_slow_power_step": "Повільний крок збільшення потужності [%]",
+          "strategy_1_ramp_down_fast_power_step": "Швидкий крок зменшення потужності [%]",
+          "strategy_1_ramp_down_slow_power_step": "Повільний крок зменшення потужності [%]",
+          "strategy_1_power_grid_ramp_up_fast_threshold": "Поріг зміни потужності мережі для швидкого збільшення [Вт]",
+          "strategy_1_power_grid_ramp_down_fast_threshold": "Поріг зміни потужності мережі для швидкого зменшення [Вт]",
+          "strategy_1_battery_ramp_up_fast_threshold": "Поріг зміни потужності батареї для швидкого збільшення [Вт]",
+          "strategy_1_battery_ramp_down_fast_threshold": "Поріг зміни потужності батареї для швидкого зменшення [Вт]",
+          "strategy_1_solar_sensor_ramp_down_fast_threshold": "Поріг падіння значення сонячного датчика для швидкого зменшення [Вт]"
+        }
+      },
+      "thermal_protection": {
+        "title": "Запобіжник",
+        "description": "Налаштуйте тепловий запобіжник для захисту від перегріву",
+        "data": {
+          "thermal_protection_sensor_entity": "Сутність датчика температури",
+          "thermal_protection_max_temp": "Максимально допустима температура [°C]"
+        }
+      },
+      "strategy_2_settings_part_1": {
+        "title": "СТРАТЕГІЯ 2 – частина 1",
+        "description": "Керування потужністю за мережею та сонячним датчиком (без батареї)",
+        "data": {
+          "strategy_2_grid_export_status_entity": "Сутність стану експорту в мережу",
+          "strategy_2_power_grid_entity": "Сутність потужності мережі",
+          "strategy_2_power_grid_unit": "Одиниця потужності мережі",
+          "strategy_2_power_grid_dead_zone_w": "Ширина мертвої зони [Вт]",
+          "strategy_2_power_grid_offset_w": "Зміщення [Вт]",
+          "strategy_2_power_grid_offset_export_limit_w": "Зміщення ліміту експорту [Вт]",
+          "strategy_2_solar_sensor_entity": "Сутність датчика сонячної радіації",
+          "strategy_2_solar_sensor_unit": "Одиниця датчика",
+          "strategy_2_maximum_solar_radiation_value": "Максимальне значення сонячної радіації",
+          "strategy_2_solar_sensor_attenuation": "Послаблення потужності сонячного датчика [%]"
+        }
+      },
+      "strategy_2_settings_part_2": {
+        "title": "СТРАТЕГІЯ 2 – частина 2",
+        "description": "Параметри рампи для СТРАТЕГІЇ 2",
+        "data": {
+          "strategy_2_power_grid_ramp_up_fast_threshold": "Поріг потужності мережі для швидкого збільшення [Вт]",
+          "strategy_2_power_grid_ramp_down_fast_threshold": "Поріг потужності мережі для швидкого зменшення [Вт]",
+          "strategy_2_solar_sensor_ramp_down_fast_threshold": "Поріг сонячного датчика для швидкого зменшення [Вт]",
+          "strategy_2_ramp_up_fast_power_step": "Швидкий крок збільшення потужності [%]",
+          "strategy_2_ramp_up_slow_power_step": "Повільний крок збільшення потужності [%]",
+          "strategy_2_ramp_down_fast_power_step": "Швидкий крок зменшення потужності [%]",
+          "strategy_2_ramp_down_slow_power_step": "Повільний крок зменшення потужності [%]"
+        }
+      }
+    },
+    "error": {
+      "no_modbus_nodes": "У системі не знайдено жодного Modbus node. Спершу визначте принаймні один Modbus-хаб.",
+      "no_serial_ports": "Вільних послідовних портів не знайдено. Можливо, усі порти вже використовуються.",
+      "zero_power_point_too_high": "Точка нульової потужності має бути меншою за точку максимальної потужності.",
+      "no_modbus_node_entries": "Пристроїв вузла Modbus не знайдено. Спочатку створіть принаймні один пристрій вузла Modbus."
+    },
+    "abort": {
+      "no_options_available": "Для цього типу пристрою поки немає доступних параметрів."
+    }
+  },
+  "services": {
+    "turn_off_all": {
+      "name": "Вимкнути все",
+      "description": "Вимкнути всі нагрівальні спіралі"
+    },
+    "turn_on_all": {
+      "name": "Увімкнути все",
+      "description": "Увімкнути всі нагрівальні спіралі"
+    }
+  },
+  "selector": {
+    "modbus_connection_type": {
+      "options": {
+        "existing_node": "Наявний вузол Modbus",
+        "usb": "Порт USB",
+        "tcp": "Сервер TCP",
+        "udp": "Сервер UDP"
+      }
+    },
+    "modbus_baudrate": {
+      "options": {
+        "300": "300",
+        "600": "600",
+        "1200": "1200",
+        "2400": "2400",
+        "4800": "4800",
+        "9600": "9600",
+        "14400": "14400",
+        "19200": "19200",
+        "38400": "38400",
+        "56000": "56000",
+        "57600": "57600",
+        "115200": "115200",
+        "128000": "128000",
+        "230400": "230400",
+        "256000": "256000"
+      }
+    },
+    "modbus_bytesize": {
+      "options": {
+        "5": "5",
+        "6": "6",
+        "7": "7",
+        "8": "8"
+      }
+    },
+    "modbus_stopbits": {
+      "options": {
+        "1": "1",
+        "2": "2"
+      }
+    },
+    "modbus_parity": {
+      "options": {
+        "N": "Немає",
+        "E": "Парна (Even)",
+        "O": "Непарна (Odd)",
+        "M": "Mark"
+      }
+    },
+    "dac_output_type": {
+      "options": {
+        "0_10V": "0...10 В",
+        "0_20mA": "0...20 мА",
+        "4_20mA": "4...20 мА"
+      }
+    },
+    "device_type": {
+      "options": {
+        "general": "Загальний",
+        "modbus_node": "Вузол Modbus",
+        "heating_coil": "Нагрівальна спіраль"
+      }
+    },
+    "dac_type": {
+      "options": {
+        "amvol08": "AMVOL08 (8 x 0...10V)",
+        "daci4_i420": "DACI4_I4-20 (4 x 4...20mA)"
+      }
+    },
+    "sensor_unit": {
+      "options": {
+        "W": "Вт",
+        "kW": "кВт"
+      }
+    },
+    "power_control_strategy": {
+      "options": {
+        "0": "РУЧНЕ КЕРУВАННЯ",
+        "1": "СТРАТЕГІЯ 1",
+        "2": "Керування за датчиком сонячної потужності",
+        "3": "Керування за фотоелектричною потужністю",
+        "4": "Керування за потоком потужності до/з мережі",
+        "5": "Керування за потоком потужності до/з батареї",
+        "s2": "СТРАТЕГІЯ 2"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "total_power": {
+        "name": "Загальна потужність"
+      },
+      "error_code": {
+        "name": "Код помилки"
+      },
+      "output_power_percent": {
+        "name": "Вихідна потужність [%]"
+      },
+      "output_power_kw": {
+        "name": "Вихідна потужність [кВт]"
+      }
+    },
+    "switch": {
+      "enable": {
+        "name": "УВІМК./ВИМК."
+      },
+      "only_use_power_above_export_limit": {
+        "name": "Використовувати лише потужність понад лімітом експорту"
+      },
+      "auto_power_control": {
+        "name": "Автоматичне керування потужністю"
+      }
+    },
+    "number": {
+      "max_power": {
+        "name": "Макс. потужність"
+      }
+    },
+    "button": {
+      "off_all": {
+        "name": "Вимкнути все"
+      },
+      "on_all": {
+        "name": "Увімкнути все"
+      }
+    },
+    "binary_sensor": {
+      "thermal_protection_active": {
+        "name": "Запобіжник",
+        "state": {
+          "on": "Перегрів",
+          "off": "Норма"
+        }
+      },
+      "battery_charging_stalled": {
+        "name": "Заряджання батареї зупинено",
+        "state": {
+          "on": "Зупинено",
+          "off": "Норма"
+        }
+      }
+    }
+  }
+}

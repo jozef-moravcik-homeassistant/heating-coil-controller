@@ -1,0 +1,664 @@
+{
+  "config": {
+    "step": {
+      "device_type": {
+        "title": "Tip dispozitiv",
+        "description": "Selectați tipul de dispozitiv de adăugat",
+        "data": {
+          "device_type": "Tip dispozitiv"
+        }
+      },
+      "control_parameters": {
+        "title": "Setări de bază",
+        "description": "Setări entități",
+        "data": {
+          "heating_coil_power": "Puterea spiralei de încălzire [kW]",
+          "virtual_heating_coil": "Spirală de încălzire virtuală (grup)"
+        }
+      },
+      "modbus_connection_type": {
+        "title": "Conexiune Modbus",
+        "description": "Selectați tipul conexiunii Modbus",
+        "data": {
+          "modbus_connection_type": "Tip conexiune"
+        }
+      },
+      "modbus_existing_node": {
+        "title": "Modbus Node existent",
+        "description": "Selectați un Modbus node existent definit în sistem",
+        "data": {
+          "modbus_node_name": "Modbus Node"
+        }
+      },
+      "modbus_usb": {
+        "title": "Modbus – port USB (serial)",
+        "description": "Configurați conexiunea serială (USB) Modbus",
+        "data": {
+          "port": "Port USB (port)",
+          "baudrate": "Viteză de transmisie (baudrate)",
+          "bytesize": "Biți de date (bytesize)",
+          "stopbits": "Biți de stop (stopbits)",
+          "parity": "Paritate (parity)",
+          "delay": "Întârziere în secunde (delay)",
+          "message_wait_millisecond": "Așteptare între mesaje în milisecunde (message_wait_millisecond)",
+          "timeout": "Timp de expirare în secunde (timeout)"
+        }
+      },
+      "modbus_tcp": {
+        "title": "Modbus – server TCP",
+        "description": "Configurați conexiunea Modbus TCP",
+        "data": {
+          "host": "Adresă IP / nume gazdă (host)",
+          "port": "Port (port)",
+          "message_wait_millisecond": "Așteptare între mesaje în milisecunde (message_wait_millisecond)",
+          "timeout": "Timp de expirare în secunde (timeout)",
+          "rtu_conversion": "RTU over TCP/UDP (convertor în mod transparent)"
+        },
+        "data_description": {
+          "rtu_conversion": "Activați doar dacă propria conversie Modbus TCP → RTU a convertorului este DEZACTIVATĂ (mod transparent). Dacă convertorul convertește singur Modbus TCP în RTU, lăsați dezactivat."
+        }
+      },
+      "modbus_udp": {
+        "title": "Modbus – server UDP",
+        "description": "Configurați conexiunea Modbus UDP",
+        "data": {
+          "host": "Adresă IP / nume gazdă (host)",
+          "port": "Port (port)",
+          "message_wait_millisecond": "Așteptare între mesaje în milisecunde (message_wait_millisecond)",
+          "timeout": "Timp de expirare în secunde (timeout)",
+          "rtu_conversion": "RTU over TCP/UDP (convertor în mod transparent)"
+        },
+        "data_description": {
+          "rtu_conversion": "Activați doar dacă propria conversie Modbus TCP → RTU a convertorului este DEZACTIVATĂ (mod transparent). Dacă convertorul convertește singur Modbus TCP în RTU, lăsați dezactivat."
+        }
+      },
+      "modbus_device_settings": {
+        "title": "Setări dispozitiv Modbus",
+        "description": "Configurați parametrii dispozitivului Modbus",
+        "data": {
+          "dac_output_port_id": "ID-ul portului ieșirii analogice",
+          "modbus_node_entry_id": "Dispozitiv nod Modbus"
+        }
+      },
+      "output_power_curve": {
+        "title": "Ajustarea curbei puterii de ieșire",
+        "description": "Setați parametrii curbei puterii de ieșire",
+        "data": {
+          "zero_power_point": "Punctul de putere zero [%]",
+          "maximum_power_point": "Punctul de putere maximă [%]",
+          "gamma": "Gamma [%]"
+        }
+      },
+      "solar_sensor_details": {
+        "title": "Setarea parametrilor pentru controlul în funcție de puterea senzorului solar",
+        "data": {
+          "solar_sensor_entity": "Selectați senzorul de radiație solară",
+          "solar_sensor_unit": "Unitatea senzorului",
+          "maximum_solar_radiation_value": "Valoarea maximă a radiației solare",
+          "solar_sensor_attenuation": "Atenuarea puterii de către senzorul de radiație solară [%]",
+          "solar_sensor_ramp_up_power_step": "Pas de creștere a puterii [%]",
+          "solar_sensor_ramp_up_power_cycle": "Ciclu de creștere a puterii [s]",
+          "solar_sensor_ramp_down_power_step": "Pas de scădere a puterii [%]",
+          "solar_sensor_ramp_down_power_cycle": "Ciclu de scădere a puterii [s]"
+        }
+      },
+      "pv_power_details": {
+        "title": "Setarea parametrilor pentru controlul în funcție de puterea fotovoltaică",
+        "data": {
+          "pv_power_entity": "Selectați senzorul puterii fotovoltaice curente",
+          "pv_power_unit": "Unitatea senzorului",
+          "pv_power_max_power": "Puterea fotovoltaică maximă",
+          "pv_power_ratio": "Raportul puterii FV față de puterea de ieșire [%]",
+          "pv_power_ramp_up_power_step": "Pas de creștere a puterii [%]",
+          "pv_power_ramp_up_power_cycle": "Ciclu de creștere a puterii [s]",
+          "pv_power_ramp_down_power_step": "Pas de scădere a puterii [%]",
+          "pv_power_ramp_down_power_cycle": "Ciclu de scădere a puterii [s]"
+        }
+      },
+      "power_grid_details": {
+        "title": "Setarea parametrilor pentru controlul în funcție de puterea către/dinspre rețea (contor de energie)",
+        "data": {
+          "power_grid_entity": "Selectați senzorul puterii care circulă către/dinspre rețea (contor de energie)",
+          "power_grid_unit": "Unitatea senzorului",
+          "power_grid_dead_zone_w": "Lățimea zonei moarte [W]",
+          "power_grid_offset_w": "Decalaj [W]",
+          "power_grid_offset_export_limit_w": "Decalaj pentru limita de export [W]",
+          "power_grid_ramp_up_power_step": "Pas de creștere a puterii [%]",
+          "power_grid_ramp_up_power_cycle": "Ciclu de creștere a puterii [s]",
+          "power_grid_ramp_down_power_step": "Pas de scădere a puterii [%]",
+          "power_grid_ramp_down_power_cycle": "Ciclu de scădere a puterii [s]"
+        }
+      },
+      "battery_power_details": {
+        "title": "Setarea parametrilor pentru controlul în funcție de puterea către/dinspre baterie",
+        "data": {
+          "battery_power_entity": "Selectați senzorul puterii care circulă către/dinspre baterie",
+          "battery_power_unit": "Unitatea senzorului",
+          "battery_power_dead_zone_w": "Lățimea zonei moarte [W]",
+          "battery_power_offset_w": "Decalaj [W]",
+          "battery_power_ramp_up_power_step": "Pas de creștere a puterii [%]",
+          "battery_power_ramp_up_power_cycle": "Ciclu de creștere a puterii [s]",
+          "battery_power_ramp_down_power_step": "Pas de scădere a puterii [%]",
+          "battery_power_ramp_down_power_cycle": "Ciclu de scădere a puterii [s]"
+        }
+      },
+      "general_basic_settings": {
+        "title": "Setări de bază",
+        "description": "Setări generale ale dispozitivului",
+        "data": {
+          "heating_coil_total_power": "Limita totală de putere a tuturor spiralelor (protecție la suprasarcină) [kW]"
+        }
+      },
+      "modbus_node_basic_settings": {
+        "title": "Setări de bază",
+        "description": "Setări dispozitiv nod Modbus",
+        "data": {
+          "modbus_device_id": "ID dispozitiv",
+          "dac_type": "Tip DAC"
+        }
+      },
+      "power_control_strategy": {
+        "title": "Strategia de control al puterii spiralei de încălzire",
+        "data": {
+          "power_control_strategy": "Strategia de control al puterii",
+          "output_power_during_day_only": "Permite utilizarea spiralei de încălzire doar în timpul zilei",
+          "master_heating_coil_id": "Selectați spirala MASTER",
+          "tracked_entities_interval": "Interval de preluare a stării entităților de intrare [s]"
+        }
+      },
+      "strategy_1_settings_part_1": {
+        "title": "STRATEGIA 1 – partea 1",
+        "data": {
+          "strategy_1_grid_export_status_entity": "Entitatea stării exportului în rețea",
+          "strategy_1_power_grid_entity": "Entitatea puterii rețelei",
+          "strategy_1_power_grid_unit": "Unitatea puterii rețelei",
+          "strategy_1_power_grid_dead_zone_w": "Lățimea zonei moarte [W]",
+          "strategy_1_power_grid_offset_w": "Decalaj [W]",
+          "strategy_1_power_grid_offset_export_limit_w": "Decalaj pentru limita de export [W]",
+          "strategy_1_entity_battery_charging_enablement_state": "Entitatea de activare a încărcării bateriei",
+          "strategy_1_entity_battery_state_of_charge": "Entitatea nivelului de încărcare al bateriei (SOC)",
+          "strategy_1_battery_max_charge_current_entity": "Curent maxim de încărcare al bateriei [A]",
+          "strategy_1_battery_charge_current_limit_entity": "Limitator suplimentar al curentului de încărcare în invertor [A] (opțional)",
+          "strategy_1_battery_voltage_entity": "Tensiunea bateriei [V]",
+          "strategy_1_battery_power_entity": "Entitatea puterii bateriei",
+          "strategy_1_battery_power_unit": "Unitatea puterii bateriei",
+          "strategy_1_battery_power_dead_zone_w": "Lățimea zonei moarte [W]",
+          "strategy_1_battery_power_dead_zone_idle_w": "Lățimea zonei moarte fără încărcare (scenariul 3/4) [W]",
+          "strategy_1_battery_power_offset_w": "Decalaj [W]",
+          "strategy_1_battery_stall_threshold_w": "Pragul de detectare a opririi încărcării [W]",
+          "strategy_1_battery_stall_duration_s": "Durata detectării opririi încărcării [s]",
+          "strategy_1_solar_sensor_entity": "Selectați senzorul de radiație solară",
+          "strategy_1_solar_sensor_unit": "Unitatea senzorului",
+          "strategy_1_maximum_solar_radiation_value": "Valoarea maximă a radiației solare",
+          "strategy_1_solar_sensor_attenuation": "Atenuarea puterii de către senzorul de radiație solară [%]"
+        }
+      },
+      "strategy_1_settings_part_2": {
+        "title": "STRATEGIA 1 – partea 2",
+        "data": {
+          "strategy_1_ramp_up_fast_power_step": "Pas rapid de creștere a puterii [%]",
+          "strategy_1_ramp_up_slow_power_step": "Pas lent de creștere a puterii [%]",
+          "strategy_1_ramp_down_fast_power_step": "Pas rapid de scădere a puterii [%]",
+          "strategy_1_ramp_down_slow_power_step": "Pas lent de scădere a puterii [%]",
+          "strategy_1_power_grid_ramp_up_fast_threshold": "Pragul variației puterii rețelei pentru creștere rapidă [W]",
+          "strategy_1_power_grid_ramp_down_fast_threshold": "Pragul variației puterii rețelei pentru scădere rapidă [W]",
+          "strategy_1_battery_ramp_up_fast_threshold": "Pragul variației puterii bateriei pentru creștere rapidă [W]",
+          "strategy_1_battery_ramp_down_fast_threshold": "Pragul variației puterii bateriei pentru scădere rapidă [W]",
+          "strategy_1_solar_sensor_ramp_down_fast_threshold": "Pragul de scădere a valorii senzorului solar pentru scădere rapidă [W]"
+        }
+      },
+      "thermal_protection": {
+        "title": "Siguranță",
+        "description": "Configurați siguranța termică pentru protecția la supraîncălzire",
+        "data": {
+          "thermal_protection_sensor_entity": "Entitatea senzorului de temperatură",
+          "thermal_protection_max_temp": "Temperatura maximă admisă [°C]"
+        }
+      },
+      "strategy_2_settings_part_1": {
+        "title": "STRATEGIA 2 – partea 1",
+        "description": "Controlul puterii pe baza rețelei și a senzorului solar (fără baterie)",
+        "data": {
+          "strategy_2_grid_export_status_entity": "Entitatea stării exportului în rețea",
+          "strategy_2_power_grid_entity": "Entitatea puterii rețelei",
+          "strategy_2_power_grid_unit": "Unitatea puterii rețelei",
+          "strategy_2_power_grid_dead_zone_w": "Lățimea zonei moarte [W]",
+          "strategy_2_power_grid_offset_w": "Decalaj [W]",
+          "strategy_2_power_grid_offset_export_limit_w": "Decalajul limitei de export [W]",
+          "strategy_2_solar_sensor_entity": "Entitatea senzorului de radiație solară",
+          "strategy_2_solar_sensor_unit": "Unitatea senzorului",
+          "strategy_2_maximum_solar_radiation_value": "Valoarea maximă a radiației solare",
+          "strategy_2_solar_sensor_attenuation": "Atenuarea puterii senzorului solar [%]"
+        }
+      },
+      "strategy_2_settings_part_2": {
+        "title": "STRATEGIA 2 – partea 2",
+        "description": "Parametrii rampei pentru STRATEGIA 2",
+        "data": {
+          "strategy_2_power_grid_ramp_up_fast_threshold": "Pragul puterii rețelei pentru creștere rapidă [W]",
+          "strategy_2_power_grid_ramp_down_fast_threshold": "Pragul puterii rețelei pentru scădere rapidă [W]",
+          "strategy_2_solar_sensor_ramp_down_fast_threshold": "Pragul senzorului solar pentru scădere rapidă [W]",
+          "strategy_2_ramp_up_fast_power_step": "Pas rapid de creștere a puterii [%]",
+          "strategy_2_ramp_up_slow_power_step": "Pas lent de creștere a puterii [%]",
+          "strategy_2_ramp_down_fast_power_step": "Pas rapid de scădere a puterii [%]",
+          "strategy_2_ramp_down_slow_power_step": "Pas lent de scădere a puterii [%]"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Conectarea a eșuat",
+      "unknown": "Eroare neașteptată",
+      "no_modbus_nodes": "Nu au fost găsite Modbus nodes în sistem. Definiți mai întâi cel puțin un hub Modbus.",
+      "no_serial_ports": "Nu au fost găsite porturi seriale libere. Este posibil ca toate porturile să fie deja utilizate.",
+      "zero_power_point_too_high": "Punctul de putere zero trebuie să fie mai mic decât punctul de putere maximă.",
+      "no_modbus_node_entries": "Nu au fost găsite dispozitive nod Modbus. Creați mai întâi cel puțin un dispozitiv nod Modbus."
+    },
+    "abort": {
+      "already_configured": "Dispozitivul este deja configurat",
+      "general_already_configured": "Dispozitivul general este deja configurat. Este permis un singur dispozitiv general."
+    }
+  },
+  "options": {
+    "step": {
+      "control_parameters": {
+        "title": "Setări de bază",
+        "description": "Setări entități",
+        "data": {
+          "heating_coil_power": "Puterea spiralei de încălzire [kW]",
+          "virtual_heating_coil": "Spirală de încălzire virtuală (grup)"
+        }
+      },
+      "modbus_connection_type": {
+        "title": "Conexiune Modbus",
+        "description": "Selectați tipul conexiunii Modbus",
+        "data": {
+          "modbus_connection_type": "Tip conexiune"
+        }
+      },
+      "modbus_existing_node": {
+        "title": "Modbus Node existent",
+        "description": "Selectați un Modbus node existent definit în sistem",
+        "data": {
+          "modbus_node_name": "Modbus Node"
+        }
+      },
+      "modbus_usb": {
+        "title": "Modbus – port USB (serial)",
+        "description": "Configurați conexiunea serială (USB) Modbus",
+        "data": {
+          "port": "Port USB (port)",
+          "baudrate": "Viteză de transmisie (baudrate)",
+          "bytesize": "Biți de date (bytesize)",
+          "stopbits": "Biți de stop (stopbits)",
+          "parity": "Paritate (parity)",
+          "delay": "Întârziere în secunde (delay)",
+          "message_wait_millisecond": "Așteptare între mesaje în milisecunde (message_wait_millisecond)",
+          "timeout": "Timp de expirare în secunde (timeout)"
+        }
+      },
+      "modbus_tcp": {
+        "title": "Modbus – server TCP",
+        "description": "Configurați conexiunea Modbus TCP",
+        "data": {
+          "host": "Adresă IP / nume gazdă (host)",
+          "port": "Port (port)",
+          "message_wait_millisecond": "Așteptare între mesaje în milisecunde (message_wait_millisecond)",
+          "timeout": "Timp de expirare în secunde (timeout)",
+          "rtu_conversion": "RTU over TCP/UDP (convertor în mod transparent)"
+        },
+        "data_description": {
+          "rtu_conversion": "Activați doar dacă propria conversie Modbus TCP → RTU a convertorului este DEZACTIVATĂ (mod transparent). Dacă convertorul convertește singur Modbus TCP în RTU, lăsați dezactivat."
+        }
+      },
+      "modbus_udp": {
+        "title": "Modbus – server UDP",
+        "description": "Configurați conexiunea Modbus UDP",
+        "data": {
+          "host": "Adresă IP / nume gazdă (host)",
+          "port": "Port (port)",
+          "message_wait_millisecond": "Așteptare între mesaje în milisecunde (message_wait_millisecond)",
+          "timeout": "Timp de expirare în secunde (timeout)",
+          "rtu_conversion": "RTU over TCP/UDP (convertor în mod transparent)"
+        },
+        "data_description": {
+          "rtu_conversion": "Activați doar dacă propria conversie Modbus TCP → RTU a convertorului este DEZACTIVATĂ (mod transparent). Dacă convertorul convertește singur Modbus TCP în RTU, lăsați dezactivat."
+        }
+      },
+      "modbus_device_settings": {
+        "title": "Setări dispozitiv Modbus",
+        "description": "Configurați parametrii dispozitivului Modbus",
+        "data": {
+          "dac_output_port_id": "ID-ul portului ieșirii analogice",
+          "modbus_node_entry_id": "Dispozitiv nod Modbus"
+        }
+      },
+      "output_power_curve": {
+        "title": "Ajustarea curbei puterii de ieșire",
+        "description": "Setați parametrii curbei puterii de ieșire",
+        "data": {
+          "zero_power_point": "Punctul de putere zero [%]",
+          "maximum_power_point": "Punctul de putere maximă [%]",
+          "gamma": "Gamma [%]"
+        }
+      },
+      "solar_sensor_details": {
+        "title": "Setarea parametrilor pentru controlul în funcție de puterea senzorului solar",
+        "data": {
+          "solar_sensor_entity": "Selectați senzorul de radiație solară",
+          "solar_sensor_unit": "Unitatea senzorului",
+          "maximum_solar_radiation_value": "Valoarea maximă a radiației solare",
+          "solar_sensor_attenuation": "Atenuarea puterii de către senzorul de radiație solară [%]",
+          "solar_sensor_ramp_up_power_step": "Pas de creștere a puterii [%]",
+          "solar_sensor_ramp_up_power_cycle": "Ciclu de creștere a puterii [s]",
+          "solar_sensor_ramp_down_power_step": "Pas de scădere a puterii [%]",
+          "solar_sensor_ramp_down_power_cycle": "Ciclu de scădere a puterii [s]"
+        }
+      },
+      "pv_power_details": {
+        "title": "Setarea parametrilor pentru controlul în funcție de puterea fotovoltaică",
+        "data": {
+          "pv_power_entity": "Selectați senzorul puterii fotovoltaice curente",
+          "pv_power_unit": "Unitatea senzorului",
+          "pv_power_max_power": "Puterea fotovoltaică maximă",
+          "pv_power_ratio": "Raportul puterii FV față de puterea de ieșire [%]",
+          "pv_power_ramp_up_power_step": "Pas de creștere a puterii [%]",
+          "pv_power_ramp_up_power_cycle": "Ciclu de creștere a puterii [s]",
+          "pv_power_ramp_down_power_step": "Pas de scădere a puterii [%]",
+          "pv_power_ramp_down_power_cycle": "Ciclu de scădere a puterii [s]"
+        }
+      },
+      "power_grid_details": {
+        "title": "Setarea parametrilor pentru controlul în funcție de puterea către/dinspre rețea (contor de energie)",
+        "data": {
+          "power_grid_entity": "Selectați senzorul puterii care circulă către/dinspre rețea (contor de energie)",
+          "power_grid_unit": "Unitatea senzorului",
+          "power_grid_dead_zone_w": "Lățimea zonei moarte [W]",
+          "power_grid_offset_w": "Decalaj [W]",
+          "power_grid_offset_export_limit_w": "Decalaj pentru limita de export [W]",
+          "power_grid_ramp_up_power_step": "Pas de creștere a puterii [%]",
+          "power_grid_ramp_up_power_cycle": "Ciclu de creștere a puterii [s]",
+          "power_grid_ramp_down_power_step": "Pas de scădere a puterii [%]",
+          "power_grid_ramp_down_power_cycle": "Ciclu de scădere a puterii [s]"
+        }
+      },
+      "battery_power_details": {
+        "title": "Setarea parametrilor pentru controlul în funcție de puterea către/dinspre baterie",
+        "data": {
+          "battery_power_entity": "Selectați senzorul puterii care circulă către/dinspre baterie",
+          "battery_power_unit": "Unitatea senzorului",
+          "battery_power_dead_zone_w": "Lățimea zonei moarte [W]",
+          "battery_power_offset_w": "Decalaj [W]",
+          "battery_power_ramp_up_power_step": "Pas de creștere a puterii [%]",
+          "battery_power_ramp_up_power_cycle": "Ciclu de creștere a puterii [s]",
+          "battery_power_ramp_down_power_step": "Pas de scădere a puterii [%]",
+          "battery_power_ramp_down_power_cycle": "Ciclu de scădere a puterii [s]"
+        }
+      },
+      "general_basic_settings": {
+        "title": "Setări de bază",
+        "description": "Setări generale ale dispozitivului",
+        "data": {
+          "heating_coil_total_power": "Limita totală de putere a tuturor spiralelor (protecție la suprasarcină) [kW]"
+        }
+      },
+      "modbus_node_basic_settings": {
+        "title": "Setări de bază",
+        "description": "Setări dispozitiv nod Modbus",
+        "data": {
+          "modbus_device_id": "ID dispozitiv",
+          "dac_type": "Tip DAC"
+        }
+      },
+      "power_control_strategy": {
+        "title": "Strategia de control al puterii spiralei de încălzire",
+        "data": {
+          "power_control_strategy": "Strategia de control al puterii",
+          "output_power_during_day_only": "Permite utilizarea spiralei de încălzire doar în timpul zilei",
+          "master_heating_coil_id": "Selectați spirala MASTER",
+          "tracked_entities_interval": "Interval de preluare a stării entităților de intrare [s]"
+        }
+      },
+      "strategy_1_settings_part_1": {
+        "title": "STRATEGIA 1 – partea 1",
+        "data": {
+          "strategy_1_grid_export_status_entity": "Entitatea stării exportului în rețea",
+          "strategy_1_power_grid_entity": "Entitatea puterii rețelei",
+          "strategy_1_power_grid_unit": "Unitatea puterii rețelei",
+          "strategy_1_power_grid_dead_zone_w": "Lățimea zonei moarte [W]",
+          "strategy_1_power_grid_offset_w": "Decalaj [W]",
+          "strategy_1_power_grid_offset_export_limit_w": "Decalaj pentru limita de export [W]",
+          "strategy_1_entity_battery_charging_enablement_state": "Entitatea de activare a încărcării bateriei",
+          "strategy_1_entity_battery_state_of_charge": "Entitatea nivelului de încărcare al bateriei (SOC)",
+          "strategy_1_battery_max_charge_current_entity": "Curent maxim de încărcare al bateriei [A]",
+          "strategy_1_battery_charge_current_limit_entity": "Limitator suplimentar al curentului de încărcare în invertor [A] (opțional)",
+          "strategy_1_battery_voltage_entity": "Tensiunea bateriei [V]",
+          "strategy_1_battery_power_entity": "Entitatea puterii bateriei",
+          "strategy_1_battery_power_unit": "Unitatea puterii bateriei",
+          "strategy_1_battery_power_dead_zone_w": "Lățimea zonei moarte [W]",
+          "strategy_1_battery_power_dead_zone_idle_w": "Lățimea zonei moarte fără încărcare (scenariul 3/4) [W]",
+          "strategy_1_battery_power_offset_w": "Decalaj [W]",
+          "strategy_1_battery_stall_threshold_w": "Pragul de detectare a opririi încărcării [W]",
+          "strategy_1_battery_stall_duration_s": "Durata detectării opririi încărcării [s]",
+          "strategy_1_solar_sensor_entity": "Selectați senzorul de radiație solară",
+          "strategy_1_solar_sensor_unit": "Unitatea senzorului",
+          "strategy_1_maximum_solar_radiation_value": "Valoarea maximă a radiației solare",
+          "strategy_1_solar_sensor_attenuation": "Atenuarea puterii de către senzorul de radiație solară [%]"
+        }
+      },
+      "strategy_1_settings_part_2": {
+        "title": "STRATEGIA 1 – partea 2",
+        "data": {
+          "strategy_1_ramp_up_fast_power_step": "Pas rapid de creștere a puterii [%]",
+          "strategy_1_ramp_up_slow_power_step": "Pas lent de creștere a puterii [%]",
+          "strategy_1_ramp_down_fast_power_step": "Pas rapid de scădere a puterii [%]",
+          "strategy_1_ramp_down_slow_power_step": "Pas lent de scădere a puterii [%]",
+          "strategy_1_power_grid_ramp_up_fast_threshold": "Pragul variației puterii rețelei pentru creștere rapidă [W]",
+          "strategy_1_power_grid_ramp_down_fast_threshold": "Pragul variației puterii rețelei pentru scădere rapidă [W]",
+          "strategy_1_battery_ramp_up_fast_threshold": "Pragul variației puterii bateriei pentru creștere rapidă [W]",
+          "strategy_1_battery_ramp_down_fast_threshold": "Pragul variației puterii bateriei pentru scădere rapidă [W]",
+          "strategy_1_solar_sensor_ramp_down_fast_threshold": "Pragul de scădere a valorii senzorului solar pentru scădere rapidă [W]"
+        }
+      },
+      "thermal_protection": {
+        "title": "Siguranță",
+        "description": "Configurați siguranța termică pentru protecția la supraîncălzire",
+        "data": {
+          "thermal_protection_sensor_entity": "Entitatea senzorului de temperatură",
+          "thermal_protection_max_temp": "Temperatura maximă admisă [°C]"
+        }
+      },
+      "strategy_2_settings_part_1": {
+        "title": "STRATEGIA 2 – partea 1",
+        "description": "Controlul puterii pe baza rețelei și a senzorului solar (fără baterie)",
+        "data": {
+          "strategy_2_grid_export_status_entity": "Entitatea stării exportului în rețea",
+          "strategy_2_power_grid_entity": "Entitatea puterii rețelei",
+          "strategy_2_power_grid_unit": "Unitatea puterii rețelei",
+          "strategy_2_power_grid_dead_zone_w": "Lățimea zonei moarte [W]",
+          "strategy_2_power_grid_offset_w": "Decalaj [W]",
+          "strategy_2_power_grid_offset_export_limit_w": "Decalajul limitei de export [W]",
+          "strategy_2_solar_sensor_entity": "Entitatea senzorului de radiație solară",
+          "strategy_2_solar_sensor_unit": "Unitatea senzorului",
+          "strategy_2_maximum_solar_radiation_value": "Valoarea maximă a radiației solare",
+          "strategy_2_solar_sensor_attenuation": "Atenuarea puterii senzorului solar [%]"
+        }
+      },
+      "strategy_2_settings_part_2": {
+        "title": "STRATEGIA 2 – partea 2",
+        "description": "Parametrii rampei pentru STRATEGIA 2",
+        "data": {
+          "strategy_2_power_grid_ramp_up_fast_threshold": "Pragul puterii rețelei pentru creștere rapidă [W]",
+          "strategy_2_power_grid_ramp_down_fast_threshold": "Pragul puterii rețelei pentru scădere rapidă [W]",
+          "strategy_2_solar_sensor_ramp_down_fast_threshold": "Pragul senzorului solar pentru scădere rapidă [W]",
+          "strategy_2_ramp_up_fast_power_step": "Pas rapid de creștere a puterii [%]",
+          "strategy_2_ramp_up_slow_power_step": "Pas lent de creștere a puterii [%]",
+          "strategy_2_ramp_down_fast_power_step": "Pas rapid de scădere a puterii [%]",
+          "strategy_2_ramp_down_slow_power_step": "Pas lent de scădere a puterii [%]"
+        }
+      }
+    },
+    "error": {
+      "no_modbus_nodes": "Nu au fost găsite Modbus nodes în sistem. Definiți mai întâi cel puțin un hub Modbus.",
+      "no_serial_ports": "Nu au fost găsite porturi seriale libere. Este posibil ca toate porturile să fie deja utilizate.",
+      "zero_power_point_too_high": "Punctul de putere zero trebuie să fie mai mic decât punctul de putere maximă.",
+      "no_modbus_node_entries": "Nu au fost găsite dispozitive nod Modbus. Creați mai întâi cel puțin un dispozitiv nod Modbus."
+    },
+    "abort": {
+      "no_options_available": "Nu există încă opțiuni disponibile pentru acest tip de dispozitiv."
+    }
+  },
+  "services": {
+    "turn_off_all": {
+      "name": "Oprește tot",
+      "description": "Oprește toate spiralele de încălzire"
+    },
+    "turn_on_all": {
+      "name": "Pornește tot",
+      "description": "Pornește toate spiralele de încălzire"
+    }
+  },
+  "selector": {
+    "modbus_connection_type": {
+      "options": {
+        "existing_node": "Nod Modbus existent",
+        "usb": "Port USB",
+        "tcp": "Server TCP",
+        "udp": "Server UDP"
+      }
+    },
+    "modbus_baudrate": {
+      "options": {
+        "300": "300",
+        "600": "600",
+        "1200": "1200",
+        "2400": "2400",
+        "4800": "4800",
+        "9600": "9600",
+        "14400": "14400",
+        "19200": "19200",
+        "38400": "38400",
+        "56000": "56000",
+        "57600": "57600",
+        "115200": "115200",
+        "128000": "128000",
+        "230400": "230400",
+        "256000": "256000"
+      }
+    },
+    "modbus_bytesize": {
+      "options": {
+        "5": "5",
+        "6": "6",
+        "7": "7",
+        "8": "8"
+      }
+    },
+    "modbus_stopbits": {
+      "options": {
+        "1": "1",
+        "2": "2"
+      }
+    },
+    "modbus_parity": {
+      "options": {
+        "N": "Niciuna",
+        "E": "Pară (Even)",
+        "O": "Impară (Odd)",
+        "M": "Mark"
+      }
+    },
+    "dac_output_type": {
+      "options": {
+        "0_10V": "0...10 V",
+        "0_20mA": "0...20 mA",
+        "4_20mA": "4...20 mA"
+      }
+    },
+    "device_type": {
+      "options": {
+        "general": "General",
+        "modbus_node": "Nod Modbus",
+        "heating_coil": "Spirală de încălzire"
+      }
+    },
+    "dac_type": {
+      "options": {
+        "amvol08": "AMVOL08 (8 x 0...10V)",
+        "daci4_i420": "DACI4_I4-20 (4 x 4...20mA)"
+      }
+    },
+    "sensor_unit": {
+      "options": {
+        "W": "W",
+        "kW": "kW"
+      }
+    },
+    "power_control_strategy": {
+      "options": {
+        "0": "CONTROL MANUAL",
+        "1": "STRATEGIA 1",
+        "2": "Control după senzorul de putere solară",
+        "3": "Control după puterea fotovoltaică",
+        "4": "Control după fluxul de putere către/dinspre rețea",
+        "5": "Control după fluxul de putere către/dinspre baterie",
+        "s2": "STRATEGIA 2"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "total_power": {
+        "name": "Putere totală"
+      },
+      "error_code": {
+        "name": "Cod de eroare"
+      },
+      "output_power_percent": {
+        "name": "Putere de ieșire [%]"
+      },
+      "output_power_kw": {
+        "name": "Putere de ieșire [kW]"
+      }
+    },
+    "switch": {
+      "enable": {
+        "name": "PORNIT/OPRIT"
+      },
+      "only_use_power_above_export_limit": {
+        "name": "Folosește doar puterea peste limita de export"
+      },
+      "auto_power_control": {
+        "name": "Control automat al puterii"
+      }
+    },
+    "number": {
+      "max_power": {
+        "name": "Putere max."
+      }
+    },
+    "button": {
+      "off_all": {
+        "name": "Oprește tot"
+      },
+      "on_all": {
+        "name": "Pornește tot"
+      }
+    },
+    "binary_sensor": {
+      "thermal_protection_active": {
+        "name": "Siguranță",
+        "state": {
+          "on": "Supraîncălzit",
+          "off": "Normal"
+        }
+      },
+      "battery_charging_stalled": {
+        "name": "Încărcarea bateriei blocată",
+        "state": {
+          "on": "Blocat",
+          "off": "Normal"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,664 @@
+{
+  "config": {
+    "step": {
+      "device_type": {
+        "title": "Tipo de dispositivo",
+        "description": "Seleccione el tipo de dispositivo que desea añadir",
+        "data": {
+          "device_type": "Tipo de dispositivo"
+        }
+      },
+      "control_parameters": {
+        "title": "Ajustes básicos",
+        "description": "Ajustes de entidades",
+        "data": {
+          "heating_coil_power": "Potencia de la resistencia calefactora [kW]",
+          "virtual_heating_coil": "Resistencia calefactora virtual (grupo)"
+        }
+      },
+      "modbus_connection_type": {
+        "title": "Conexión Modbus",
+        "description": "Seleccione el tipo de conexión Modbus",
+        "data": {
+          "modbus_connection_type": "Tipo de conexión"
+        }
+      },
+      "modbus_existing_node": {
+        "title": "Modbus Node existente",
+        "description": "Seleccione un Modbus node existente definido en el sistema",
+        "data": {
+          "modbus_node_name": "Modbus Node"
+        }
+      },
+      "modbus_usb": {
+        "title": "Modbus – puerto USB (serie)",
+        "description": "Configure la conexión serie (USB) de Modbus",
+        "data": {
+          "port": "Puerto USB (port)",
+          "baudrate": "Velocidad en baudios (baudrate)",
+          "bytesize": "Bits de datos (bytesize)",
+          "stopbits": "Bits de parada (stopbits)",
+          "parity": "Paridad (parity)",
+          "delay": "Retardo en segundos (delay)",
+          "message_wait_millisecond": "Espera entre mensajes en milisegundos (message_wait_millisecond)",
+          "timeout": "Tiempo de espera en segundos (timeout)"
+        }
+      },
+      "modbus_tcp": {
+        "title": "Modbus – servidor TCP",
+        "description": "Configure la conexión Modbus TCP",
+        "data": {
+          "host": "Dirección IP / nombre de host (host)",
+          "port": "Puerto (port)",
+          "message_wait_millisecond": "Espera entre mensajes en milisegundos (message_wait_millisecond)",
+          "timeout": "Tiempo de espera en segundos (timeout)",
+          "rtu_conversion": "RTU sobre TCP/UDP (convertidor en modo transparente)"
+        },
+        "data_description": {
+          "rtu_conversion": "Actívelo solo si el convertidor tiene DESACTIVADA su propia conversión Modbus TCP → RTU (modo transparente). Si el convertidor convierte Modbus TCP a RTU por sí mismo, déjelo desactivado."
+        }
+      },
+      "modbus_udp": {
+        "title": "Modbus – servidor UDP",
+        "description": "Configure la conexión Modbus UDP",
+        "data": {
+          "host": "Dirección IP / nombre de host (host)",
+          "port": "Puerto (port)",
+          "message_wait_millisecond": "Espera entre mensajes en milisegundos (message_wait_millisecond)",
+          "timeout": "Tiempo de espera en segundos (timeout)",
+          "rtu_conversion": "RTU sobre TCP/UDP (convertidor en modo transparente)"
+        },
+        "data_description": {
+          "rtu_conversion": "Actívelo solo si el convertidor tiene DESACTIVADA su propia conversión Modbus TCP → RTU (modo transparente). Si el convertidor convierte Modbus TCP a RTU por sí mismo, déjelo desactivado."
+        }
+      },
+      "modbus_device_settings": {
+        "title": "Ajustes del dispositivo Modbus",
+        "description": "Configure los parámetros del dispositivo Modbus",
+        "data": {
+          "dac_output_port_id": "ID del puerto de la salida analógica",
+          "modbus_node_entry_id": "Dispositivo de nodo Modbus"
+        }
+      },
+      "output_power_curve": {
+        "title": "Ajuste de la curva de potencia de salida",
+        "description": "Establezca los parámetros de la curva de potencia de salida",
+        "data": {
+          "zero_power_point": "Punto de potencia cero [%]",
+          "maximum_power_point": "Punto de potencia máxima [%]",
+          "gamma": "Gamma [%]"
+        }
+      },
+      "solar_sensor_details": {
+        "title": "Configuración de los parámetros de control según la potencia del sensor solar",
+        "data": {
+          "solar_sensor_entity": "Seleccione el sensor de radiación solar",
+          "solar_sensor_unit": "Unidad del sensor",
+          "maximum_solar_radiation_value": "Valor máximo de radiación solar",
+          "solar_sensor_attenuation": "Atenuación de potencia por el sensor de radiación solar [%]",
+          "solar_sensor_ramp_up_power_step": "Paso de aumento de potencia [%]",
+          "solar_sensor_ramp_up_power_cycle": "Ciclo de aumento de potencia [s]",
+          "solar_sensor_ramp_down_power_step": "Paso de reducción de potencia [%]",
+          "solar_sensor_ramp_down_power_cycle": "Ciclo de reducción de potencia [s]"
+        }
+      },
+      "pv_power_details": {
+        "title": "Configuración de los parámetros de control según la potencia fotovoltaica",
+        "data": {
+          "pv_power_entity": "Seleccione el sensor de potencia fotovoltaica actual",
+          "pv_power_unit": "Unidad del sensor",
+          "pv_power_max_power": "Potencia fotovoltaica máxima",
+          "pv_power_ratio": "Relación entre la potencia FV y la potencia de salida [%]",
+          "pv_power_ramp_up_power_step": "Paso de aumento de potencia [%]",
+          "pv_power_ramp_up_power_cycle": "Ciclo de aumento de potencia [s]",
+          "pv_power_ramp_down_power_step": "Paso de reducción de potencia [%]",
+          "pv_power_ramp_down_power_cycle": "Ciclo de reducción de potencia [s]"
+        }
+      },
+      "power_grid_details": {
+        "title": "Configuración de los parámetros de control según la potencia hacia/desde la red (contador de electricidad)",
+        "data": {
+          "power_grid_entity": "Seleccione el sensor de la potencia que fluye hacia/desde la red (contador de electricidad)",
+          "power_grid_unit": "Unidad del sensor",
+          "power_grid_dead_zone_w": "Ancho de la zona muerta [W]",
+          "power_grid_offset_w": "Offset [W]",
+          "power_grid_offset_export_limit_w": "Offset para el límite de exportación [W]",
+          "power_grid_ramp_up_power_step": "Paso de aumento de potencia [%]",
+          "power_grid_ramp_up_power_cycle": "Ciclo de aumento de potencia [s]",
+          "power_grid_ramp_down_power_step": "Paso de reducción de potencia [%]",
+          "power_grid_ramp_down_power_cycle": "Ciclo de reducción de potencia [s]"
+        }
+      },
+      "battery_power_details": {
+        "title": "Configuración de los parámetros de control según la potencia hacia/desde la batería",
+        "data": {
+          "battery_power_entity": "Seleccione el sensor de la potencia que fluye hacia/desde la batería",
+          "battery_power_unit": "Unidad del sensor",
+          "battery_power_dead_zone_w": "Ancho de la zona muerta [W]",
+          "battery_power_offset_w": "Offset [W]",
+          "battery_power_ramp_up_power_step": "Paso de aumento de potencia [%]",
+          "battery_power_ramp_up_power_cycle": "Ciclo de aumento de potencia [s]",
+          "battery_power_ramp_down_power_step": "Paso de reducción de potencia [%]",
+          "battery_power_ramp_down_power_cycle": "Ciclo de reducción de potencia [s]"
+        }
+      },
+      "general_basic_settings": {
+        "title": "Ajustes básicos",
+        "description": "Ajustes generales del dispositivo",
+        "data": {
+          "heating_coil_total_power": "Límite de potencia total de todas las resistencias (protección contra sobrecarga) [kW]"
+        }
+      },
+      "modbus_node_basic_settings": {
+        "title": "Ajustes básicos",
+        "description": "Ajustes del dispositivo de nodo Modbus",
+        "data": {
+          "modbus_device_id": "ID del dispositivo",
+          "dac_type": "Tipo de DAC"
+        }
+      },
+      "power_control_strategy": {
+        "title": "Estrategia de control de potencia de la resistencia calefactora",
+        "data": {
+          "power_control_strategy": "Estrategia de control de potencia",
+          "output_power_during_day_only": "Permitir el uso de la resistencia calefactora solo durante el día",
+          "master_heating_coil_id": "Seleccione la resistencia MASTER",
+          "tracked_entities_interval": "Intervalo de obtención del estado de las entidades de entrada [s]"
+        }
+      },
+      "strategy_1_settings_part_1": {
+        "title": "ESTRATEGIA 1 – parte 1",
+        "data": {
+          "strategy_1_grid_export_status_entity": "Entidad del estado de exportación a la red",
+          "strategy_1_power_grid_entity": "Entidad de potencia de la red",
+          "strategy_1_power_grid_unit": "Unidad de potencia de la red",
+          "strategy_1_power_grid_dead_zone_w": "Ancho de la zona muerta [W]",
+          "strategy_1_power_grid_offset_w": "Offset [W]",
+          "strategy_1_power_grid_offset_export_limit_w": "Offset para el límite de exportación [W]",
+          "strategy_1_entity_battery_charging_enablement_state": "Entidad de habilitación de carga de la batería",
+          "strategy_1_entity_battery_state_of_charge": "Entidad del estado de carga de la batería (SOC)",
+          "strategy_1_battery_max_charge_current_entity": "Corriente máxima de carga de la batería [A]",
+          "strategy_1_battery_charge_current_limit_entity": "Limitador adicional de corriente de carga en el inversor [A] (opcional)",
+          "strategy_1_battery_voltage_entity": "Tensión de la batería [V]",
+          "strategy_1_battery_power_entity": "Entidad de potencia de la batería",
+          "strategy_1_battery_power_unit": "Unidad de potencia de la batería",
+          "strategy_1_battery_power_dead_zone_w": "Ancho de la zona muerta [W]",
+          "strategy_1_battery_power_dead_zone_idle_w": "Ancho de la zona muerta sin carga (escenario 3/4) [W]",
+          "strategy_1_battery_power_offset_w": "Offset [W]",
+          "strategy_1_battery_stall_threshold_w": "Umbral de detección de carga detenida [W]",
+          "strategy_1_battery_stall_duration_s": "Duración de la detección de carga detenida [s]",
+          "strategy_1_solar_sensor_entity": "Seleccione el sensor de radiación solar",
+          "strategy_1_solar_sensor_unit": "Unidad del sensor",
+          "strategy_1_maximum_solar_radiation_value": "Valor máximo de radiación solar",
+          "strategy_1_solar_sensor_attenuation": "Atenuación de potencia por el sensor de radiación solar [%]"
+        }
+      },
+      "strategy_1_settings_part_2": {
+        "title": "ESTRATEGIA 1 – parte 2",
+        "data": {
+          "strategy_1_ramp_up_fast_power_step": "Paso rápido de aumento de potencia [%]",
+          "strategy_1_ramp_up_slow_power_step": "Paso lento de aumento de potencia [%]",
+          "strategy_1_ramp_down_fast_power_step": "Paso rápido de reducción de potencia [%]",
+          "strategy_1_ramp_down_slow_power_step": "Paso lento de reducción de potencia [%]",
+          "strategy_1_power_grid_ramp_up_fast_threshold": "Umbral de cambio de potencia de la red para aumento rápido [W]",
+          "strategy_1_power_grid_ramp_down_fast_threshold": "Umbral de cambio de potencia de la red para reducción rápida [W]",
+          "strategy_1_battery_ramp_up_fast_threshold": "Umbral de cambio de potencia de la batería para aumento rápido [W]",
+          "strategy_1_battery_ramp_down_fast_threshold": "Umbral de cambio de potencia de la batería para reducción rápida [W]",
+          "strategy_1_solar_sensor_ramp_down_fast_threshold": "Umbral de descenso del valor del sensor solar para reducción rápida [W]"
+        }
+      },
+      "thermal_protection": {
+        "title": "Fusible de seguridad",
+        "description": "Configure el fusible térmico de protección contra sobrecalentamiento",
+        "data": {
+          "thermal_protection_sensor_entity": "Entidad del sensor de temperatura",
+          "thermal_protection_max_temp": "Temperatura máxima permitida [°C]"
+        }
+      },
+      "strategy_2_settings_part_1": {
+        "title": "ESTRATEGIA 2 – parte 1",
+        "description": "Control de potencia según la red y el sensor solar (sin batería)",
+        "data": {
+          "strategy_2_grid_export_status_entity": "Entidad del estado de exportación a la red",
+          "strategy_2_power_grid_entity": "Entidad de potencia de la red",
+          "strategy_2_power_grid_unit": "Unidad de potencia de la red",
+          "strategy_2_power_grid_dead_zone_w": "Ancho de la zona muerta [W]",
+          "strategy_2_power_grid_offset_w": "Offset [W]",
+          "strategy_2_power_grid_offset_export_limit_w": "Offset del límite de exportación [W]",
+          "strategy_2_solar_sensor_entity": "Entidad del sensor de radiación solar",
+          "strategy_2_solar_sensor_unit": "Unidad del sensor",
+          "strategy_2_maximum_solar_radiation_value": "Valor máximo de radiación solar",
+          "strategy_2_solar_sensor_attenuation": "Atenuación de potencia del sensor solar [%]"
+        }
+      },
+      "strategy_2_settings_part_2": {
+        "title": "ESTRATEGIA 2 – parte 2",
+        "description": "Parámetros de rampa para la ESTRATEGIA 2",
+        "data": {
+          "strategy_2_power_grid_ramp_up_fast_threshold": "Umbral de potencia de la red para aumento rápido [W]",
+          "strategy_2_power_grid_ramp_down_fast_threshold": "Umbral de potencia de la red para reducción rápida [W]",
+          "strategy_2_solar_sensor_ramp_down_fast_threshold": "Umbral del sensor solar para reducción rápida [W]",
+          "strategy_2_ramp_up_fast_power_step": "Paso rápido de aumento de potencia [%]",
+          "strategy_2_ramp_up_slow_power_step": "Paso lento de aumento de potencia [%]",
+          "strategy_2_ramp_down_fast_power_step": "Paso rápido de reducción de potencia [%]",
+          "strategy_2_ramp_down_slow_power_step": "Paso lento de reducción de potencia [%]"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No se pudo conectar",
+      "unknown": "Error inesperado",
+      "no_modbus_nodes": "No se encontraron Modbus nodes en el sistema. Defina primero al menos un hub Modbus.",
+      "no_serial_ports": "No se encontraron puertos serie libres. Puede que todos los puertos ya estén en uso.",
+      "zero_power_point_too_high": "El punto de potencia cero debe ser menor que el punto de potencia máxima.",
+      "no_modbus_node_entries": "No se encontraron dispositivos de nodo Modbus. Cree primero al menos un dispositivo de nodo Modbus."
+    },
+    "abort": {
+      "already_configured": "El dispositivo ya está configurado",
+      "general_already_configured": "El dispositivo general ya está configurado. Solo se permite un dispositivo general."
+    }
+  },
+  "options": {
+    "step": {
+      "control_parameters": {
+        "title": "Ajustes básicos",
+        "description": "Ajustes de entidades",
+        "data": {
+          "heating_coil_power": "Potencia de la resistencia calefactora [kW]",
+          "virtual_heating_coil": "Resistencia calefactora virtual (grupo)"
+        }
+      },
+      "modbus_connection_type": {
+        "title": "Conexión Modbus",
+        "description": "Seleccione el tipo de conexión Modbus",
+        "data": {
+          "modbus_connection_type": "Tipo de conexión"
+        }
+      },
+      "modbus_existing_node": {
+        "title": "Modbus Node existente",
+        "description": "Seleccione un Modbus node existente definido en el sistema",
+        "data": {
+          "modbus_node_name": "Modbus Node"
+        }
+      },
+      "modbus_usb": {
+        "title": "Modbus – puerto USB (serie)",
+        "description": "Configure la conexión serie (USB) de Modbus",
+        "data": {
+          "port": "Puerto USB (port)",
+          "baudrate": "Velocidad en baudios (baudrate)",
+          "bytesize": "Bits de datos (bytesize)",
+          "stopbits": "Bits de parada (stopbits)",
+          "parity": "Paridad (parity)",
+          "delay": "Retardo en segundos (delay)",
+          "message_wait_millisecond": "Espera entre mensajes en milisegundos (message_wait_millisecond)",
+          "timeout": "Tiempo de espera en segundos (timeout)"
+        }
+      },
+      "modbus_tcp": {
+        "title": "Modbus – servidor TCP",
+        "description": "Configure la conexión Modbus TCP",
+        "data": {
+          "host": "Dirección IP / nombre de host (host)",
+          "port": "Puerto (port)",
+          "message_wait_millisecond": "Espera entre mensajes en milisegundos (message_wait_millisecond)",
+          "timeout": "Tiempo de espera en segundos (timeout)",
+          "rtu_conversion": "RTU sobre TCP/UDP (convertidor en modo transparente)"
+        },
+        "data_description": {
+          "rtu_conversion": "Actívelo solo si el convertidor tiene DESACTIVADA su propia conversión Modbus TCP → RTU (modo transparente). Si el convertidor convierte Modbus TCP a RTU por sí mismo, déjelo desactivado."
+        }
+      },
+      "modbus_udp": {
+        "title": "Modbus – servidor UDP",
+        "description": "Configure la conexión Modbus UDP",
+        "data": {
+          "host": "Dirección IP / nombre de host (host)",
+          "port": "Puerto (port)",
+          "message_wait_millisecond": "Espera entre mensajes en milisegundos (message_wait_millisecond)",
+          "timeout": "Tiempo de espera en segundos (timeout)",
+          "rtu_conversion": "RTU sobre TCP/UDP (convertidor en modo transparente)"
+        },
+        "data_description": {
+          "rtu_conversion": "Actívelo solo si el convertidor tiene DESACTIVADA su propia conversión Modbus TCP → RTU (modo transparente). Si el convertidor convierte Modbus TCP a RTU por sí mismo, déjelo desactivado."
+        }
+      },
+      "modbus_device_settings": {
+        "title": "Ajustes del dispositivo Modbus",
+        "description": "Configure los parámetros del dispositivo Modbus",
+        "data": {
+          "dac_output_port_id": "ID del puerto de la salida analógica",
+          "modbus_node_entry_id": "Dispositivo de nodo Modbus"
+        }
+      },
+      "output_power_curve": {
+        "title": "Ajuste de la curva de potencia de salida",
+        "description": "Establezca los parámetros de la curva de potencia de salida",
+        "data": {
+          "zero_power_point": "Punto de potencia cero [%]",
+          "maximum_power_point": "Punto de potencia máxima [%]",
+          "gamma": "Gamma [%]"
+        }
+      },
+      "solar_sensor_details": {
+        "title": "Configuración de los parámetros de control según la potencia del sensor solar",
+        "data": {
+          "solar_sensor_entity": "Seleccione el sensor de radiación solar",
+          "solar_sensor_unit": "Unidad del sensor",
+          "maximum_solar_radiation_value": "Valor máximo de radiación solar",
+          "solar_sensor_attenuation": "Atenuación de potencia por el sensor de radiación solar [%]",
+          "solar_sensor_ramp_up_power_step": "Paso de aumento de potencia [%]",
+          "solar_sensor_ramp_up_power_cycle": "Ciclo de aumento de potencia [s]",
+          "solar_sensor_ramp_down_power_step": "Paso de reducción de potencia [%]",
+          "solar_sensor_ramp_down_power_cycle": "Ciclo de reducción de potencia [s]"
+        }
+      },
+      "pv_power_details": {
+        "title": "Configuración de los parámetros de control según la potencia fotovoltaica",
+        "data": {
+          "pv_power_entity": "Seleccione el sensor de potencia fotovoltaica actual",
+          "pv_power_unit": "Unidad del sensor",
+          "pv_power_max_power": "Potencia fotovoltaica máxima",
+          "pv_power_ratio": "Relación entre la potencia FV y la potencia de salida [%]",
+          "pv_power_ramp_up_power_step": "Paso de aumento de potencia [%]",
+          "pv_power_ramp_up_power_cycle": "Ciclo de aumento de potencia [s]",
+          "pv_power_ramp_down_power_step": "Paso de reducción de potencia [%]",
+          "pv_power_ramp_down_power_cycle": "Ciclo de reducción de potencia [s]"
+        }
+      },
+      "power_grid_details": {
+        "title": "Configuración de los parámetros de control según la potencia hacia/desde la red (contador de electricidad)",
+        "data": {
+          "power_grid_entity": "Seleccione el sensor de la potencia que fluye hacia/desde la red (contador de electricidad)",
+          "power_grid_unit": "Unidad del sensor",
+          "power_grid_dead_zone_w": "Ancho de la zona muerta [W]",
+          "power_grid_offset_w": "Offset [W]",
+          "power_grid_offset_export_limit_w": "Offset para el límite de exportación [W]",
+          "power_grid_ramp_up_power_step": "Paso de aumento de potencia [%]",
+          "power_grid_ramp_up_power_cycle": "Ciclo de aumento de potencia [s]",
+          "power_grid_ramp_down_power_step": "Paso de reducción de potencia [%]",
+          "power_grid_ramp_down_power_cycle": "Ciclo de reducción de potencia [s]"
+        }
+      },
+      "battery_power_details": {
+        "title": "Configuración de los parámetros de control según la potencia hacia/desde la batería",
+        "data": {
+          "battery_power_entity": "Seleccione el sensor de la potencia que fluye hacia/desde la batería",
+          "battery_power_unit": "Unidad del sensor",
+          "battery_power_dead_zone_w": "Ancho de la zona muerta [W]",
+          "battery_power_offset_w": "Offset [W]",
+          "battery_power_ramp_up_power_step": "Paso de aumento de potencia [%]",
+          "battery_power_ramp_up_power_cycle": "Ciclo de aumento de potencia [s]",
+          "battery_power_ramp_down_power_step": "Paso de reducción de potencia [%]",
+          "battery_power_ramp_down_power_cycle": "Ciclo de reducción de potencia [s]"
+        }
+      },
+      "general_basic_settings": {
+        "title": "Ajustes básicos",
+        "description": "Ajustes generales del dispositivo",
+        "data": {
+          "heating_coil_total_power": "Límite de potencia total de todas las resistencias (protección contra sobrecarga) [kW]"
+        }
+      },
+      "modbus_node_basic_settings": {
+        "title": "Ajustes básicos",
+        "description": "Ajustes del dispositivo de nodo Modbus",
+        "data": {
+          "modbus_device_id": "ID del dispositivo",
+          "dac_type": "Tipo de DAC"
+        }
+      },
+      "power_control_strategy": {
+        "title": "Estrategia de control de potencia de la resistencia calefactora",
+        "data": {
+          "power_control_strategy": "Estrategia de control de potencia",
+          "output_power_during_day_only": "Permitir el uso de la resistencia calefactora solo durante el día",
+          "master_heating_coil_id": "Seleccione la resistencia MASTER",
+          "tracked_entities_interval": "Intervalo de obtención del estado de las entidades de entrada [s]"
+        }
+      },
+      "strategy_1_settings_part_1": {
+        "title": "ESTRATEGIA 1 – parte 1",
+        "data": {
+          "strategy_1_grid_export_status_entity": "Entidad del estado de exportación a la red",
+          "strategy_1_power_grid_entity": "Entidad de potencia de la red",
+          "strategy_1_power_grid_unit": "Unidad de potencia de la red",
+          "strategy_1_power_grid_dead_zone_w": "Ancho de la zona muerta [W]",
+          "strategy_1_power_grid_offset_w": "Offset [W]",
+          "strategy_1_power_grid_offset_export_limit_w": "Offset para el límite de exportación [W]",
+          "strategy_1_entity_battery_charging_enablement_state": "Entidad de habilitación de carga de la batería",
+          "strategy_1_entity_battery_state_of_charge": "Entidad del estado de carga de la batería (SOC)",
+          "strategy_1_battery_max_charge_current_entity": "Corriente máxima de carga de la batería [A]",
+          "strategy_1_battery_charge_current_limit_entity": "Limitador adicional de corriente de carga en el inversor [A] (opcional)",
+          "strategy_1_battery_voltage_entity": "Tensión de la batería [V]",
+          "strategy_1_battery_power_entity": "Entidad de potencia de la batería",
+          "strategy_1_battery_power_unit": "Unidad de potencia de la batería",
+          "strategy_1_battery_power_dead_zone_w": "Ancho de la zona muerta [W]",
+          "strategy_1_battery_power_dead_zone_idle_w": "Ancho de la zona muerta sin carga (escenario 3/4) [W]",
+          "strategy_1_battery_power_offset_w": "Offset [W]",
+          "strategy_1_battery_stall_threshold_w": "Umbral de detección de carga detenida [W]",
+          "strategy_1_battery_stall_duration_s": "Duración de la detección de carga detenida [s]",
+          "strategy_1_solar_sensor_entity": "Seleccione el sensor de radiación solar",
+          "strategy_1_solar_sensor_unit": "Unidad del sensor",
+          "strategy_1_maximum_solar_radiation_value": "Valor máximo de radiación solar",
+          "strategy_1_solar_sensor_attenuation": "Atenuación de potencia por el sensor de radiación solar [%]"
+        }
+      },
+      "strategy_1_settings_part_2": {
+        "title": "ESTRATEGIA 1 – parte 2",
+        "data": {
+          "strategy_1_ramp_up_fast_power_step": "Paso rápido de aumento de potencia [%]",
+          "strategy_1_ramp_up_slow_power_step": "Paso lento de aumento de potencia [%]",
+          "strategy_1_ramp_down_fast_power_step": "Paso rápido de reducción de potencia [%]",
+          "strategy_1_ramp_down_slow_power_step": "Paso lento de reducción de potencia [%]",
+          "strategy_1_power_grid_ramp_up_fast_threshold": "Umbral de cambio de potencia de la red para aumento rápido [W]",
+          "strategy_1_power_grid_ramp_down_fast_threshold": "Umbral de cambio de potencia de la red para reducción rápida [W]",
+          "strategy_1_battery_ramp_up_fast_threshold": "Umbral de cambio de potencia de la batería para aumento rápido [W]",
+          "strategy_1_battery_ramp_down_fast_threshold": "Umbral de cambio de potencia de la batería para reducción rápida [W]",
+          "strategy_1_solar_sensor_ramp_down_fast_threshold": "Umbral de descenso del valor del sensor solar para reducción rápida [W]"
+        }
+      },
+      "thermal_protection": {
+        "title": "Fusible de seguridad",
+        "description": "Configure el fusible térmico de protección contra sobrecalentamiento",
+        "data": {
+          "thermal_protection_sensor_entity": "Entidad del sensor de temperatura",
+          "thermal_protection_max_temp": "Temperatura máxima permitida [°C]"
+        }
+      },
+      "strategy_2_settings_part_1": {
+        "title": "ESTRATEGIA 2 – parte 1",
+        "description": "Control de potencia según la red y el sensor solar (sin batería)",
+        "data": {
+          "strategy_2_grid_export_status_entity": "Entidad del estado de exportación a la red",
+          "strategy_2_power_grid_entity": "Entidad de potencia de la red",
+          "strategy_2_power_grid_unit": "Unidad de potencia de la red",
+          "strategy_2_power_grid_dead_zone_w": "Ancho de la zona muerta [W]",
+          "strategy_2_power_grid_offset_w": "Offset [W]",
+          "strategy_2_power_grid_offset_export_limit_w": "Offset del límite de exportación [W]",
+          "strategy_2_solar_sensor_entity": "Entidad del sensor de radiación solar",
+          "strategy_2_solar_sensor_unit": "Unidad del sensor",
+          "strategy_2_maximum_solar_radiation_value": "Valor máximo de radiación solar",
+          "strategy_2_solar_sensor_attenuation": "Atenuación de potencia del sensor solar [%]"
+        }
+      },
+      "strategy_2_settings_part_2": {
+        "title": "ESTRATEGIA 2 – parte 2",
+        "description": "Parámetros de rampa para la ESTRATEGIA 2",
+        "data": {
+          "strategy_2_power_grid_ramp_up_fast_threshold": "Umbral de potencia de la red para aumento rápido [W]",
+          "strategy_2_power_grid_ramp_down_fast_threshold": "Umbral de potencia de la red para reducción rápida [W]",
+          "strategy_2_solar_sensor_ramp_down_fast_threshold": "Umbral del sensor solar para reducción rápida [W]",
+          "strategy_2_ramp_up_fast_power_step": "Paso rápido de aumento de potencia [%]",
+          "strategy_2_ramp_up_slow_power_step": "Paso lento de aumento de potencia [%]",
+          "strategy_2_ramp_down_fast_power_step": "Paso rápido de reducción de potencia [%]",
+          "strategy_2_ramp_down_slow_power_step": "Paso lento de reducción de potencia [%]"
+        }
+      }
+    },
+    "error": {
+      "no_modbus_nodes": "No se encontraron Modbus nodes en el sistema. Defina primero al menos un hub Modbus.",
+      "no_serial_ports": "No se encontraron puertos serie libres. Puede que todos los puertos ya estén en uso.",
+      "zero_power_point_too_high": "El punto de potencia cero debe ser menor que el punto de potencia máxima.",
+      "no_modbus_node_entries": "No se encontraron dispositivos de nodo Modbus. Cree primero al menos un dispositivo de nodo Modbus."
+    },
+    "abort": {
+      "no_options_available": "Todavía no hay opciones disponibles para este tipo de dispositivo."
+    }
+  },
+  "services": {
+    "turn_off_all": {
+      "name": "Apagar todo",
+      "description": "Apagar todas las resistencias calefactoras"
+    },
+    "turn_on_all": {
+      "name": "Encender todo",
+      "description": "Encender todas las resistencias calefactoras"
+    }
+  },
+  "selector": {
+    "modbus_connection_type": {
+      "options": {
+        "existing_node": "Nodo Modbus existente",
+        "usb": "Puerto USB",
+        "tcp": "Servidor TCP",
+        "udp": "Servidor UDP"
+      }
+    },
+    "modbus_baudrate": {
+      "options": {
+        "300": "300",
+        "600": "600",
+        "1200": "1200",
+        "2400": "2400",
+        "4800": "4800",
+        "9600": "9600",
+        "14400": "14400",
+        "19200": "19200",
+        "38400": "38400",
+        "56000": "56000",
+        "57600": "57600",
+        "115200": "115200",
+        "128000": "128000",
+        "230400": "230400",
+        "256000": "256000"
+      }
+    },
+    "modbus_bytesize": {
+      "options": {
+        "5": "5",
+        "6": "6",
+        "7": "7",
+        "8": "8"
+      }
+    },
+    "modbus_stopbits": {
+      "options": {
+        "1": "1",
+        "2": "2"
+      }
+    },
+    "modbus_parity": {
+      "options": {
+        "N": "Ninguna",
+        "E": "Par (Even)",
+        "O": "Impar (Odd)",
+        "M": "Mark"
+      }
+    },
+    "dac_output_type": {
+      "options": {
+        "0_10V": "0...10 V",
+        "0_20mA": "0...20 mA",
+        "4_20mA": "4...20 mA"
+      }
+    },
+    "device_type": {
+      "options": {
+        "general": "General",
+        "modbus_node": "Nodo Modbus",
+        "heating_coil": "Resistencia calefactora"
+      }
+    },
+    "dac_type": {
+      "options": {
+        "amvol08": "AMVOL08 (8 x 0...10V)",
+        "daci4_i420": "DACI4_I4-20 (4 x 4...20mA)"
+      }
+    },
+    "sensor_unit": {
+      "options": {
+        "W": "W",
+        "kW": "kW"
+      }
+    },
+    "power_control_strategy": {
+      "options": {
+        "0": "CONTROL MANUAL",
+        "1": "ESTRATEGIA 1",
+        "2": "Control por sensor de potencia solar",
+        "3": "Control por potencia fotovoltaica",
+        "4": "Control por flujo de potencia hacia/desde la red",
+        "5": "Control por flujo de potencia hacia/desde la batería",
+        "s2": "ESTRATEGIA 2"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "total_power": {
+        "name": "Potencia total"
+      },
+      "error_code": {
+        "name": "Código de error"
+      },
+      "output_power_percent": {
+        "name": "Potencia de salida [%]"
+      },
+      "output_power_kw": {
+        "name": "Potencia de salida [kW]"
+      }
+    },
+    "switch": {
+      "enable": {
+        "name": "ON/OFF"
+      },
+      "only_use_power_above_export_limit": {
+        "name": "Usar solo la potencia por encima del límite de exportación"
+      },
+      "auto_power_control": {
+        "name": "Control automático de potencia"
+      }
+    },
+    "number": {
+      "max_power": {
+        "name": "Potencia máx."
+      }
+    },
+    "button": {
+      "off_all": {
+        "name": "Apagar todo"
+      },
+      "on_all": {
+        "name": "Encender todo"
+      }
+    },
+    "binary_sensor": {
+      "thermal_protection_active": {
+        "name": "Fusible de seguridad",
+        "state": {
+          "on": "Sobrecalentado",
+          "off": "Normal"
+        }
+      },
+      "battery_charging_stalled": {
+        "name": "Carga de la batería detenida",
+        "state": {
+          "on": "Detenida",
+          "off": "Normal"
+        }
+      }
+    }
+  }
+}

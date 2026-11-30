@@ -1,0 +1,70 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "battery_charging_stalled": {
+        "default": "mdi:battery-charging",
+        "state": {
+          "on": "mdi:battery-alert"
+        }
+      },
+      "thermal_protection_active": {
+        "default": "mdi:thermometer-check",
+        "state": {
+          "on": "mdi:thermometer-alert"
+        }
+      }
+    },
+    "button": {
+      "off_all": {
+        "default": "mdi:power-off"
+      },
+      "on_all": {
+        "default": "mdi:power-on"
+      }
+    },
+    "number": {
+      "max_power": {
+        "default": "mdi:flash"
+      }
+    },
+    "sensor": {
+      "error_code": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "output_power_kw": {
+        "default": "mdi:flash"
+      },
+      "output_power_percent": {
+        "default": "mdi:flash-outline"
+      },
+      "total_power": {
+        "default": "mdi:flash"
+      }
+    },
+    "switch": {
+      "auto_power_control": {
+        "default": "mdi:auto-mode",
+        "state": {
+          "off": "mdi:car-cruise-control"
+        }
+      },
+      "enable": {
+        "default": "mdi:power",
+        "state": {
+          "off": "mdi:power-off"
+        }
+      },
+      "only_use_power_above_export_limit": {
+        "default": "mdi:transmission-tower-export"
+      }
+    }
+  },
+  "services": {
+    "turn_off_all": {
+      "service": "mdi:power-off"
+    },
+    "turn_on_all": {
+      "service": "mdi:power-on"
+    }
+  }
+}

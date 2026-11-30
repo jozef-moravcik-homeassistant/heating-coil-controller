@@ -1,0 +1,664 @@
+{
+  "config": {
+    "step": {
+      "device_type": {
+        "title": "Typ zařízení",
+        "description": "Vyberte typ zařízení, které chcete přidat",
+        "data": {
+          "device_type": "Typ zařízení"
+        }
+      },
+      "control_parameters": {
+        "title": "Základní nastavení",
+        "description": "Nastavení entit",
+        "data": {
+          "heating_coil_power": "Výkon topné spirály [kW]",
+          "virtual_heating_coil": "Virtuální topná spirála (skupina)"
+        }
+      },
+      "modbus_connection_type": {
+        "title": "Připojení Modbus",
+        "description": "Vyberte typ připojení Modbus",
+        "data": {
+          "modbus_connection_type": "Typ připojení"
+        }
+      },
+      "modbus_existing_node": {
+        "title": "Existující Modbus Node",
+        "description": "Vyberte existující Modbus node definovaný v systému",
+        "data": {
+          "modbus_node_name": "Modbus Node"
+        }
+      },
+      "modbus_usb": {
+        "title": "Modbus – port USB (sériový)",
+        "description": "Nastavte sériové (USB) připojení Modbus",
+        "data": {
+          "port": "Port USB (port)",
+          "baudrate": "Přenosová rychlost (baudrate)",
+          "bytesize": "Počet datových bitů (bytesize)",
+          "stopbits": "Stop bity (stopbits)",
+          "parity": "Parita (parity)",
+          "delay": "Zpoždění v sekundách (delay)",
+          "message_wait_millisecond": "Čekání mezi zprávami v milisekundách (message_wait_millisecond)",
+          "timeout": "Časový limit v sekundách (timeout)"
+        }
+      },
+      "modbus_tcp": {
+        "title": "Modbus – server TCP",
+        "description": "Nastavte připojení Modbus TCP",
+        "data": {
+          "host": "IP adresa / název hostitele (host)",
+          "port": "Port (port)",
+          "message_wait_millisecond": "Čekání mezi zprávami v milisekundách (message_wait_millisecond)",
+          "timeout": "Časový limit v sekundách (timeout)",
+          "rtu_conversion": "RTU over TCP/UDP (převodník v transparentním režimu)"
+        },
+        "data_description": {
+          "rtu_conversion": "Zapněte pouze tehdy, pokud má převodník vypnutou vlastní konverzi Modbus TCP → RTU (transparentní režim). Pokud převodník konvertuje Modbus TCP na RTU sám, nechte vypnuté."
+        }
+      },
+      "modbus_udp": {
+        "title": "Modbus – server UDP",
+        "description": "Nastavte připojení Modbus UDP",
+        "data": {
+          "host": "IP adresa / název hostitele (host)",
+          "port": "Port (port)",
+          "message_wait_millisecond": "Čekání mezi zprávami v milisekundách (message_wait_millisecond)",
+          "timeout": "Časový limit v sekundách (timeout)",
+          "rtu_conversion": "RTU over TCP/UDP (převodník v transparentním režimu)"
+        },
+        "data_description": {
+          "rtu_conversion": "Zapněte pouze tehdy, pokud má převodník vypnutou vlastní konverzi Modbus TCP → RTU (transparentní režim). Pokud převodník konvertuje Modbus TCP na RTU sám, nechte vypnuté."
+        }
+      },
+      "modbus_device_settings": {
+        "title": "Nastavení zařízení Modbus",
+        "description": "Nastavte parametry zařízení Modbus",
+        "data": {
+          "dac_output_port_id": "ID portu analogového výstupu",
+          "modbus_node_entry_id": "Zařízení uzlu Modbus"
+        }
+      },
+      "output_power_curve": {
+        "title": "Úprava křivky výstupního výkonu",
+        "description": "Nastavte parametry křivky výstupního výkonu",
+        "data": {
+          "zero_power_point": "Bod nulového výkonu [%]",
+          "maximum_power_point": "Bod maximálního výkonu [%]",
+          "gamma": "Gamma [%]"
+        }
+      },
+      "solar_sensor_details": {
+        "title": "Nastavení parametrů řízení podle výkonu ze solárního čidla",
+        "data": {
+          "solar_sensor_entity": "Vyberte čidlo slunečního záření",
+          "solar_sensor_unit": "Jednotka čidla",
+          "maximum_solar_radiation_value": "Maximální hodnota slunečního záření",
+          "solar_sensor_attenuation": "Útlum výkonu čidlem slunečního záření [%]",
+          "solar_sensor_ramp_up_power_step": "Krok zvyšování výkonu [%]",
+          "solar_sensor_ramp_up_power_cycle": "Cyklus zvyšování výkonu [s]",
+          "solar_sensor_ramp_down_power_step": "Krok snižování výkonu [%]",
+          "solar_sensor_ramp_down_power_cycle": "Cyklus snižování výkonu [s]"
+        }
+      },
+      "pv_power_details": {
+        "title": "Nastavení parametrů řízení podle výkonu z fotovoltaiky",
+        "data": {
+          "pv_power_entity": "Vyberte čidlo aktuálního fotovoltaického výkonu",
+          "pv_power_unit": "Jednotka čidla",
+          "pv_power_max_power": "Maximální fotovoltaický výkon",
+          "pv_power_ratio": "Poměr výkonu FV k výstupnímu výkonu [%]",
+          "pv_power_ramp_up_power_step": "Krok zvyšování výkonu [%]",
+          "pv_power_ramp_up_power_cycle": "Cyklus zvyšování výkonu [s]",
+          "pv_power_ramp_down_power_step": "Krok snižování výkonu [%]",
+          "pv_power_ramp_down_power_cycle": "Cyklus snižování výkonu [s]"
+        }
+      },
+      "power_grid_details": {
+        "title": "Nastavení parametrů řízení podle výkonu do/ze sítě (elektroměr)",
+        "data": {
+          "power_grid_entity": "Vyberte čidlo výkonu tekoucího do/ze sítě (elektroměr)",
+          "power_grid_unit": "Jednotka čidla",
+          "power_grid_dead_zone_w": "Šířka necitlivého pásma [W]",
+          "power_grid_offset_w": "Offset [W]",
+          "power_grid_offset_export_limit_w": "Offset pro limit exportu [W]",
+          "power_grid_ramp_up_power_step": "Krok zvyšování výkonu [%]",
+          "power_grid_ramp_up_power_cycle": "Cyklus zvyšování výkonu [s]",
+          "power_grid_ramp_down_power_step": "Krok snižování výkonu [%]",
+          "power_grid_ramp_down_power_cycle": "Cyklus snižování výkonu [s]"
+        }
+      },
+      "battery_power_details": {
+        "title": "Nastavení parametrů řízení podle výkonu do/z baterie",
+        "data": {
+          "battery_power_entity": "Vyberte čidlo výkonu tekoucího do/z baterie",
+          "battery_power_unit": "Jednotka čidla",
+          "battery_power_dead_zone_w": "Šířka necitlivého pásma [W]",
+          "battery_power_offset_w": "Offset [W]",
+          "battery_power_ramp_up_power_step": "Krok zvyšování výkonu [%]",
+          "battery_power_ramp_up_power_cycle": "Cyklus zvyšování výkonu [s]",
+          "battery_power_ramp_down_power_step": "Krok snižování výkonu [%]",
+          "battery_power_ramp_down_power_cycle": "Cyklus snižování výkonu [s]"
+        }
+      },
+      "general_basic_settings": {
+        "title": "Základní nastavení",
+        "description": "Obecná nastavení zařízení",
+        "data": {
+          "heating_coil_total_power": "Celkový limit výkonu všech spirál (ochrana proti přetížení) [kW]"
+        }
+      },
+      "modbus_node_basic_settings": {
+        "title": "Základní nastavení",
+        "description": "Nastavení zařízení uzlu Modbus",
+        "data": {
+          "modbus_device_id": "ID zařízení",
+          "dac_type": "Typ DAC"
+        }
+      },
+      "power_control_strategy": {
+        "title": "Strategie řízení výkonu topné spirály",
+        "data": {
+          "power_control_strategy": "Strategie řízení výkonu",
+          "output_power_during_day_only": "Povolit použití topné spirály pouze přes den",
+          "master_heating_coil_id": "Vyberte topnou spirálu MASTER",
+          "tracked_entities_interval": "Interval načítání stavu vstupních entit [s]"
+        }
+      },
+      "strategy_1_settings_part_1": {
+        "title": "STRATEGIE 1 – část 1",
+        "data": {
+          "strategy_1_grid_export_status_entity": "Entita stavu exportu do sítě",
+          "strategy_1_power_grid_entity": "Entita výkonu sítě",
+          "strategy_1_power_grid_unit": "Jednotka výkonu sítě",
+          "strategy_1_power_grid_dead_zone_w": "Šířka necitlivého pásma [W]",
+          "strategy_1_power_grid_offset_w": "Offset [W]",
+          "strategy_1_power_grid_offset_export_limit_w": "Offset pro limit exportu [W]",
+          "strategy_1_entity_battery_charging_enablement_state": "Entita povolení nabíjení baterie",
+          "strategy_1_entity_battery_state_of_charge": "Entita stavu nabití baterie (SOC)",
+          "strategy_1_battery_max_charge_current_entity": "Maximální nabíjecí proud baterie [A]",
+          "strategy_1_battery_charge_current_limit_entity": "Dodatečný omezovač nabíjecího proudu ve střídači [A] (volitelné)",
+          "strategy_1_battery_voltage_entity": "Napětí baterie [V]",
+          "strategy_1_battery_power_entity": "Entita výkonu baterie",
+          "strategy_1_battery_power_unit": "Jednotka výkonu baterie",
+          "strategy_1_battery_power_dead_zone_w": "Šířka necitlivého pásma [W]",
+          "strategy_1_battery_power_dead_zone_idle_w": "Šířka necitlivého pásma bez nabíjení (scénář 3/4) [W]",
+          "strategy_1_battery_power_offset_w": "Offset [W]",
+          "strategy_1_battery_stall_threshold_w": "Práh detekce zastavení nabíjení [W]",
+          "strategy_1_battery_stall_duration_s": "Doba detekce zastavení nabíjení [s]",
+          "strategy_1_solar_sensor_entity": "Vyberte čidlo slunečního záření",
+          "strategy_1_solar_sensor_unit": "Jednotka čidla",
+          "strategy_1_maximum_solar_radiation_value": "Maximální hodnota slunečního záření",
+          "strategy_1_solar_sensor_attenuation": "Útlum výkonu čidlem slunečního záření [%]"
+        }
+      },
+      "strategy_1_settings_part_2": {
+        "title": "STRATEGIE 1 – část 2",
+        "data": {
+          "strategy_1_ramp_up_fast_power_step": "Rychlý krok zvyšování výkonu [%]",
+          "strategy_1_ramp_up_slow_power_step": "Pomalý krok zvyšování výkonu [%]",
+          "strategy_1_ramp_down_fast_power_step": "Rychlý krok snižování výkonu [%]",
+          "strategy_1_ramp_down_slow_power_step": "Pomalý krok snižování výkonu [%]",
+          "strategy_1_power_grid_ramp_up_fast_threshold": "Práh změny výkonu sítě pro rychlé zvyšování [W]",
+          "strategy_1_power_grid_ramp_down_fast_threshold": "Práh změny výkonu sítě pro rychlé snižování [W]",
+          "strategy_1_battery_ramp_up_fast_threshold": "Práh změny výkonu baterie pro rychlé zvyšování [W]",
+          "strategy_1_battery_ramp_down_fast_threshold": "Práh změny výkonu baterie pro rychlé snižování [W]",
+          "strategy_1_solar_sensor_ramp_down_fast_threshold": "Práh poklesu hodnoty solárního čidla pro rychlé snižování [W]"
+        }
+      },
+      "thermal_protection": {
+        "title": "Pojistka",
+        "description": "Nastavte tepelnou pojistku pro ochranu před přehřátím",
+        "data": {
+          "thermal_protection_sensor_entity": "Entita teplotního čidla",
+          "thermal_protection_max_temp": "Maximální povolená teplota [°C]"
+        }
+      },
+      "strategy_2_settings_part_1": {
+        "title": "STRATEGIE 2 – část 1",
+        "description": "Řízení výkonu podle sítě a solárního čidla (bez baterie)",
+        "data": {
+          "strategy_2_grid_export_status_entity": "Entita stavu exportu do sítě",
+          "strategy_2_power_grid_entity": "Entita výkonu sítě",
+          "strategy_2_power_grid_unit": "Jednotka výkonu sítě",
+          "strategy_2_power_grid_dead_zone_w": "Šířka necitlivého pásma [W]",
+          "strategy_2_power_grid_offset_w": "Offset [W]",
+          "strategy_2_power_grid_offset_export_limit_w": "Offset limitu exportu [W]",
+          "strategy_2_solar_sensor_entity": "Entita čidla slunečního záření",
+          "strategy_2_solar_sensor_unit": "Jednotka čidla",
+          "strategy_2_maximum_solar_radiation_value": "Maximální hodnota slunečního záření",
+          "strategy_2_solar_sensor_attenuation": "Útlum výkonu solárního čidla [%]"
+        }
+      },
+      "strategy_2_settings_part_2": {
+        "title": "STRATEGIE 2 – část 2",
+        "description": "Parametry rampy pro STRATEGII 2",
+        "data": {
+          "strategy_2_power_grid_ramp_up_fast_threshold": "Práh výkonu sítě pro rychlé zvyšování [W]",
+          "strategy_2_power_grid_ramp_down_fast_threshold": "Práh výkonu sítě pro rychlé snižování [W]",
+          "strategy_2_solar_sensor_ramp_down_fast_threshold": "Práh solárního čidla pro rychlé snižování [W]",
+          "strategy_2_ramp_up_fast_power_step": "Rychlý krok zvyšování výkonu [%]",
+          "strategy_2_ramp_up_slow_power_step": "Pomalý krok zvyšování výkonu [%]",
+          "strategy_2_ramp_down_fast_power_step": "Rychlý krok snižování výkonu [%]",
+          "strategy_2_ramp_down_slow_power_step": "Pomalý krok snižování výkonu [%]"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Připojení se nezdařilo",
+      "unknown": "Neočekávaná chyba",
+      "no_modbus_nodes": "V systému nebyly nalezeny žádné Modbus nodes. Nejprve definujte alespoň jeden Modbus hub.",
+      "no_serial_ports": "Nebyly nalezeny žádné volné sériové porty. Všechny porty mohou být již používány.",
+      "zero_power_point_too_high": "Bod nulového výkonu musí být menší než bod maximálního výkonu.",
+      "no_modbus_node_entries": "Nebyla nalezena žádná zařízení uzlu Modbus. Nejprve vytvořte alespoň jedno zařízení uzlu Modbus."
+    },
+    "abort": {
+      "already_configured": "Zařízení je již nakonfigurováno",
+      "general_already_configured": "Obecné zařízení je již nakonfigurováno. Je povoleno pouze jedno obecné zařízení."
+    }
+  },
+  "options": {
+    "step": {
+      "control_parameters": {
+        "title": "Základní nastavení",
+        "description": "Nastavení entit",
+        "data": {
+          "heating_coil_power": "Výkon topné spirály [kW]",
+          "virtual_heating_coil": "Virtuální topná spirála (skupina)"
+        }
+      },
+      "modbus_connection_type": {
+        "title": "Připojení Modbus",
+        "description": "Vyberte typ připojení Modbus",
+        "data": {
+          "modbus_connection_type": "Typ připojení"
+        }
+      },
+      "modbus_existing_node": {
+        "title": "Existující Modbus Node",
+        "description": "Vyberte existující Modbus node definovaný v systému",
+        "data": {
+          "modbus_node_name": "Modbus Node"
+        }
+      },
+      "modbus_usb": {
+        "title": "Modbus – port USB (sériový)",
+        "description": "Nastavte sériové (USB) připojení Modbus",
+        "data": {
+          "port": "Port USB (port)",
+          "baudrate": "Přenosová rychlost (baudrate)",
+          "bytesize": "Počet datových bitů (bytesize)",
+          "stopbits": "Stop bity (stopbits)",
+          "parity": "Parita (parity)",
+          "delay": "Zpoždění v sekundách (delay)",
+          "message_wait_millisecond": "Čekání mezi zprávami v milisekundách (message_wait_millisecond)",
+          "timeout": "Časový limit v sekundách (timeout)"
+        }
+      },
+      "modbus_tcp": {
+        "title": "Modbus – server TCP",
+        "description": "Nastavte připojení Modbus TCP",
+        "data": {
+          "host": "IP adresa / název hostitele (host)",
+          "port": "Port (port)",
+          "message_wait_millisecond": "Čekání mezi zprávami v milisekundách (message_wait_millisecond)",
+          "timeout": "Časový limit v sekundách (timeout)",
+          "rtu_conversion": "RTU over TCP/UDP (převodník v transparentním režimu)"
+        },
+        "data_description": {
+          "rtu_conversion": "Zapněte pouze tehdy, pokud má převodník vypnutou vlastní konverzi Modbus TCP → RTU (transparentní režim). Pokud převodník konvertuje Modbus TCP na RTU sám, nechte vypnuté."
+        }
+      },
+      "modbus_udp": {
+        "title": "Modbus – server UDP",
+        "description": "Nastavte připojení Modbus UDP",
+        "data": {
+          "host": "IP adresa / název hostitele (host)",
+          "port": "Port (port)",
+          "message_wait_millisecond": "Čekání mezi zprávami v milisekundách (message_wait_millisecond)",
+          "timeout": "Časový limit v sekundách (timeout)",
+          "rtu_conversion": "RTU over TCP/UDP (převodník v transparentním režimu)"
+        },
+        "data_description": {
+          "rtu_conversion": "Zapněte pouze tehdy, pokud má převodník vypnutou vlastní konverzi Modbus TCP → RTU (transparentní režim). Pokud převodník konvertuje Modbus TCP na RTU sám, nechte vypnuté."
+        }
+      },
+      "modbus_device_settings": {
+        "title": "Nastavení zařízení Modbus",
+        "description": "Nastavte parametry zařízení Modbus",
+        "data": {
+          "dac_output_port_id": "ID portu analogového výstupu",
+          "modbus_node_entry_id": "Zařízení uzlu Modbus"
+        }
+      },
+      "output_power_curve": {
+        "title": "Úprava křivky výstupního výkonu",
+        "description": "Nastavte parametry křivky výstupního výkonu",
+        "data": {
+          "zero_power_point": "Bod nulového výkonu [%]",
+          "maximum_power_point": "Bod maximálního výkonu [%]",
+          "gamma": "Gamma [%]"
+        }
+      },
+      "solar_sensor_details": {
+        "title": "Nastavení parametrů řízení podle výkonu ze solárního čidla",
+        "data": {
+          "solar_sensor_entity": "Vyberte čidlo slunečního záření",
+          "solar_sensor_unit": "Jednotka čidla",
+          "maximum_solar_radiation_value": "Maximální hodnota slunečního záření",
+          "solar_sensor_attenuation": "Útlum výkonu čidlem slunečního záření [%]",
+          "solar_sensor_ramp_up_power_step": "Krok zvyšování výkonu [%]",
+          "solar_sensor_ramp_up_power_cycle": "Cyklus zvyšování výkonu [s]",
+          "solar_sensor_ramp_down_power_step": "Krok snižování výkonu [%]",
+          "solar_sensor_ramp_down_power_cycle": "Cyklus snižování výkonu [s]"
+        }
+      },
+      "pv_power_details": {
+        "title": "Nastavení parametrů řízení podle výkonu z fotovoltaiky",
+        "data": {
+          "pv_power_entity": "Vyberte čidlo aktuálního fotovoltaického výkonu",
+          "pv_power_unit": "Jednotka čidla",
+          "pv_power_max_power": "Maximální fotovoltaický výkon",
+          "pv_power_ratio": "Poměr výkonu FV k výstupnímu výkonu [%]",
+          "pv_power_ramp_up_power_step": "Krok zvyšování výkonu [%]",
+          "pv_power_ramp_up_power_cycle": "Cyklus zvyšování výkonu [s]",
+          "pv_power_ramp_down_power_step": "Krok snižování výkonu [%]",
+          "pv_power_ramp_down_power_cycle": "Cyklus snižování výkonu [s]"
+        }
+      },
+      "power_grid_details": {
+        "title": "Nastavení parametrů řízení podle výkonu do/ze sítě (elektroměr)",
+        "data": {
+          "power_grid_entity": "Vyberte čidlo výkonu tekoucího do/ze sítě (elektroměr)",
+          "power_grid_unit": "Jednotka čidla",
+          "power_grid_dead_zone_w": "Šířka necitlivého pásma [W]",
+          "power_grid_offset_w": "Offset [W]",
+          "power_grid_offset_export_limit_w": "Offset pro limit exportu [W]",
+          "power_grid_ramp_up_power_step": "Krok zvyšování výkonu [%]",
+          "power_grid_ramp_up_power_cycle": "Cyklus zvyšování výkonu [s]",
+          "power_grid_ramp_down_power_step": "Krok snižování výkonu [%]",
+          "power_grid_ramp_down_power_cycle": "Cyklus snižování výkonu [s]"
+        }
+      },
+      "battery_power_details": {
+        "title": "Nastavení parametrů řízení podle výkonu do/z baterie",
+        "data": {
+          "battery_power_entity": "Vyberte čidlo výkonu tekoucího do/z baterie",
+          "battery_power_unit": "Jednotka čidla",
+          "battery_power_dead_zone_w": "Šířka necitlivého pásma [W]",
+          "battery_power_offset_w": "Offset [W]",
+          "battery_power_ramp_up_power_step": "Krok zvyšování výkonu [%]",
+          "battery_power_ramp_up_power_cycle": "Cyklus zvyšování výkonu [s]",
+          "battery_power_ramp_down_power_step": "Krok snižování výkonu [%]",
+          "battery_power_ramp_down_power_cycle": "Cyklus snižování výkonu [s]"
+        }
+      },
+      "general_basic_settings": {
+        "title": "Základní nastavení",
+        "description": "Obecná nastavení zařízení",
+        "data": {
+          "heating_coil_total_power": "Celkový limit výkonu všech spirál (ochrana proti přetížení) [kW]"
+        }
+      },
+      "modbus_node_basic_settings": {
+        "title": "Základní nastavení",
+        "description": "Nastavení zařízení uzlu Modbus",
+        "data": {
+          "modbus_device_id": "ID zařízení",
+          "dac_type": "Typ DAC"
+        }
+      },
+      "power_control_strategy": {
+        "title": "Strategie řízení výkonu topné spirály",
+        "data": {
+          "power_control_strategy": "Strategie řízení výkonu",
+          "output_power_during_day_only": "Povolit použití topné spirály pouze přes den",
+          "master_heating_coil_id": "Vyberte topnou spirálu MASTER",
+          "tracked_entities_interval": "Interval načítání stavu vstupních entit [s]"
+        }
+      },
+      "strategy_1_settings_part_1": {
+        "title": "STRATEGIE 1 – část 1",
+        "data": {
+          "strategy_1_grid_export_status_entity": "Entita stavu exportu do sítě",
+          "strategy_1_power_grid_entity": "Entita výkonu sítě",
+          "strategy_1_power_grid_unit": "Jednotka výkonu sítě",
+          "strategy_1_power_grid_dead_zone_w": "Šířka necitlivého pásma [W]",
+          "strategy_1_power_grid_offset_w": "Offset [W]",
+          "strategy_1_power_grid_offset_export_limit_w": "Offset pro limit exportu [W]",
+          "strategy_1_entity_battery_charging_enablement_state": "Entita povolení nabíjení baterie",
+          "strategy_1_entity_battery_state_of_charge": "Entita stavu nabití baterie (SOC)",
+          "strategy_1_battery_max_charge_current_entity": "Maximální nabíjecí proud baterie [A]",
+          "strategy_1_battery_charge_current_limit_entity": "Dodatečný omezovač nabíjecího proudu ve střídači [A] (volitelné)",
+          "strategy_1_battery_voltage_entity": "Napětí baterie [V]",
+          "strategy_1_battery_power_entity": "Entita výkonu baterie",
+          "strategy_1_battery_power_unit": "Jednotka výkonu baterie",
+          "strategy_1_battery_power_dead_zone_w": "Šířka necitlivého pásma [W]",
+          "strategy_1_battery_power_dead_zone_idle_w": "Šířka necitlivého pásma bez nabíjení (scénář 3/4) [W]",
+          "strategy_1_battery_power_offset_w": "Offset [W]",
+          "strategy_1_battery_stall_threshold_w": "Práh detekce zastavení nabíjení [W]",
+          "strategy_1_battery_stall_duration_s": "Doba detekce zastavení nabíjení [s]",
+          "strategy_1_solar_sensor_entity": "Vyberte čidlo slunečního záření",
+          "strategy_1_solar_sensor_unit": "Jednotka čidla",
+          "strategy_1_maximum_solar_radiation_value": "Maximální hodnota slunečního záření",
+          "strategy_1_solar_sensor_attenuation": "Útlum výkonu čidlem slunečního záření [%]"
+        }
+      },
+      "strategy_1_settings_part_2": {
+        "title": "STRATEGIE 1 – část 2",
+        "data": {
+          "strategy_1_ramp_up_fast_power_step": "Rychlý krok zvyšování výkonu [%]",
+          "strategy_1_ramp_up_slow_power_step": "Pomalý krok zvyšování výkonu [%]",
+          "strategy_1_ramp_down_fast_power_step": "Rychlý krok snižování výkonu [%]",
+          "strategy_1_ramp_down_slow_power_step": "Pomalý krok snižování výkonu [%]",
+          "strategy_1_power_grid_ramp_up_fast_threshold": "Práh změny výkonu sítě pro rychlé zvyšování [W]",
+          "strategy_1_power_grid_ramp_down_fast_threshold": "Práh změny výkonu sítě pro rychlé snižování [W]",
+          "strategy_1_battery_ramp_up_fast_threshold": "Práh změny výkonu baterie pro rychlé zvyšování [W]",
+          "strategy_1_battery_ramp_down_fast_threshold": "Práh změny výkonu baterie pro rychlé snižování [W]",
+          "strategy_1_solar_sensor_ramp_down_fast_threshold": "Práh poklesu hodnoty solárního čidla pro rychlé snižování [W]"
+        }
+      },
+      "thermal_protection": {
+        "title": "Pojistka",
+        "description": "Nastavte tepelnou pojistku pro ochranu před přehřátím",
+        "data": {
+          "thermal_protection_sensor_entity": "Entita teplotního čidla",
+          "thermal_protection_max_temp": "Maximální povolená teplota [°C]"
+        }
+      },
+      "strategy_2_settings_part_1": {
+        "title": "STRATEGIE 2 – část 1",
+        "description": "Řízení výkonu podle sítě a solárního čidla (bez baterie)",
+        "data": {
+          "strategy_2_grid_export_status_entity": "Entita stavu exportu do sítě",
+          "strategy_2_power_grid_entity": "Entita výkonu sítě",
+          "strategy_2_power_grid_unit": "Jednotka výkonu sítě",
+          "strategy_2_power_grid_dead_zone_w": "Šířka necitlivého pásma [W]",
+          "strategy_2_power_grid_offset_w": "Offset [W]",
+          "strategy_2_power_grid_offset_export_limit_w": "Offset limitu exportu [W]",
+          "strategy_2_solar_sensor_entity": "Entita čidla slunečního záření",
+          "strategy_2_solar_sensor_unit": "Jednotka čidla",
+          "strategy_2_maximum_solar_radiation_value": "Maximální hodnota slunečního záření",
+          "strategy_2_solar_sensor_attenuation": "Útlum výkonu solárního čidla [%]"
+        }
+      },
+      "strategy_2_settings_part_2": {
+        "title": "STRATEGIE 2 – část 2",
+        "description": "Parametry rampy pro STRATEGII 2",
+        "data": {
+          "strategy_2_power_grid_ramp_up_fast_threshold": "Práh výkonu sítě pro rychlé zvyšování [W]",
+          "strategy_2_power_grid_ramp_down_fast_threshold": "Práh výkonu sítě pro rychlé snižování [W]",
+          "strategy_2_solar_sensor_ramp_down_fast_threshold": "Práh solárního čidla pro rychlé snižování [W]",
+          "strategy_2_ramp_up_fast_power_step": "Rychlý krok zvyšování výkonu [%]",
+          "strategy_2_ramp_up_slow_power_step": "Pomalý krok zvyšování výkonu [%]",
+          "strategy_2_ramp_down_fast_power_step": "Rychlý krok snižování výkonu [%]",
+          "strategy_2_ramp_down_slow_power_step": "Pomalý krok snižování výkonu [%]"
+        }
+      }
+    },
+    "error": {
+      "no_modbus_nodes": "V systému nebyly nalezeny žádné Modbus nodes. Nejprve definujte alespoň jeden Modbus hub.",
+      "no_serial_ports": "Nebyly nalezeny žádné volné sériové porty. Všechny porty mohou být již používány.",
+      "zero_power_point_too_high": "Bod nulového výkonu musí být menší než bod maximálního výkonu.",
+      "no_modbus_node_entries": "Nebyla nalezena žádná zařízení uzlu Modbus. Nejprve vytvořte alespoň jedno zařízení uzlu Modbus."
+    },
+    "abort": {
+      "no_options_available": "Pro tento typ zařízení zatím nejsou k dispozici žádné možnosti."
+    }
+  },
+  "services": {
+    "turn_off_all": {
+      "name": "Vypnout vše",
+      "description": "Vypnout všechny topné spirály"
+    },
+    "turn_on_all": {
+      "name": "Zapnout vše",
+      "description": "Zapnout všechny topné spirály"
+    }
+  },
+  "selector": {
+    "modbus_connection_type": {
+      "options": {
+        "existing_node": "Existující uzel Modbus",
+        "usb": "Port USB",
+        "tcp": "Server TCP",
+        "udp": "Server UDP"
+      }
+    },
+    "modbus_baudrate": {
+      "options": {
+        "300": "300",
+        "600": "600",
+        "1200": "1200",
+        "2400": "2400",
+        "4800": "4800",
+        "9600": "9600",
+        "14400": "14400",
+        "19200": "19200",
+        "38400": "38400",
+        "56000": "56000",
+        "57600": "57600",
+        "115200": "115200",
+        "128000": "128000",
+        "230400": "230400",
+        "256000": "256000"
+      }
+    },
+    "modbus_bytesize": {
+      "options": {
+        "5": "5",
+        "6": "6",
+        "7": "7",
+        "8": "8"
+      }
+    },
+    "modbus_stopbits": {
+      "options": {
+        "1": "1",
+        "2": "2"
+      }
+    },
+    "modbus_parity": {
+      "options": {
+        "N": "Žádná",
+        "E": "Sudá (Even)",
+        "O": "Lichá (Odd)",
+        "M": "Mark"
+      }
+    },
+    "dac_output_type": {
+      "options": {
+        "0_10V": "0...10 V",
+        "0_20mA": "0...20 mA",
+        "4_20mA": "4...20 mA"
+      }
+    },
+    "device_type": {
+      "options": {
+        "general": "Obecné",
+        "modbus_node": "Uzel Modbus",
+        "heating_coil": "Topná spirála"
+      }
+    },
+    "dac_type": {
+      "options": {
+        "amvol08": "AMVOL08 (8 x 0...10V)",
+        "daci4_i420": "DACI4_I4-20 (4 x 4...20mA)"
+      }
+    },
+    "sensor_unit": {
+      "options": {
+        "W": "W",
+        "kW": "kW"
+      }
+    },
+    "power_control_strategy": {
+      "options": {
+        "0": "RUČNÍ ŘÍZENÍ",
+        "1": "STRATEGIE 1",
+        "2": "Řízení podle čidla solárního výkonu",
+        "3": "Řízení podle fotovoltaického výkonu",
+        "4": "Řízení podle toku výkonu do/ze sítě",
+        "5": "Řízení podle toku výkonu do/z baterie",
+        "s2": "STRATEGIE 2"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "total_power": {
+        "name": "Celkový výkon"
+      },
+      "error_code": {
+        "name": "Kód chyby"
+      },
+      "output_power_percent": {
+        "name": "Výstupní výkon [%]"
+      },
+      "output_power_kw": {
+        "name": "Výstupní výkon [kW]"
+      }
+    },
+    "switch": {
+      "enable": {
+        "name": "ZAP/VYP"
+      },
+      "only_use_power_above_export_limit": {
+        "name": "Používat pouze výkon nad limitem exportu"
+      },
+      "auto_power_control": {
+        "name": "Automatické řízení výkonu"
+      }
+    },
+    "number": {
+      "max_power": {
+        "name": "Max. výkon"
+      }
+    },
+    "button": {
+      "off_all": {
+        "name": "Vypnout vše"
+      },
+      "on_all": {
+        "name": "Zapnout vše"
+      }
+    },
+    "binary_sensor": {
+      "thermal_protection_active": {
+        "name": "Pojistka",
+        "state": {
+          "on": "Přehřátí",
+          "off": "Normální"
+        }
+      },
+      "battery_charging_stalled": {
+        "name": "Nabíjení baterie zastaveno",
+        "state": {
+          "on": "Zastaveno",
+          "off": "Normální"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,664 @@
+{
+  "config": {
+    "step": {
+      "device_type": {
+        "title": "Gerätetyp",
+        "description": "Wählen Sie den Typ des hinzuzufügenden Geräts",
+        "data": {
+          "device_type": "Gerätetyp"
+        }
+      },
+      "control_parameters": {
+        "title": "Grundeinstellungen",
+        "description": "Entitätseinstellungen",
+        "data": {
+          "heating_coil_power": "Leistung der Heizspirale [kW]",
+          "virtual_heating_coil": "Virtuelle Heizspirale (Gruppe)"
+        }
+      },
+      "modbus_connection_type": {
+        "title": "Modbus-Verbindung",
+        "description": "Wählen Sie den Modbus-Verbindungstyp",
+        "data": {
+          "modbus_connection_type": "Verbindungstyp"
+        }
+      },
+      "modbus_existing_node": {
+        "title": "Vorhandener Modbus Node",
+        "description": "Wählen Sie einen im System definierten vorhandenen Modbus Node",
+        "data": {
+          "modbus_node_name": "Modbus Node"
+        }
+      },
+      "modbus_usb": {
+        "title": "Modbus – USB-Port (seriell)",
+        "description": "Modbus-Seriell-(USB-)Verbindung konfigurieren",
+        "data": {
+          "port": "USB-Port (port)",
+          "baudrate": "Baudrate (baudrate)",
+          "bytesize": "Datenbits (bytesize)",
+          "stopbits": "Stoppbits (stopbits)",
+          "parity": "Parität (parity)",
+          "delay": "Verzögerung in Sekunden (delay)",
+          "message_wait_millisecond": "Nachrichtenwartezeit in Millisekunden (message_wait_millisecond)",
+          "timeout": "Timeout in Sekunden (timeout)"
+        }
+      },
+      "modbus_tcp": {
+        "title": "Modbus – TCP-Server",
+        "description": "Modbus-TCP-Verbindung konfigurieren",
+        "data": {
+          "host": "IP-Adresse / Hostname (host)",
+          "port": "Port (port)",
+          "message_wait_millisecond": "Nachrichtenwartezeit in Millisekunden (message_wait_millisecond)",
+          "timeout": "Timeout in Sekunden (timeout)",
+          "rtu_conversion": "RTU over TCP/UDP (Wandler im transparenten Modus)"
+        },
+        "data_description": {
+          "rtu_conversion": "Nur aktivieren, wenn die eigene Modbus-TCP → RTU-Konvertierung des Wandlers AUSGESCHALTET ist (transparenter Modus). Wenn der Wandler Modbus TCP selbst in RTU umwandelt, deaktiviert lassen."
+        }
+      },
+      "modbus_udp": {
+        "title": "Modbus – UDP-Server",
+        "description": "Modbus-UDP-Verbindung konfigurieren",
+        "data": {
+          "host": "IP-Adresse / Hostname (host)",
+          "port": "Port (port)",
+          "message_wait_millisecond": "Nachrichtenwartezeit in Millisekunden (message_wait_millisecond)",
+          "timeout": "Timeout in Sekunden (timeout)",
+          "rtu_conversion": "RTU over TCP/UDP (Wandler im transparenten Modus)"
+        },
+        "data_description": {
+          "rtu_conversion": "Nur aktivieren, wenn die eigene Modbus-TCP → RTU-Konvertierung des Wandlers AUSGESCHALTET ist (transparenter Modus). Wenn der Wandler Modbus TCP selbst in RTU umwandelt, deaktiviert lassen."
+        }
+      },
+      "modbus_device_settings": {
+        "title": "Modbus-Geräteeinstellungen",
+        "description": "Modbus-Geräteparameter konfigurieren",
+        "data": {
+          "dac_output_port_id": "Port-ID des Analogausgangs",
+          "modbus_node_entry_id": "Modbus-Node-Gerät"
+        }
+      },
+      "output_power_curve": {
+        "title": "Anpassung der Ausgangsleistungskurve",
+        "description": "Parameter der Ausgangsleistungskurve festlegen",
+        "data": {
+          "zero_power_point": "Nullleistungspunkt [%]",
+          "maximum_power_point": "Maximalleistungspunkt [%]",
+          "gamma": "Gamma [%]"
+        }
+      },
+      "solar_sensor_details": {
+        "title": "Parameter für die Regelung nach der Leistung des Solarsensors festlegen",
+        "data": {
+          "solar_sensor_entity": "Solarstrahlungssensor auswählen",
+          "solar_sensor_unit": "Einheit des Sensors",
+          "maximum_solar_radiation_value": "Maximaler Solarstrahlungswert",
+          "solar_sensor_attenuation": "Leistungsdämpfung durch Solarstrahlungssensor [%]",
+          "solar_sensor_ramp_up_power_step": "Leistungsschritt beim Hochfahren [%]",
+          "solar_sensor_ramp_up_power_cycle": "Zyklus beim Hochfahren [s]",
+          "solar_sensor_ramp_down_power_step": "Leistungsschritt beim Herunterfahren [%]",
+          "solar_sensor_ramp_down_power_cycle": "Zyklus beim Herunterfahren [s]"
+        }
+      },
+      "pv_power_details": {
+        "title": "Parameter für die Regelung nach der Photovoltaik-Leistung festlegen",
+        "data": {
+          "pv_power_entity": "Aktuellen Photovoltaik-Leistungssensor auswählen",
+          "pv_power_unit": "Einheit des Sensors",
+          "pv_power_max_power": "Maximale Photovoltaik-Leistung",
+          "pv_power_ratio": "Verhältnis PV-Leistung zu Ausgangsleistung [%]",
+          "pv_power_ramp_up_power_step": "Leistungsschritt beim Hochfahren [%]",
+          "pv_power_ramp_up_power_cycle": "Zyklus beim Hochfahren [s]",
+          "pv_power_ramp_down_power_step": "Leistungsschritt beim Herunterfahren [%]",
+          "pv_power_ramp_down_power_cycle": "Zyklus beim Herunterfahren [s]"
+        }
+      },
+      "power_grid_details": {
+        "title": "Parameter für die Regelung nach der Leistung vom/zum Netz (Stromzähler) festlegen",
+        "data": {
+          "power_grid_entity": "Sensor der Leistung vom/zum Netz (Stromzähler) auswählen",
+          "power_grid_unit": "Einheit des Sensors",
+          "power_grid_dead_zone_w": "Breite der Totzone [W]",
+          "power_grid_offset_w": "Offset [W]",
+          "power_grid_offset_export_limit_w": "Offset für Exportlimit [W]",
+          "power_grid_ramp_up_power_step": "Leistungsschritt beim Hochfahren [%]",
+          "power_grid_ramp_up_power_cycle": "Zyklus beim Hochfahren [s]",
+          "power_grid_ramp_down_power_step": "Leistungsschritt beim Herunterfahren [%]",
+          "power_grid_ramp_down_power_cycle": "Zyklus beim Herunterfahren [s]"
+        }
+      },
+      "battery_power_details": {
+        "title": "Parameter für die Regelung nach der Leistung von/zur Batterie festlegen",
+        "data": {
+          "battery_power_entity": "Sensor der Leistung von/zur Batterie auswählen",
+          "battery_power_unit": "Einheit des Sensors",
+          "battery_power_dead_zone_w": "Breite der Totzone [W]",
+          "battery_power_offset_w": "Offset [W]",
+          "battery_power_ramp_up_power_step": "Leistungsschritt beim Hochfahren [%]",
+          "battery_power_ramp_up_power_cycle": "Zyklus beim Hochfahren [s]",
+          "battery_power_ramp_down_power_step": "Leistungsschritt beim Herunterfahren [%]",
+          "battery_power_ramp_down_power_cycle": "Zyklus beim Herunterfahren [s]"
+        }
+      },
+      "general_basic_settings": {
+        "title": "Grundeinstellungen",
+        "description": "Allgemeine Geräteeinstellungen",
+        "data": {
+          "heating_coil_total_power": "Gesamtleistungsgrenze aller Spiralen (Überlastschutz) [kW]"
+        }
+      },
+      "modbus_node_basic_settings": {
+        "title": "Grundeinstellungen",
+        "description": "Einstellungen des Modbus-Node-Geräts",
+        "data": {
+          "modbus_device_id": "Geräte-ID",
+          "dac_type": "DAC-Typ"
+        }
+      },
+      "power_control_strategy": {
+        "title": "Leistungsregelungsstrategie der Heizspirale",
+        "data": {
+          "power_control_strategy": "Leistungsregelungsstrategie",
+          "output_power_during_day_only": "Heizspirale nur tagsüber verwenden",
+          "master_heating_coil_id": "MASTER-Heizspirale auswählen",
+          "tracked_entities_interval": "Abfrageintervall der Eingangsentitäten [s]"
+        }
+      },
+      "strategy_1_settings_part_1": {
+        "title": "STRATEGIE 1 – Teil 1",
+        "data": {
+          "strategy_1_grid_export_status_entity": "Entität des Netzexport-Status",
+          "strategy_1_power_grid_entity": "Netzleistungs-Entität",
+          "strategy_1_power_grid_unit": "Einheit der Netzleistung",
+          "strategy_1_power_grid_dead_zone_w": "Breite der Totzone [W]",
+          "strategy_1_power_grid_offset_w": "Offset [W]",
+          "strategy_1_power_grid_offset_export_limit_w": "Offset für Exportlimit [W]",
+          "strategy_1_entity_battery_charging_enablement_state": "Entität für Batterieladung freigegeben",
+          "strategy_1_entity_battery_state_of_charge": "Entität des Batterieladestands (SOC)",
+          "strategy_1_battery_max_charge_current_entity": "Maximaler Batterieladestrom [A]",
+          "strategy_1_battery_charge_current_limit_entity": "Zusätzliche Ladestrombegrenzung im Wechselrichter [A] (optional)",
+          "strategy_1_battery_voltage_entity": "Batteriespannung [V]",
+          "strategy_1_battery_power_entity": "Batterieleistungs-Entität",
+          "strategy_1_battery_power_unit": "Einheit der Batterieleistung",
+          "strategy_1_battery_power_dead_zone_w": "Breite der Totzone [W]",
+          "strategy_1_battery_power_dead_zone_idle_w": "Breite der Totzone ohne Laden (Szenario 3/4) [W]",
+          "strategy_1_battery_power_offset_w": "Offset [W]",
+          "strategy_1_battery_stall_threshold_w": "Schwellwert für Erkennung eines Ladestillstands [W]",
+          "strategy_1_battery_stall_duration_s": "Dauer der Erkennung eines Ladestillstands [s]",
+          "strategy_1_solar_sensor_entity": "Solarstrahlungssensor auswählen",
+          "strategy_1_solar_sensor_unit": "Einheit des Sensors",
+          "strategy_1_maximum_solar_radiation_value": "Maximaler Solarstrahlungswert",
+          "strategy_1_solar_sensor_attenuation": "Leistungsdämpfung durch Solarstrahlungssensor [%]"
+        }
+      },
+      "strategy_1_settings_part_2": {
+        "title": "STRATEGIE 1 – Teil 2",
+        "data": {
+          "strategy_1_ramp_up_fast_power_step": "Schneller Leistungsschritt beim Hochfahren [%]",
+          "strategy_1_ramp_up_slow_power_step": "Langsamer Leistungsschritt beim Hochfahren [%]",
+          "strategy_1_ramp_down_fast_power_step": "Schneller Leistungsschritt beim Herunterfahren [%]",
+          "strategy_1_ramp_down_slow_power_step": "Langsamer Leistungsschritt beim Herunterfahren [%]",
+          "strategy_1_power_grid_ramp_up_fast_threshold": "Schwellwert der Netzleistungsänderung für schnelles Hochfahren [W]",
+          "strategy_1_power_grid_ramp_down_fast_threshold": "Schwellwert der Netzleistungsänderung für schnelles Herunterfahren [W]",
+          "strategy_1_battery_ramp_up_fast_threshold": "Schwellwert der Batterieleistungsänderung für schnelles Hochfahren [W]",
+          "strategy_1_battery_ramp_down_fast_threshold": "Schwellwert der Batterieleistungsänderung für schnelles Herunterfahren [W]",
+          "strategy_1_solar_sensor_ramp_down_fast_threshold": "Schwellwert des Solarsensor-Rückgangs für schnelles Herunterfahren [W]"
+        }
+      },
+      "thermal_protection": {
+        "title": "Sicherung",
+        "description": "Thermische Sicherung zum Überhitzungsschutz konfigurieren",
+        "data": {
+          "thermal_protection_sensor_entity": "Entität des Temperatursensors",
+          "thermal_protection_max_temp": "Maximal zulässige Temperatur [°C]"
+        }
+      },
+      "strategy_2_settings_part_1": {
+        "title": "STRATEGIE 2 – Teil 1",
+        "description": "Leistungsregelung nach Netz- und Solarsensor (ohne Batterie)",
+        "data": {
+          "strategy_2_grid_export_status_entity": "Entität des Netzexport-Status",
+          "strategy_2_power_grid_entity": "Netzleistungs-Entität",
+          "strategy_2_power_grid_unit": "Einheit der Netzleistung",
+          "strategy_2_power_grid_dead_zone_w": "Breite der Totzone [W]",
+          "strategy_2_power_grid_offset_w": "Offset [W]",
+          "strategy_2_power_grid_offset_export_limit_w": "Offset des Exportlimits [W]",
+          "strategy_2_solar_sensor_entity": "Entität des Solarstrahlungssensors",
+          "strategy_2_solar_sensor_unit": "Einheit des Sensors",
+          "strategy_2_maximum_solar_radiation_value": "Maximaler Solarstrahlungswert",
+          "strategy_2_solar_sensor_attenuation": "Leistungsdämpfung des Solarsensors [%]"
+        }
+      },
+      "strategy_2_settings_part_2": {
+        "title": "STRATEGIE 2 – Teil 2",
+        "description": "Rampenparameter für STRATEGIE 2",
+        "data": {
+          "strategy_2_power_grid_ramp_up_fast_threshold": "Schwellwert der Netzleistung für schnelles Hochfahren [W]",
+          "strategy_2_power_grid_ramp_down_fast_threshold": "Schwellwert der Netzleistung für schnelles Herunterfahren [W]",
+          "strategy_2_solar_sensor_ramp_down_fast_threshold": "Schwellwert des Solarsensors für schnelles Herunterfahren [W]",
+          "strategy_2_ramp_up_fast_power_step": "Schneller Leistungsschritt beim Hochfahren [%]",
+          "strategy_2_ramp_up_slow_power_step": "Langsamer Leistungsschritt beim Hochfahren [%]",
+          "strategy_2_ramp_down_fast_power_step": "Schneller Leistungsschritt beim Herunterfahren [%]",
+          "strategy_2_ramp_down_slow_power_step": "Langsamer Leistungsschritt beim Herunterfahren [%]"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung fehlgeschlagen",
+      "unknown": "Unerwarteter Fehler",
+      "no_modbus_nodes": "Im System wurden keine Modbus Nodes gefunden. Definieren Sie zuerst mindestens einen Modbus-Hub.",
+      "no_serial_ports": "Keine freien seriellen Ports gefunden. Möglicherweise sind alle Ports bereits belegt.",
+      "zero_power_point_too_high": "Der Nullleistungspunkt muss kleiner als der Maximalleistungspunkt sein.",
+      "no_modbus_node_entries": "Keine Modbus-Node-Geräte gefunden. Bitte erstellen Sie zuerst mindestens ein Modbus-Node-Gerät."
+    },
+    "abort": {
+      "already_configured": "Gerät ist bereits konfiguriert",
+      "general_already_configured": "Das allgemeine Gerät ist bereits konfiguriert. Es ist nur ein allgemeines Gerät erlaubt."
+    }
+  },
+  "options": {
+    "step": {
+      "control_parameters": {
+        "title": "Grundeinstellungen",
+        "description": "Entitätseinstellungen",
+        "data": {
+          "heating_coil_power": "Leistung der Heizspirale [kW]",
+          "virtual_heating_coil": "Virtuelle Heizspirale (Gruppe)"
+        }
+      },
+      "modbus_connection_type": {
+        "title": "Modbus-Verbindung",
+        "description": "Wählen Sie den Modbus-Verbindungstyp",
+        "data": {
+          "modbus_connection_type": "Verbindungstyp"
+        }
+      },
+      "modbus_existing_node": {
+        "title": "Vorhandener Modbus Node",
+        "description": "Wählen Sie einen im System definierten vorhandenen Modbus Node",
+        "data": {
+          "modbus_node_name": "Modbus Node"
+        }
+      },
+      "modbus_usb": {
+        "title": "Modbus – USB-Port (seriell)",
+        "description": "Modbus-Seriell-(USB-)Verbindung konfigurieren",
+        "data": {
+          "port": "USB-Port (port)",
+          "baudrate": "Baudrate (baudrate)",
+          "bytesize": "Datenbits (bytesize)",
+          "stopbits": "Stoppbits (stopbits)",
+          "parity": "Parität (parity)",
+          "delay": "Verzögerung in Sekunden (delay)",
+          "message_wait_millisecond": "Nachrichtenwartezeit in Millisekunden (message_wait_millisecond)",
+          "timeout": "Timeout in Sekunden (timeout)"
+        }
+      },
+      "modbus_tcp": {
+        "title": "Modbus – TCP-Server",
+        "description": "Modbus-TCP-Verbindung konfigurieren",
+        "data": {
+          "host": "IP-Adresse / Hostname (host)",
+          "port": "Port (port)",
+          "message_wait_millisecond": "Nachrichtenwartezeit in Millisekunden (message_wait_millisecond)",
+          "timeout": "Timeout in Sekunden (timeout)",
+          "rtu_conversion": "RTU over TCP/UDP (Wandler im transparenten Modus)"
+        },
+        "data_description": {
+          "rtu_conversion": "Nur aktivieren, wenn die eigene Modbus-TCP → RTU-Konvertierung des Wandlers AUSGESCHALTET ist (transparenter Modus). Wenn der Wandler Modbus TCP selbst in RTU umwandelt, deaktiviert lassen."
+        }
+      },
+      "modbus_udp": {
+        "title": "Modbus – UDP-Server",
+        "description": "Modbus-UDP-Verbindung konfigurieren",
+        "data": {
+          "host": "IP-Adresse / Hostname (host)",
+          "port": "Port (port)",
+          "message_wait_millisecond": "Nachrichtenwartezeit in Millisekunden (message_wait_millisecond)",
+          "timeout": "Timeout in Sekunden (timeout)",
+          "rtu_conversion": "RTU over TCP/UDP (Wandler im transparenten Modus)"
+        },
+        "data_description": {
+          "rtu_conversion": "Nur aktivieren, wenn die eigene Modbus-TCP → RTU-Konvertierung des Wandlers AUSGESCHALTET ist (transparenter Modus). Wenn der Wandler Modbus TCP selbst in RTU umwandelt, deaktiviert lassen."
+        }
+      },
+      "modbus_device_settings": {
+        "title": "Modbus-Geräteeinstellungen",
+        "description": "Modbus-Geräteparameter konfigurieren",
+        "data": {
+          "dac_output_port_id": "Port-ID des Analogausgangs",
+          "modbus_node_entry_id": "Modbus-Node-Gerät"
+        }
+      },
+      "output_power_curve": {
+        "title": "Anpassung der Ausgangsleistungskurve",
+        "description": "Parameter der Ausgangsleistungskurve festlegen",
+        "data": {
+          "zero_power_point": "Nullleistungspunkt [%]",
+          "maximum_power_point": "Maximalleistungspunkt [%]",
+          "gamma": "Gamma [%]"
+        }
+      },
+      "solar_sensor_details": {
+        "title": "Parameter für die Regelung nach der Leistung des Solarsensors festlegen",
+        "data": {
+          "solar_sensor_entity": "Solarstrahlungssensor auswählen",
+          "solar_sensor_unit": "Einheit des Sensors",
+          "maximum_solar_radiation_value": "Maximaler Solarstrahlungswert",
+          "solar_sensor_attenuation": "Leistungsdämpfung durch Solarstrahlungssensor [%]",
+          "solar_sensor_ramp_up_power_step": "Leistungsschritt beim Hochfahren [%]",
+          "solar_sensor_ramp_up_power_cycle": "Zyklus beim Hochfahren [s]",
+          "solar_sensor_ramp_down_power_step": "Leistungsschritt beim Herunterfahren [%]",
+          "solar_sensor_ramp_down_power_cycle": "Zyklus beim Herunterfahren [s]"
+        }
+      },
+      "pv_power_details": {
+        "title": "Parameter für die Regelung nach der Photovoltaik-Leistung festlegen",
+        "data": {
+          "pv_power_entity": "Aktuellen Photovoltaik-Leistungssensor auswählen",
+          "pv_power_unit": "Einheit des Sensors",
+          "pv_power_max_power": "Maximale Photovoltaik-Leistung",
+          "pv_power_ratio": "Verhältnis PV-Leistung zu Ausgangsleistung [%]",
+          "pv_power_ramp_up_power_step": "Leistungsschritt beim Hochfahren [%]",
+          "pv_power_ramp_up_power_cycle": "Zyklus beim Hochfahren [s]",
+          "pv_power_ramp_down_power_step": "Leistungsschritt beim Herunterfahren [%]",
+          "pv_power_ramp_down_power_cycle": "Zyklus beim Herunterfahren [s]"
+        }
+      },
+      "power_grid_details": {
+        "title": "Parameter für die Regelung nach der Leistung vom/zum Netz (Stromzähler) festlegen",
+        "data": {
+          "power_grid_entity": "Sensor der Leistung vom/zum Netz (Stromzähler) auswählen",
+          "power_grid_unit": "Einheit des Sensors",
+          "power_grid_dead_zone_w": "Breite der Totzone [W]",
+          "power_grid_offset_w": "Offset [W]",
+          "power_grid_offset_export_limit_w": "Offset für Exportlimit [W]",
+          "power_grid_ramp_up_power_step": "Leistungsschritt beim Hochfahren [%]",
+          "power_grid_ramp_up_power_cycle": "Zyklus beim Hochfahren [s]",
+          "power_grid_ramp_down_power_step": "Leistungsschritt beim Herunterfahren [%]",
+          "power_grid_ramp_down_power_cycle": "Zyklus beim Herunterfahren [s]"
+        }
+      },
+      "battery_power_details": {
+        "title": "Parameter für die Regelung nach der Leistung von/zur Batterie festlegen",
+        "data": {
+          "battery_power_entity": "Sensor der Leistung von/zur Batterie auswählen",
+          "battery_power_unit": "Einheit des Sensors",
+          "battery_power_dead_zone_w": "Breite der Totzone [W]",
+          "battery_power_offset_w": "Offset [W]",
+          "battery_power_ramp_up_power_step": "Leistungsschritt beim Hochfahren [%]",
+          "battery_power_ramp_up_power_cycle": "Zyklus beim Hochfahren [s]",
+          "battery_power_ramp_down_power_step": "Leistungsschritt beim Herunterfahren [%]",
+          "battery_power_ramp_down_power_cycle": "Zyklus beim Herunterfahren [s]"
+        }
+      },
+      "general_basic_settings": {
+        "title": "Grundeinstellungen",
+        "description": "Allgemeine Geräteeinstellungen",
+        "data": {
+          "heating_coil_total_power": "Gesamtleistungsgrenze aller Spiralen (Überlastschutz) [kW]"
+        }
+      },
+      "modbus_node_basic_settings": {
+        "title": "Grundeinstellungen",
+        "description": "Einstellungen des Modbus-Node-Geräts",
+        "data": {
+          "modbus_device_id": "Geräte-ID",
+          "dac_type": "DAC-Typ"
+        }
+      },
+      "power_control_strategy": {
+        "title": "Leistungsregelungsstrategie der Heizspirale",
+        "data": {
+          "power_control_strategy": "Leistungsregelungsstrategie",
+          "output_power_during_day_only": "Heizspirale nur tagsüber verwenden",
+          "master_heating_coil_id": "MASTER-Heizspirale auswählen",
+          "tracked_entities_interval": "Abfrageintervall der Eingangsentitäten [s]"
+        }
+      },
+      "strategy_1_settings_part_1": {
+        "title": "STRATEGIE 1 – Teil 1",
+        "data": {
+          "strategy_1_grid_export_status_entity": "Entität des Netzexport-Status",
+          "strategy_1_power_grid_entity": "Netzleistungs-Entität",
+          "strategy_1_power_grid_unit": "Einheit der Netzleistung",
+          "strategy_1_power_grid_dead_zone_w": "Breite der Totzone [W]",
+          "strategy_1_power_grid_offset_w": "Offset [W]",
+          "strategy_1_power_grid_offset_export_limit_w": "Offset für Exportlimit [W]",
+          "strategy_1_entity_battery_charging_enablement_state": "Entität für Batterieladung freigegeben",
+          "strategy_1_entity_battery_state_of_charge": "Entität des Batterieladestands (SOC)",
+          "strategy_1_battery_max_charge_current_entity": "Maximaler Batterieladestrom [A]",
+          "strategy_1_battery_charge_current_limit_entity": "Zusätzliche Ladestrombegrenzung im Wechselrichter [A] (optional)",
+          "strategy_1_battery_voltage_entity": "Batteriespannung [V]",
+          "strategy_1_battery_power_entity": "Batterieleistungs-Entität",
+          "strategy_1_battery_power_unit": "Einheit der Batterieleistung",
+          "strategy_1_battery_power_dead_zone_w": "Breite der Totzone [W]",
+          "strategy_1_battery_power_dead_zone_idle_w": "Breite der Totzone ohne Laden (Szenario 3/4) [W]",
+          "strategy_1_battery_power_offset_w": "Offset [W]",
+          "strategy_1_battery_stall_threshold_w": "Schwellwert für Erkennung eines Ladestillstands [W]",
+          "strategy_1_battery_stall_duration_s": "Dauer der Erkennung eines Ladestillstands [s]",
+          "strategy_1_solar_sensor_entity": "Solarstrahlungssensor auswählen",
+          "strategy_1_solar_sensor_unit": "Einheit des Sensors",
+          "strategy_1_maximum_solar_radiation_value": "Maximaler Solarstrahlungswert",
+          "strategy_1_solar_sensor_attenuation": "Leistungsdämpfung durch Solarstrahlungssensor [%]"
+        }
+      },
+      "strategy_1_settings_part_2": {
+        "title": "STRATEGIE 1 – Teil 2",
+        "data": {
+          "strategy_1_ramp_up_fast_power_step": "Schneller Leistungsschritt beim Hochfahren [%]",
+          "strategy_1_ramp_up_slow_power_step": "Langsamer Leistungsschritt beim Hochfahren [%]",
+          "strategy_1_ramp_down_fast_power_step": "Schneller Leistungsschritt beim Herunterfahren [%]",
+          "strategy_1_ramp_down_slow_power_step": "Langsamer Leistungsschritt beim Herunterfahren [%]",
+          "strategy_1_power_grid_ramp_up_fast_threshold": "Schwellwert der Netzleistungsänderung für schnelles Hochfahren [W]",
+          "strategy_1_power_grid_ramp_down_fast_threshold": "Schwellwert der Netzleistungsänderung für schnelles Herunterfahren [W]",
+          "strategy_1_battery_ramp_up_fast_threshold": "Schwellwert der Batterieleistungsänderung für schnelles Hochfahren [W]",
+          "strategy_1_battery_ramp_down_fast_threshold": "Schwellwert der Batterieleistungsänderung für schnelles Herunterfahren [W]",
+          "strategy_1_solar_sensor_ramp_down_fast_threshold": "Schwellwert des Solarsensor-Rückgangs für schnelles Herunterfahren [W]"
+        }
+      },
+      "thermal_protection": {
+        "title": "Sicherung",
+        "description": "Thermische Sicherung zum Überhitzungsschutz konfigurieren",
+        "data": {
+          "thermal_protection_sensor_entity": "Entität des Temperatursensors",
+          "thermal_protection_max_temp": "Maximal zulässige Temperatur [°C]"
+        }
+      },
+      "strategy_2_settings_part_1": {
+        "title": "STRATEGIE 2 – Teil 1",
+        "description": "Leistungsregelung nach Netz- und Solarsensor (ohne Batterie)",
+        "data": {
+          "strategy_2_grid_export_status_entity": "Entität des Netzexport-Status",
+          "strategy_2_power_grid_entity": "Netzleistungs-Entität",
+          "strategy_2_power_grid_unit": "Einheit der Netzleistung",
+          "strategy_2_power_grid_dead_zone_w": "Breite der Totzone [W]",
+          "strategy_2_power_grid_offset_w": "Offset [W]",
+          "strategy_2_power_grid_offset_export_limit_w": "Offset des Exportlimits [W]",
+          "strategy_2_solar_sensor_entity": "Entität des Solarstrahlungssensors",
+          "strategy_2_solar_sensor_unit": "Einheit des Sensors",
+          "strategy_2_maximum_solar_radiation_value": "Maximaler Solarstrahlungswert",
+          "strategy_2_solar_sensor_attenuation": "Leistungsdämpfung des Solarsensors [%]"
+        }
+      },
+      "strategy_2_settings_part_2": {
+        "title": "STRATEGIE 2 – Teil 2",
+        "description": "Rampenparameter für STRATEGIE 2",
+        "data": {
+          "strategy_2_power_grid_ramp_up_fast_threshold": "Schwellwert der Netzleistung für schnelles Hochfahren [W]",
+          "strategy_2_power_grid_ramp_down_fast_threshold": "Schwellwert der Netzleistung für schnelles Herunterfahren [W]",
+          "strategy_2_solar_sensor_ramp_down_fast_threshold": "Schwellwert des Solarsensors für schnelles Herunterfahren [W]",
+          "strategy_2_ramp_up_fast_power_step": "Schneller Leistungsschritt beim Hochfahren [%]",
+          "strategy_2_ramp_up_slow_power_step": "Langsamer Leistungsschritt beim Hochfahren [%]",
+          "strategy_2_ramp_down_fast_power_step": "Schneller Leistungsschritt beim Herunterfahren [%]",
+          "strategy_2_ramp_down_slow_power_step": "Langsamer Leistungsschritt beim Herunterfahren [%]"
+        }
+      }
+    },
+    "error": {
+      "no_modbus_nodes": "Im System wurden keine Modbus Nodes gefunden. Definieren Sie zuerst mindestens einen Modbus-Hub.",
+      "no_serial_ports": "Keine freien seriellen Ports gefunden. Möglicherweise sind alle Ports bereits belegt.",
+      "zero_power_point_too_high": "Der Nullleistungspunkt muss kleiner als der Maximalleistungspunkt sein.",
+      "no_modbus_node_entries": "Keine Modbus-Node-Geräte gefunden. Bitte erstellen Sie zuerst mindestens ein Modbus-Node-Gerät."
+    },
+    "abort": {
+      "no_options_available": "Für diesen Gerätetyp sind noch keine Optionen verfügbar."
+    }
+  },
+  "services": {
+    "turn_off_all": {
+      "name": "Alle AUSschalten",
+      "description": "Alle Heizspiralen ausschalten"
+    },
+    "turn_on_all": {
+      "name": "Alle EINschalten",
+      "description": "Alle Heizspiralen einschalten"
+    }
+  },
+  "selector": {
+    "modbus_connection_type": {
+      "options": {
+        "existing_node": "Vorhandener Modbus-Node",
+        "usb": "USB-Port",
+        "tcp": "TCP-Server",
+        "udp": "UDP-Server"
+      }
+    },
+    "modbus_baudrate": {
+      "options": {
+        "300": "300",
+        "600": "600",
+        "1200": "1200",
+        "2400": "2400",
+        "4800": "4800",
+        "9600": "9600",
+        "14400": "14400",
+        "19200": "19200",
+        "38400": "38400",
+        "56000": "56000",
+        "57600": "57600",
+        "115200": "115200",
+        "128000": "128000",
+        "230400": "230400",
+        "256000": "256000"
+      }
+    },
+    "modbus_bytesize": {
+      "options": {
+        "5": "5",
+        "6": "6",
+        "7": "7",
+        "8": "8"
+      }
+    },
+    "modbus_stopbits": {
+      "options": {
+        "1": "1",
+        "2": "2"
+      }
+    },
+    "modbus_parity": {
+      "options": {
+        "N": "Keine",
+        "E": "Gerade (Even)",
+        "O": "Ungerade (Odd)",
+        "M": "Mark"
+      }
+    },
+    "dac_output_type": {
+      "options": {
+        "0_10V": "0...10 V",
+        "0_20mA": "0...20 mA",
+        "4_20mA": "4...20 mA"
+      }
+    },
+    "device_type": {
+      "options": {
+        "general": "Allgemein",
+        "modbus_node": "Modbus-Node",
+        "heating_coil": "Heizspirale"
+      }
+    },
+    "dac_type": {
+      "options": {
+        "amvol08": "AMVOL08 (8 x 0...10V)",
+        "daci4_i420": "DACI4_I4-20 (4 x 4...20mA)"
+      }
+    },
+    "sensor_unit": {
+      "options": {
+        "W": "W",
+        "kW": "kW"
+      }
+    },
+    "power_control_strategy": {
+      "options": {
+        "0": "MANUELLE STEUERUNG",
+        "1": "STRATEGIE 1",
+        "2": "Steuerung nach Solarleistungssensor",
+        "3": "Steuerung nach Photovoltaik-Leistung",
+        "4": "Steuerung nach Leistungsfluss vom/zum Netz",
+        "5": "Steuerung nach Leistungsfluss von/zur Batterie",
+        "s2": "STRATEGIE 2"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "total_power": {
+        "name": "Gesamtleistung"
+      },
+      "error_code": {
+        "name": "Fehlercode"
+      },
+      "output_power_percent": {
+        "name": "Ausgangsleistung [%]"
+      },
+      "output_power_kw": {
+        "name": "Ausgangsleistung [kW]"
+      }
+    },
+    "switch": {
+      "enable": {
+        "name": "EIN/AUS"
+      },
+      "only_use_power_above_export_limit": {
+        "name": "Nur Leistung über dem Exportlimit nutzen"
+      },
+      "auto_power_control": {
+        "name": "Automatische Leistungsregelung"
+      }
+    },
+    "number": {
+      "max_power": {
+        "name": "Max. Leistung"
+      }
+    },
+    "button": {
+      "off_all": {
+        "name": "Alle AUSschalten"
+      },
+      "on_all": {
+        "name": "Alle EINschalten"
+      }
+    },
+    "binary_sensor": {
+      "thermal_protection_active": {
+        "name": "Sicherung",
+        "state": {
+          "on": "Überhitzt",
+          "off": "Normal"
+        }
+      },
+      "battery_charging_stalled": {
+        "name": "Batterieladung stillgestanden",
+        "state": {
+          "on": "Stillstand",
+          "off": "Normal"
+        }
+      }
+    }
+  }
+}

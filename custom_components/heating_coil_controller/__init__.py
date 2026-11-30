@@ -1,26 +1,59 @@
-from __future__ import annotations
-"""The Heating Coil Controller"""
-"""Author: Jozef Moravcik"""
-"""email: jozef.moravcik@moravcik.eu"""
+"""The Heating Coil Controller
+Author: Jozef Moravcik
+email: jozef.moravcik@moravcik.eu
 
-""" __init__.py """
+__init__.py
+"""
+from __future__ import annotations
 
 import asyncio
-import logging
-from homeassistant.config_entries import ConfigEntry, Platform
-from homeassistant.core import HomeAssistant, ServiceCall, callback
-from homeassistant.exceptions import ConfigEntryNotReady
-from homeassistant.helpers.event import async_call_later, async_track_time_interval, async_track_state_change_event
-from homeassistant.helpers.dispatcher import async_dispatcher_send
-from homeassistant.helpers.entity import DeviceInfo
 from datetime import timedelta
+import logging
+
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
+from homeassistant.core import Event, HomeAssistant, ServiceCall
+from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.helpers.event import async_call_later, async_track_time_interval, async_track_state_change_event
+from homeassistant.helpers.typing import ConfigType
 
 from .const import *
+from .heating_coil_controller import HeatingCoilControllerInstance
+from .helpers import HeatingCoilConfigEntry, get_all_entry_data, get_shared_data
+from .modbus_node import ModbusNodeInstance
 
 LOGGER = logging.getLogger(__name__)
+
+# Integrácia sa nastavuje len cez UI (config entries) – žiadna YAML konfigurácia
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS: list[Platform] = [Platform.SWITCH, Platform.SENSOR, Platform.NUMBER, Platform.BINARY_SENSOR]
 GENERAL_PLATFORMS: list[Platform] = [Platform.BUTTON, Platform.SENSOR]
 MODBUS_NODE_PLATFORMS: list[Platform] = [Platform.SENSOR]
+
+
+def _parse_non_negative(value, default: float) -> float:
+    """Konvertuje hodnotu na nezáporný float (neplatná hodnota → default)."""
+    try:
+        result = float(value)
+    except (ValueError, TypeError):
+        return float(default)
+    return result if result >= 0 else float(default)
+
+
+def _parse_modbus_timeout(value) -> float:
+    """Konvertuje Modbus timeout na float (povolené desatinné hodnoty, napr. 0.3 s).
+
+    Neplatná alebo nekladná hodnota → DEFAULT_MODBUS_TIMEOUT.
+    """
+    try:
+        timeout = float(value)
+    except (ValueError, TypeError):
+        return float(DEFAULT_MODBUS_TIMEOUT)
+    if timeout <= 0:
+        return float(DEFAULT_MODBUS_TIMEOUT)
+    return timeout
 
 
 def _log_modbus_settings(entry_id: str, settings) -> None:
@@ -49,13 +82,21 @@ def _log_modbus_settings(entry_id: str, settings) -> None:
     elif conn_type in ("tcp", "udp"):
         LOGGER.debug("  Host (host)                       : %s", settings.host)
         LOGGER.debug("  Port (port)                       : %s", settings.port)
+        LOGGER.debug("  RTU Conversion (rtu_conversion)   : %s", getattr(settings, "rtu_conversion", False))
         LOGGER.debug("  Msg Wait (message_wait_millisecond): %s ms", settings.message_wait_millisecond)
         LOGGER.debug("  Timeout (timeout)                 : %s s", settings.timeout)
 
     LOGGER.debug("  Device ID (modbus_device_id)       : %s", settings.modbus_device_id)
     LOGGER.debug("=== KONIEC MODBUS NASTAVENÍ ===")
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Register integration-level services (once, independent of config entries)."""
+    hass.services.async_register(DOMAIN, SERVICE_TURN_OFF_ALL, turn_off_all_service)
+    hass.services.async_register(DOMAIN, SERVICE_TURN_ON_ALL, turn_on_all_service)
+    return True
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: HeatingCoilConfigEntry) -> bool:
     """Set up Heating Coil Controller from a config entry."""
     
     # -----------------------------------------------------------------------
@@ -68,51 +109,29 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     device_type = _get(CONF_DEVICE_TYPE, DEVICE_TYPE_HEATING_COIL)
 
     # -----------------------------------------------------------------------
-    # General – registrácia do hass.data so základnými nastaveniami
+    # General – runtime dáta so základnými nastaveniami
     # -----------------------------------------------------------------------
     if device_type == DEVICE_TYPE_GENERAL:
-        include_device_name_in_entity = _get(CONF_INCLUDE_DEVICE_NAME_IN_ENTITY, DEFAULT_INCLUDE_DEVICE_NAME_IN_ENTITY)
         heating_coil_total_power = float(_get(CONF_HEATING_COIL_TOTAL_POWER, DEFAULT_HEATING_COIL_TOTAL_POWER))
 
-        hass.data.setdefault(DOMAIN, {})
-        hass.data[DOMAIN].setdefault("shared", {})
-        hass.data[DOMAIN]["shared"][CONF_HEATING_COIL_TOTAL_POWER] = heating_coil_total_power
+        shared = get_shared_data(hass)
+        shared[CONF_HEATING_COIL_TOTAL_POWER] = heating_coil_total_power
         # Domain-level lock pre serializáciu my_controller() naprieč inštanciami
-        if "controller_lock" not in hass.data[DOMAIN]["shared"]:
-            hass.data[DOMAIN]["shared"]["controller_lock"] = asyncio.Lock()
-        hass.data[DOMAIN][entry.entry_id] = {
+        shared.setdefault("controller_lock", asyncio.Lock())
+        entry.runtime_data = {
             CONF_DEVICE_TYPE: device_type,
             CONF_DEVICE_NAME: _get(CONF_DEVICE_NAME, "General"),
-            CONF_INCLUDE_DEVICE_NAME_IN_ENTITY: include_device_name_in_entity,
             CONF_HEATING_COIL_TOTAL_POWER: heating_coil_total_power,
         }
 
         await hass.config_entries.async_forward_entry_setups(entry, GENERAL_PLATFORMS)
 
-        # Registrácia služieb pre General zariadenie
-        if not hass.services.has_service(DOMAIN, SERVICE_TURN_OFF_ALL):
-            hass.services.async_register(
-                DOMAIN,
-                SERVICE_TURN_OFF_ALL,
-                turn_off_all_service,
-            )
-        if not hass.services.has_service(DOMAIN, SERVICE_TURN_ON_ALL):
-            hass.services.async_register(
-                DOMAIN,
-                SERVICE_TURN_ON_ALL,
-                turn_on_all_service,
-            )
-
-        entry.async_on_unload(entry.add_update_listener(update_listener))
         return True
 
     # -----------------------------------------------------------------------
-    # Modbus Node – registrácia do hass.data s Modbus nastaveniami
+    # Modbus Node – runtime dáta s Modbus nastaveniami
     # -----------------------------------------------------------------------
     if device_type == DEVICE_TYPE_MODBUS_NODE:
-        from .modbus_node import ModbusNodeInstance
-
-        include_device_name_in_entity = _get(CONF_INCLUDE_DEVICE_NAME_IN_ENTITY, DEFAULT_INCLUDE_DEVICE_NAME_IN_ENTITY)
         modbus_device_id = int(_get(CONF_MODBUS_DEVICE_ID, DEFAULT_MODBUS_DEVICE_ID))
         modbus_node_number = int(_get(CONF_MODBUS_NODE_NUMBER, 1))
         dac_type = _get(CONF_DAC_TYPE, DEFAULT_DAC_TYPE)
@@ -123,10 +142,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         modbus_bytesize = int(_get(CONF_MODBUS_BYTESIZE, DEFAULT_MODBUS_BYTESIZE))
         modbus_stopbits = int(_get(CONF_MODBUS_STOPBITS, DEFAULT_MODBUS_STOPBITS))
         modbus_parity = _get(CONF_MODBUS_PARITY, DEFAULT_MODBUS_PARITY)
-        modbus_delay = int(_get(CONF_MODBUS_DELAY, DEFAULT_MODBUS_DELAY))
+        # Delay (čakanie po otvorení spojenia) – parameter existuje len pre USB
+        modbus_delay = 0.0
+        if modbus_connection_type == MODBUS_CONNECTION_USB:
+            modbus_delay = _parse_non_negative(
+                _get("usb_" + CONF_MODBUS_DELAY, _get(CONF_MODBUS_DELAY, DEFAULT_MODBUS_DELAY)),
+                DEFAULT_MODBUS_DELAY,
+            )
         modbus_message_wait = int(_get(CONF_MODBUS_MESSAGE_WAIT, DEFAULT_MODBUS_MESSAGE_WAIT))
-        modbus_timeout = int(_get(CONF_MODBUS_TIMEOUT, DEFAULT_MODBUS_TIMEOUT))
+        modbus_timeout = _parse_modbus_timeout(_get(CONF_MODBUS_TIMEOUT, DEFAULT_MODBUS_TIMEOUT))
         modbus_host = _get(CONF_MODBUS_HOST, "")
+        # RTU Conversion – len pre TCP/UDP; hodnota sa číta z prefixu aktuálneho typu pripojenia
+        modbus_rtu_conversion = False
+        if modbus_connection_type in (MODBUS_CONNECTION_TCP, MODBUS_CONNECTION_UDP):
+            modbus_rtu_conversion = bool(_get(
+                f"{modbus_connection_type}_{CONF_MODBUS_RTU_CONVERSION}",
+                _get(CONF_MODBUS_RTU_CONVERSION, DEFAULT_MODBUS_RTU_CONVERSION),
+            ))
 
         # Vytvorenie ModbusNodeInstance
         modbus_node_instance = ModbusNodeInstance(hass, entry.entry_id)
@@ -141,14 +173,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         modbus_node_instance.settings.message_wait_millisecond = modbus_message_wait
         modbus_node_instance.settings.timeout = modbus_timeout
         modbus_node_instance.settings.host = modbus_host
+        modbus_node_instance.settings.rtu_conversion = modbus_rtu_conversion
         modbus_node_instance.settings.modbus_device_id = modbus_device_id
         modbus_node_instance.settings.dac_type = dac_type
 
-        hass.data.setdefault(DOMAIN, {})
-        hass.data[DOMAIN][entry.entry_id] = {
+        entry.runtime_data = {
             CONF_DEVICE_TYPE: device_type,
             CONF_DEVICE_NAME: _get(CONF_DEVICE_NAME, "Modbus Node"),
-            CONF_INCLUDE_DEVICE_NAME_IN_ENTITY: include_device_name_in_entity,
             CONF_MODBUS_NODE_NUMBER: modbus_node_number,
             CONF_MODBUS_DEVICE_ID: modbus_device_id,
             CONF_DAC_TYPE: dac_type,
@@ -164,22 +195,20 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             CONF_MODBUS_MESSAGE_WAIT: modbus_message_wait,
             CONF_MODBUS_TIMEOUT: modbus_timeout,
             CONF_MODBUS_HOST: modbus_host,
+            CONF_MODBUS_RTU_CONVERSION: modbus_rtu_conversion,
         }
 
         await hass.config_entries.async_forward_entry_setups(entry, MODBUS_NODE_PLATFORMS)
-        entry.async_on_unload(entry.add_update_listener(update_listener))
         return True
 
     # -----------------------------------------------------------------------
-    # Heating Coil – plná inicializácia (pôvodný kód)
+    # Heating Coil – plná inicializácia
     # -----------------------------------------------------------------------
-    from .heating_coil_controller import Heating_Coil_Controller_Instance
 
     # -----------------------------------------------------------------------
     # Načítanie základných konfiguračných parametrov
     # -----------------------------------------------------------------------
     device_name                  = _get(CONF_DEVICE_NAME, DEFAULT_DEVICE_NAME)
-    include_device_name_in_entity = _get(CONF_INCLUDE_DEVICE_NAME_IN_ENTITY, DEFAULT_INCLUDE_DEVICE_NAME_IN_ENTITY)
     heating_coil_power           = float(_get(CONF_HEATING_COIL_POWER, DEFAULT_HEATING_COIL_POWER))
     heating_coil_total_power     = float(_get(CONF_HEATING_COIL_TOTAL_POWER, DEFAULT_HEATING_COIL_TOTAL_POWER))
     virtual_heating_coil         = bool(_get(CONF_VIRTUAL_HEATING_COIL, DEFAULT_VIRTUAL_HEATING_COIL))
@@ -205,7 +234,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     modbus_parity               = _get(CONF_MODBUS_PARITY, DEFAULT_MODBUS_PARITY)
     modbus_delay                = int(_get(CONF_MODBUS_DELAY, DEFAULT_MODBUS_DELAY))
     modbus_message_wait         = int(_get(CONF_MODBUS_MESSAGE_WAIT, DEFAULT_MODBUS_MESSAGE_WAIT))
-    modbus_timeout              = int(_get(CONF_MODBUS_TIMEOUT, DEFAULT_MODBUS_TIMEOUT))
+    modbus_timeout              = _parse_modbus_timeout(_get(CONF_MODBUS_TIMEOUT, DEFAULT_MODBUS_TIMEOUT))
     modbus_host                 = _get(CONF_MODBUS_HOST, "")
     modbus_device_id            = int(_get(CONF_MODBUS_DEVICE_ID, DEFAULT_MODBUS_DEVICE_ID))
     dac_output_port_id          = int(_get(CONF_DAC_OUTPUT_PORT_ID, DEFAULT_DAC_OUTPUT_PORT_ID))
@@ -284,10 +313,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     strategy_1_power_grid_offset_export_limit_w = int(_get(CONF_STRATEGY_1_POWER_GRID_OFFSET_EXPORT_LIMIT_W, DEFAULT_STRATEGY_1_POWER_GRID_OFFSET_EXPORT_LIMIT_W))
     strategy_1_battery_charging_enablement_state = _get(CONF_STRATEGY_1_BATTERY_CHARGING_ENABLEMENT_STATE, DEFAULT_STRATEGY_1_BATTERY_CHARGING_ENABLEMENT_STATE)
     strategy_1_battery_state_of_charge           = _get(CONF_STRATEGY_1_BATTERY_STATE_OF_CHARGE, DEFAULT_STRATEGY_1_BATTERY_STATE_OF_CHARGE)
+    strategy_1_battery_max_charge_current_entity = _get(CONF_STRATEGY_1_BATTERY_MAX_CHARGE_CURRENT_ENTITY, DEFAULT_STRATEGY_1_BATTERY_MAX_CHARGE_CURRENT_ENTITY)
+    strategy_1_battery_charge_current_limit_entity = _get(CONF_STRATEGY_1_BATTERY_CHARGE_CURRENT_LIMIT_ENTITY, DEFAULT_STRATEGY_1_BATTERY_CHARGE_CURRENT_LIMIT_ENTITY)
+    strategy_1_battery_voltage_entity    = _get(CONF_STRATEGY_1_BATTERY_VOLTAGE_ENTITY, DEFAULT_STRATEGY_1_BATTERY_VOLTAGE_ENTITY)
     strategy_1_battery_power_entity      = _get(CONF_STRATEGY_1_BATTERY_POWER_ENTITY, DEFAULT_STRATEGY_1_BATTERY_POWER_ENTITY)
     strategy_1_battery_power_unit        = _get(CONF_STRATEGY_1_BATTERY_POWER_UNIT, DEFAULT_STRATEGY_1_BATTERY_POWER_UNIT)
     strategy_1_battery_power_dead_zone_w = int(_get(CONF_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_W, DEFAULT_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_W))
+    strategy_1_battery_power_dead_zone_idle_w = int(_get(CONF_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_IDLE_W, DEFAULT_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_IDLE_W))
     strategy_1_battery_power_offset_w    = int(_get(CONF_STRATEGY_1_BATTERY_POWER_OFFSET_W, DEFAULT_STRATEGY_1_BATTERY_POWER_OFFSET_W))
+    strategy_1_battery_stall_threshold_w = int(_get(CONF_STRATEGY_1_BATTERY_STALL_THRESHOLD_W, DEFAULT_STRATEGY_1_BATTERY_STALL_THRESHOLD_W))
+    strategy_1_battery_stall_duration_s  = int(_get(CONF_STRATEGY_1_BATTERY_STALL_DURATION_S, DEFAULT_STRATEGY_1_BATTERY_STALL_DURATION_S))
     strategy_1_solar_sensor_entity       = _get(CONF_STRATEGY_1_SOLAR_SENSOR_ENTITY, DEFAULT_STRATEGY_1_SOLAR_SENSOR_ENTITY)
     strategy_1_solar_sensor_unit         = _get(CONF_STRATEGY_1_SOLAR_SENSOR_UNIT, DEFAULT_STRATEGY_1_SOLAR_SENSOR_UNIT)
     strategy_1_maximum_solar_radiation_value_raw = float(_get(CONF_STRATEGY_1_MAXIMUM_SOLAR_RADIATION_VALUE, DEFAULT_STRATEGY_1_MAXIMUM_SOLAR_RADIATION_VALUE))
@@ -325,14 +360,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 # ******************************************************************************************
 # **** Uloženie všetkých nastavení do inštancie a do "core.config_entries"******************
 # ******************************************************************************************    
-    instance = Heating_Coil_Controller_Instance()
+    instance = HeatingCoilControllerInstance()
     # Nastavenie hass objektu a entry_id do inštancie
     instance.hass = hass
     instance._entry_id = entry.entry_id
     
     # Nastavenia základných parametrov
     instance.settings.device_name = device_name
-    instance.settings.include_device_name_in_entity = include_device_name_in_entity
     instance.settings.heating_coil_power = heating_coil_power
     instance.settings.heating_coil_total_power = heating_coil_total_power
     instance.settings.virtual_heating_coil = virtual_heating_coil
@@ -416,10 +450,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     instance.settings.strategy_1_power_grid_offset_export_limit_w = strategy_1_power_grid_offset_export_limit_w
     instance.settings.strategy_1_battery_charging_enablement_state = strategy_1_battery_charging_enablement_state
     instance.settings.strategy_1_battery_state_of_charge = strategy_1_battery_state_of_charge
+    instance.settings.strategy_1_battery_max_charge_current_entity = strategy_1_battery_max_charge_current_entity
+    instance.settings.strategy_1_battery_charge_current_limit_entity = strategy_1_battery_charge_current_limit_entity
+    instance.settings.strategy_1_battery_voltage_entity = strategy_1_battery_voltage_entity
     instance.settings.strategy_1_battery_power_entity = strategy_1_battery_power_entity
     instance.settings.strategy_1_battery_power_unit = strategy_1_battery_power_unit
     instance.settings.strategy_1_battery_power_dead_zone_w = strategy_1_battery_power_dead_zone_w
+    instance.settings.strategy_1_battery_power_dead_zone_idle_w = strategy_1_battery_power_dead_zone_idle_w
     instance.settings.strategy_1_battery_power_offset_w = strategy_1_battery_power_offset_w
+    instance.settings.strategy_1_battery_stall_threshold_w = strategy_1_battery_stall_threshold_w
+    instance.settings.strategy_1_battery_stall_duration_s = strategy_1_battery_stall_duration_s
     instance.settings.strategy_1_solar_sensor_entity = strategy_1_solar_sensor_entity
     instance.settings.strategy_1_solar_sensor_unit = strategy_1_solar_sensor_unit
     instance.settings.strategy_1_maximum_solar_radiation_value = strategy_1_maximum_solar_radiation_value
@@ -451,355 +491,283 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     instance.settings.thermal_protection_max_temp      = thermal_protection_max_temp
 
     # Nastavenie entity IDs po nastavení device_name
-    instance.setup_entity_ids()
 
     # Debug výpis Modbus nastavení
     _log_modbus_settings(entry.entry_id, instance.settings)
 
-    try:
-        hass.data.setdefault(DOMAIN, {})
-        hass.data[DOMAIN].setdefault("shared", {})
-        # Domain-level lock pre serializáciu my_controller() naprieč inštanciami
-        if "controller_lock" not in hass.data[DOMAIN]["shared"]:
-            hass.data[DOMAIN]["shared"]["controller_lock"] = asyncio.Lock()
-        hass.data[DOMAIN][entry.entry_id] = {
-            "instance": instance,
-            CONF_DEVICE_TYPE: DEVICE_TYPE_HEATING_COIL,
-            CONF_DEVICE_NAME: device_name,
-            CONF_INCLUDE_DEVICE_NAME_IN_ENTITY: include_device_name_in_entity,
-            CONF_VIRTUAL_HEATING_COIL: virtual_heating_coil,
-            CONF_HEATING_COIL_TOTAL_POWER: heating_coil_total_power,
-            CONF_GRID_EXPORT_STATUS_ENTITY: grid_export_status_entity,
-            CONF_OUTPUT_POWER_DURING_DAY_ONLY: output_power_during_day_only,
-            # Modbus parametre
-            CONF_MODBUS_CONNECTION_TYPE:    modbus_connection_type,
-            CONF_MODBUS_NODE_NAME:          modbus_node_name,
-            CONF_MODBUS_PORT:               modbus_port,
-            CONF_MODBUS_BAUDRATE:           modbus_baudrate,
-            CONF_MODBUS_BYTESIZE:           modbus_bytesize,
-            CONF_MODBUS_STOPBITS:           modbus_stopbits,
-            CONF_MODBUS_PARITY:             modbus_parity,
-            CONF_MODBUS_DELAY:              modbus_delay,
-            CONF_MODBUS_MESSAGE_WAIT:       modbus_message_wait,
-            CONF_MODBUS_TIMEOUT:            modbus_timeout,
-            CONF_MODBUS_HOST:               modbus_host,
-            CONF_MODBUS_DEVICE_ID:          modbus_device_id,
-            CONF_DAC_OUTPUT_PORT_ID:        dac_output_port_id,
-            CONF_MODBUS_NODE_ENTRY_ID:      modbus_node_entry_id,
-            CONF_DAC_OUTPUT_TYPE:           dac_output_type,
-            CONF_ZERO_POWER_POINT:          zero_power_point,
-            CONF_MAXIMUM_POWER_POINT:       maximum_power_point,
-            CONF_GAMMA:                     gamma,
-            # Power control strategy
-            CONF_POWER_CONTROL_STRATEGY:    power_control_strategy,
-            # Master heating coil
-            CONF_MASTER_HEATING_COIL_ID:    master_heating_coil_id,
-            # Solar sensor
-            CONF_SOLAR_SENSOR_ENTITY:                solar_sensor_entity,
-            CONF_SOLAR_SENSOR_UNIT:                  solar_sensor_unit,
-            CONF_MAXIMUM_SOLAR_RADIATION_VALUE:      maximum_solar_radiation_value,
-            CONF_SOLAR_SENSOR_ATTENUATION:           solar_sensor_attenuation,
-            CONF_SOLAR_SENSOR_RAMP_UP_POWER_STEP:    solar_sensor_ramp_up_power_step,
-            CONF_SOLAR_SENSOR_RAMP_UP_POWER_CYCLE:   solar_sensor_ramp_up_power_cycle,
-            CONF_SOLAR_SENSOR_RAMP_DOWN_POWER_STEP:  solar_sensor_ramp_down_power_step,
-            CONF_SOLAR_SENSOR_RAMP_DOWN_POWER_CYCLE: solar_sensor_ramp_down_power_cycle,
-            # PV power
-            CONF_PV_POWER_ENTITY:                pv_power_entity,
-            CONF_PV_POWER_UNIT:                  pv_power_unit,
-            CONF_PV_POWER_MAX_POWER:             pv_power_max_power,
-            CONF_PV_POWER_RATIO:                 pv_power_ratio,
-            CONF_PV_POWER_RAMP_UP_POWER_STEP:    pv_power_ramp_up_power_step,
-            CONF_PV_POWER_RAMP_UP_POWER_CYCLE:   pv_power_ramp_up_power_cycle,
-            CONF_PV_POWER_RAMP_DOWN_POWER_STEP:  pv_power_ramp_down_power_step,
-            CONF_PV_POWER_RAMP_DOWN_POWER_CYCLE: pv_power_ramp_down_power_cycle,
-            # Power grid
-            CONF_POWER_GRID_ENTITY:                power_grid_entity,
-            CONF_POWER_GRID_UNIT:                  power_grid_unit,
-            CONF_POWER_GRID_DEAD_ZONE_W:           power_grid_dead_zone_w,
-            CONF_POWER_GRID_OFFSET_W:              power_grid_offset_w,
-            CONF_POWER_GRID_OFFSET_EXPORT_LIMIT_W: power_grid_offset_export_limit_w,
-            CONF_POWER_GRID_RAMP_UP_POWER_STEP:    power_grid_ramp_up_power_step,
-            CONF_POWER_GRID_RAMP_UP_POWER_CYCLE:   power_grid_ramp_up_power_cycle,
-            CONF_POWER_GRID_RAMP_DOWN_POWER_STEP:  power_grid_ramp_down_power_step,
-            CONF_POWER_GRID_RAMP_DOWN_POWER_CYCLE: power_grid_ramp_down_power_cycle,
-            # Battery power
-            CONF_BATTERY_POWER_ENTITY:                battery_power_entity,
-            CONF_BATTERY_POWER_UNIT:                  battery_power_unit,
-            CONF_BATTERY_POWER_DEAD_ZONE_W:           battery_power_dead_zone_w,
-            CONF_BATTERY_POWER_OFFSET_W:              battery_power_offset_w,
-            CONF_BATTERY_POWER_RAMP_UP_POWER_STEP:    battery_power_ramp_up_power_step,
-            CONF_BATTERY_POWER_RAMP_UP_POWER_CYCLE:   battery_power_ramp_up_power_cycle,
-            CONF_BATTERY_POWER_RAMP_DOWN_POWER_STEP:  battery_power_ramp_down_power_step,
-            CONF_BATTERY_POWER_RAMP_DOWN_POWER_CYCLE: battery_power_ramp_down_power_cycle,
-            CONF_HEATING_COIL_POWER:                  heating_coil_power,            
-            # Strategy 1
-            CONF_STRATEGY_1_RAMP_UP_FAST_POWER_STEP:    strategy_1_ramp_up_fast_power_step,
-            CONF_STRATEGY_1_RAMP_UP_SLOW_POWER_STEP:    strategy_1_ramp_up_slow_power_step,
-            CONF_STRATEGY_1_RAMP_DOWN_FAST_POWER_STEP:  strategy_1_ramp_down_fast_power_step,
-            CONF_STRATEGY_1_RAMP_DOWN_SLOW_POWER_STEP:  strategy_1_ramp_down_slow_power_step,
-            CONF_STRATEGY_1_POWER_GRID_RAMP_UP_FAST_THRESHOLD:    strategy_1_power_grid_ramp_up_fast_threshold,
-            CONF_STRATEGY_1_BATTERY_RAMP_UP_FAST_THRESHOLD:        strategy_1_battery_ramp_up_fast_threshold,
-            CONF_STRATEGY_1_SOLAR_SENSOR_RAMP_DOWN_FAST_THRESHOLD: strategy_1_solar_sensor_ramp_down_fast_threshold,
-            CONF_STRATEGY_1_POWER_GRID_RAMP_DOWN_FAST_THRESHOLD:    strategy_1_power_grid_ramp_down_fast_threshold,
-            CONF_STRATEGY_1_BATTERY_RAMP_DOWN_FAST_THRESHOLD:       strategy_1_battery_ramp_down_fast_threshold,
-            CONF_STRATEGY_1_GRID_EXPORT_STATUS_ENTITY:    strategy_1_grid_export_status_entity,
-            CONF_STRATEGY_1_POWER_GRID_ENTITY:            strategy_1_power_grid_entity,
-            CONF_STRATEGY_1_POWER_GRID_UNIT:              strategy_1_power_grid_unit,
-            CONF_STRATEGY_1_POWER_GRID_DEAD_ZONE_W:       strategy_1_power_grid_dead_zone_w,
-            CONF_STRATEGY_1_POWER_GRID_OFFSET_W:          strategy_1_power_grid_offset_w,
-            CONF_STRATEGY_1_POWER_GRID_OFFSET_EXPORT_LIMIT_W: strategy_1_power_grid_offset_export_limit_w,
-            CONF_STRATEGY_1_BATTERY_CHARGING_ENABLEMENT_STATE: strategy_1_battery_charging_enablement_state,
-            CONF_STRATEGY_1_BATTERY_STATE_OF_CHARGE:           strategy_1_battery_state_of_charge,
-            CONF_STRATEGY_1_BATTERY_POWER_ENTITY:         strategy_1_battery_power_entity,
-            CONF_STRATEGY_1_BATTERY_POWER_UNIT:           strategy_1_battery_power_unit,
-            CONF_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_W:    strategy_1_battery_power_dead_zone_w,
-            CONF_STRATEGY_1_BATTERY_POWER_OFFSET_W:       strategy_1_battery_power_offset_w,
-            CONF_STRATEGY_1_SOLAR_SENSOR_ENTITY:          strategy_1_solar_sensor_entity,
-            CONF_STRATEGY_1_SOLAR_SENSOR_UNIT:            strategy_1_solar_sensor_unit,
-            CONF_STRATEGY_1_MAXIMUM_SOLAR_RADIATION_VALUE: strategy_1_maximum_solar_radiation_value,
-            CONF_STRATEGY_1_SOLAR_SENSOR_ATTENUATION:     strategy_1_solar_sensor_attenuation,
-            CONF_TRACKED_ENTITIES_INTERVAL:                         tracked_entities_interval,
-            # Thermal protection
-            CONF_THERMAL_PROTECTION_SENSOR_ENTITY: thermal_protection_sensor_entity,
-            CONF_THERMAL_PROTECTION_MAX_TEMP:      thermal_protection_max_temp,
-        }
+    # Heating Coil potrebuje načítaný Modbus Node (okrem virtuálnej špirály)
+    if not virtual_heating_coil:
+        _async_ensure_modbus_node_loaded(hass, modbus_node_entry_id)
 
-        await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-        
-        
-        # Register update listener for options changes
-        entry.async_on_unload(entry.add_update_listener(update_listener))
-            
-        async def async_update_settings_sensors(_now=None):
-            """Asynchrónna aktualizácia settings senzorov."""
-            async_dispatcher_send(hass, f"{DOMAIN}_settings_update_{entry.entry_id}")
-        
-        async def async_run_my_controller(_now=None):
-            """Periodické spúšťanie my_controller."""
-            await instance.my_controller()
+    # Domain-level lock pre serializáciu my_controller() naprieč inštanciami
+    get_shared_data(hass).setdefault("controller_lock", asyncio.Lock())
+    entry.runtime_data = {
+        "instance": instance,
+        CONF_DEVICE_TYPE: DEVICE_TYPE_HEATING_COIL,
+        CONF_DEVICE_NAME: device_name,
+        CONF_VIRTUAL_HEATING_COIL: virtual_heating_coil,
+        CONF_HEATING_COIL_TOTAL_POWER: heating_coil_total_power,
+        CONF_GRID_EXPORT_STATUS_ENTITY: grid_export_status_entity,
+        CONF_OUTPUT_POWER_DURING_DAY_ONLY: output_power_during_day_only,
+        # Modbus parametre
+        CONF_MODBUS_CONNECTION_TYPE:    modbus_connection_type,
+        CONF_MODBUS_NODE_NAME:          modbus_node_name,
+        CONF_MODBUS_PORT:               modbus_port,
+        CONF_MODBUS_BAUDRATE:           modbus_baudrate,
+        CONF_MODBUS_BYTESIZE:           modbus_bytesize,
+        CONF_MODBUS_STOPBITS:           modbus_stopbits,
+        CONF_MODBUS_PARITY:             modbus_parity,
+        CONF_MODBUS_DELAY:              modbus_delay,
+        CONF_MODBUS_MESSAGE_WAIT:       modbus_message_wait,
+        CONF_MODBUS_TIMEOUT:            modbus_timeout,
+        CONF_MODBUS_HOST:               modbus_host,
+        CONF_MODBUS_DEVICE_ID:          modbus_device_id,
+        CONF_DAC_OUTPUT_PORT_ID:        dac_output_port_id,
+        CONF_MODBUS_NODE_ENTRY_ID:      modbus_node_entry_id,
+        CONF_DAC_OUTPUT_TYPE:           dac_output_type,
+        CONF_ZERO_POWER_POINT:          zero_power_point,
+        CONF_MAXIMUM_POWER_POINT:       maximum_power_point,
+        CONF_GAMMA:                     gamma,
+        # Power control strategy
+        CONF_POWER_CONTROL_STRATEGY:    power_control_strategy,
+        # Master heating coil
+        CONF_MASTER_HEATING_COIL_ID:    master_heating_coil_id,
+        # Solar sensor
+        CONF_SOLAR_SENSOR_ENTITY:                solar_sensor_entity,
+        CONF_SOLAR_SENSOR_UNIT:                  solar_sensor_unit,
+        CONF_MAXIMUM_SOLAR_RADIATION_VALUE:      maximum_solar_radiation_value,
+        CONF_SOLAR_SENSOR_ATTENUATION:           solar_sensor_attenuation,
+        CONF_SOLAR_SENSOR_RAMP_UP_POWER_STEP:    solar_sensor_ramp_up_power_step,
+        CONF_SOLAR_SENSOR_RAMP_UP_POWER_CYCLE:   solar_sensor_ramp_up_power_cycle,
+        CONF_SOLAR_SENSOR_RAMP_DOWN_POWER_STEP:  solar_sensor_ramp_down_power_step,
+        CONF_SOLAR_SENSOR_RAMP_DOWN_POWER_CYCLE: solar_sensor_ramp_down_power_cycle,
+        # PV power
+        CONF_PV_POWER_ENTITY:                pv_power_entity,
+        CONF_PV_POWER_UNIT:                  pv_power_unit,
+        CONF_PV_POWER_MAX_POWER:             pv_power_max_power,
+        CONF_PV_POWER_RATIO:                 pv_power_ratio,
+        CONF_PV_POWER_RAMP_UP_POWER_STEP:    pv_power_ramp_up_power_step,
+        CONF_PV_POWER_RAMP_UP_POWER_CYCLE:   pv_power_ramp_up_power_cycle,
+        CONF_PV_POWER_RAMP_DOWN_POWER_STEP:  pv_power_ramp_down_power_step,
+        CONF_PV_POWER_RAMP_DOWN_POWER_CYCLE: pv_power_ramp_down_power_cycle,
+        # Power grid
+        CONF_POWER_GRID_ENTITY:                power_grid_entity,
+        CONF_POWER_GRID_UNIT:                  power_grid_unit,
+        CONF_POWER_GRID_DEAD_ZONE_W:           power_grid_dead_zone_w,
+        CONF_POWER_GRID_OFFSET_W:              power_grid_offset_w,
+        CONF_POWER_GRID_OFFSET_EXPORT_LIMIT_W: power_grid_offset_export_limit_w,
+        CONF_POWER_GRID_RAMP_UP_POWER_STEP:    power_grid_ramp_up_power_step,
+        CONF_POWER_GRID_RAMP_UP_POWER_CYCLE:   power_grid_ramp_up_power_cycle,
+        CONF_POWER_GRID_RAMP_DOWN_POWER_STEP:  power_grid_ramp_down_power_step,
+        CONF_POWER_GRID_RAMP_DOWN_POWER_CYCLE: power_grid_ramp_down_power_cycle,
+        # Battery power
+        CONF_BATTERY_POWER_ENTITY:                battery_power_entity,
+        CONF_BATTERY_POWER_UNIT:                  battery_power_unit,
+        CONF_BATTERY_POWER_DEAD_ZONE_W:           battery_power_dead_zone_w,
+        CONF_BATTERY_POWER_OFFSET_W:              battery_power_offset_w,
+        CONF_BATTERY_POWER_RAMP_UP_POWER_STEP:    battery_power_ramp_up_power_step,
+        CONF_BATTERY_POWER_RAMP_UP_POWER_CYCLE:   battery_power_ramp_up_power_cycle,
+        CONF_BATTERY_POWER_RAMP_DOWN_POWER_STEP:  battery_power_ramp_down_power_step,
+        CONF_BATTERY_POWER_RAMP_DOWN_POWER_CYCLE: battery_power_ramp_down_power_cycle,
+        CONF_HEATING_COIL_POWER:                  heating_coil_power,            
+        # Strategy 1
+        CONF_STRATEGY_1_RAMP_UP_FAST_POWER_STEP:    strategy_1_ramp_up_fast_power_step,
+        CONF_STRATEGY_1_RAMP_UP_SLOW_POWER_STEP:    strategy_1_ramp_up_slow_power_step,
+        CONF_STRATEGY_1_RAMP_DOWN_FAST_POWER_STEP:  strategy_1_ramp_down_fast_power_step,
+        CONF_STRATEGY_1_RAMP_DOWN_SLOW_POWER_STEP:  strategy_1_ramp_down_slow_power_step,
+        CONF_STRATEGY_1_POWER_GRID_RAMP_UP_FAST_THRESHOLD:    strategy_1_power_grid_ramp_up_fast_threshold,
+        CONF_STRATEGY_1_BATTERY_RAMP_UP_FAST_THRESHOLD:        strategy_1_battery_ramp_up_fast_threshold,
+        CONF_STRATEGY_1_SOLAR_SENSOR_RAMP_DOWN_FAST_THRESHOLD: strategy_1_solar_sensor_ramp_down_fast_threshold,
+        CONF_STRATEGY_1_POWER_GRID_RAMP_DOWN_FAST_THRESHOLD:    strategy_1_power_grid_ramp_down_fast_threshold,
+        CONF_STRATEGY_1_BATTERY_RAMP_DOWN_FAST_THRESHOLD:       strategy_1_battery_ramp_down_fast_threshold,
+        CONF_STRATEGY_1_GRID_EXPORT_STATUS_ENTITY:    strategy_1_grid_export_status_entity,
+        CONF_STRATEGY_1_POWER_GRID_ENTITY:            strategy_1_power_grid_entity,
+        CONF_STRATEGY_1_POWER_GRID_UNIT:              strategy_1_power_grid_unit,
+        CONF_STRATEGY_1_POWER_GRID_DEAD_ZONE_W:       strategy_1_power_grid_dead_zone_w,
+        CONF_STRATEGY_1_POWER_GRID_OFFSET_W:          strategy_1_power_grid_offset_w,
+        CONF_STRATEGY_1_POWER_GRID_OFFSET_EXPORT_LIMIT_W: strategy_1_power_grid_offset_export_limit_w,
+        CONF_STRATEGY_1_BATTERY_CHARGING_ENABLEMENT_STATE: strategy_1_battery_charging_enablement_state,
+        CONF_STRATEGY_1_BATTERY_STATE_OF_CHARGE:           strategy_1_battery_state_of_charge,
+        CONF_STRATEGY_1_BATTERY_MAX_CHARGE_CURRENT_ENTITY: strategy_1_battery_max_charge_current_entity,
+        CONF_STRATEGY_1_BATTERY_CHARGE_CURRENT_LIMIT_ENTITY: strategy_1_battery_charge_current_limit_entity,
+        CONF_STRATEGY_1_BATTERY_VOLTAGE_ENTITY:       strategy_1_battery_voltage_entity,
+        CONF_STRATEGY_1_BATTERY_POWER_ENTITY:         strategy_1_battery_power_entity,
+        CONF_STRATEGY_1_BATTERY_POWER_UNIT:           strategy_1_battery_power_unit,
+        CONF_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_W:    strategy_1_battery_power_dead_zone_w,
+        CONF_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_IDLE_W: strategy_1_battery_power_dead_zone_idle_w,
+        CONF_STRATEGY_1_BATTERY_POWER_OFFSET_W:       strategy_1_battery_power_offset_w,
+        CONF_STRATEGY_1_BATTERY_STALL_THRESHOLD_W:    strategy_1_battery_stall_threshold_w,
+        CONF_STRATEGY_1_BATTERY_STALL_DURATION_S:     strategy_1_battery_stall_duration_s,
+        CONF_STRATEGY_1_SOLAR_SENSOR_ENTITY:          strategy_1_solar_sensor_entity,
+        CONF_STRATEGY_1_SOLAR_SENSOR_UNIT:            strategy_1_solar_sensor_unit,
+        CONF_STRATEGY_1_MAXIMUM_SOLAR_RADIATION_VALUE: strategy_1_maximum_solar_radiation_value,
+        CONF_STRATEGY_1_SOLAR_SENSOR_ATTENUATION:     strategy_1_solar_sensor_attenuation,
+        CONF_TRACKED_ENTITIES_INTERVAL:                         tracked_entities_interval,
+        # Thermal protection
+        CONF_THERMAL_PROTECTION_SENSOR_ENTITY: thermal_protection_sensor_entity,
+        CONF_THERMAL_PROTECTION_MAX_TEMP:      thermal_protection_max_temp,
+    }
+
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    
 
 
-        # Plán jednorazových volaní
-        entry.async_on_unload(async_call_later(hass, 2, async_update_settings_sensors))
+    async def async_update_settings_sensors(_now=None):
+        """Asynchrónna aktualizácia settings senzorov."""
+        async_dispatcher_send(hass, f"{DOMAIN}_settings_update_{entry.entry_id}")
+    
+    async def async_run_my_controller(_now=None):
+        """Periodické spúšťanie my_controller."""
+        await instance.my_controller()
 
-        # Periodické spúšťanie my_controller každé UPDATE_INTERVAL sekúnd
-        entry.async_on_unload(async_call_later(hass, 3, async_run_my_controller))
+
+    # On Home Assistant stop: stop the controller and put the DAC into a safe state
+    async def async_handle_ha_stop(_event: Event) -> None:
+        await instance.async_shutdown()
+
+    entry.async_on_unload(
+        hass.bus.async_listen(EVENT_HOMEASSISTANT_STOP, async_handle_ha_stop)
+    )
+
+    # Plán jednorazových volaní
+    entry.async_on_unload(async_call_later(hass, 2, async_update_settings_sensors))
+
+    # Periodické spúšťanie my_controller každé UPDATE_INTERVAL sekúnd
+    entry.async_on_unload(async_call_later(hass, 3, async_run_my_controller))
 
 
-        # Okamžitá reakcia na zmenu solárneho senzora (mrak/zatmenie)
-        # Nezávislý handler – nevolá my_controller, ale len upraví výkon podľa poklesu
-        async def async_solar_state_changed(event):
-            """Okamžitá reakcia na zmenu stavu solárneho senzora."""
-            old_state = event.data.get("old_state")
-            new_state = event.data.get("new_state")
-            if old_state and new_state and old_state.state == new_state.state:
-                return
-            LOGGER.debug("Solar sensor state changed, triggering independent solar handler")
-            await instance.async_handle_solar_decrease()
+    # Okamžitá reakcia na zmenu solárneho senzora (mrak/zatmenie)
+    # Nezávislý handler – nevolá my_controller, ale len upraví výkon podľa poklesu
+    async def async_solar_state_changed(event):
+        """Okamžitá reakcia na zmenu stavu solárneho senzora."""
+        old_state = event.data.get("old_state")
+        new_state = event.data.get("new_state")
+        if old_state and new_state and old_state.state == new_state.state:
+            return
+        LOGGER.debug("Solar sensor state changed, triggering independent solar handler")
+        await instance.async_handle_solar_decrease()
 
-        solar_tracked = []
-        if solar_sensor_entity:
-            solar_tracked.append(solar_sensor_entity)
-        if strategy_1_solar_sensor_entity:
-            solar_tracked.append(strategy_1_solar_sensor_entity)
-        if strategy_2_solar_sensor_entity:
-            solar_tracked.append(strategy_2_solar_sensor_entity)
-        solar_tracked = list(set(filter(None, solar_tracked)))
+    solar_tracked = []
+    if solar_sensor_entity:
+        solar_tracked.append(solar_sensor_entity)
+    if strategy_1_solar_sensor_entity:
+        solar_tracked.append(strategy_1_solar_sensor_entity)
+    if strategy_2_solar_sensor_entity:
+        solar_tracked.append(strategy_2_solar_sensor_entity)
+    solar_tracked = list(set(filter(None, solar_tracked)))
 
-        if solar_tracked:
-            LOGGER.info("Solar sensor immediate tracking enabled for: %s", solar_tracked)
-            entry.async_on_unload(
-                async_track_state_change_event(
-                    hass,
-                    solar_tracked,
-                    async_solar_state_changed,
-                )
-            )
-
-        # Periodické spúšťanie async_run_my_controller podľa tracked_entities_interval
-        LOGGER.info(f"Tracked entities interval enabled: every {tracked_entities_interval} seconds")
+    if solar_tracked:
+        LOGGER.debug("Solar sensor immediate tracking enabled for: %s", solar_tracked)
         entry.async_on_unload(
-            async_track_time_interval(
+            async_track_state_change_event(
                 hass,
-                async_run_my_controller,
-                timedelta(seconds=tracked_entities_interval)
+                solar_tracked,
+                async_solar_state_changed,
             )
         )
 
-        
-        LOGGER.info("Heating Coil Controller configuration saved successfully")
+    # Periodické spúšťanie async_run_my_controller podľa tracked_entities_interval
+    LOGGER.debug("Tracked entities interval enabled: every %s seconds", tracked_entities_interval)
+    entry.async_on_unload(
+        async_track_time_interval(
+            hass,
+            async_run_my_controller,
+            timedelta(seconds=tracked_entities_interval)
+        )
+    )
 
-    except Exception as ex:
-        LOGGER.error("Error while configuration saving: %s", ex)
-        raise ConfigEntryNotReady from ex        
+    
+    LOGGER.debug("Heating Coil %s set up", device_name)
+
 
     return True
+
+
+def _async_ensure_modbus_node_loaded(hass: HomeAssistant, modbus_node_entry_id: str) -> None:
+    """Overí, že Modbus Node, ktorý Heating Coil používa, je už načítaný.
+
+    Pri štarte HA sa config entries načítavajú súbežne – ak Heating Coil príde na rad
+    skôr ako jeho Modbus Node, setup sa odloží (ConfigEntryNotReady) a HA ho zopakuje.
+    Ak Modbus Node vôbec neexistuje (zmazaný), setup pokračuje – chýbajúci node
+    sa zaloguje raz pri prvom pokuse o zápis do DAC.
+    """
+    if not modbus_node_entry_id:
+        return
+    node_entry = hass.config_entries.async_get_entry(modbus_node_entry_id)
+    if node_entry is None:
+        return
+    if node_entry.state is not ConfigEntryState.LOADED:
+        raise ConfigEntryNotReady(
+            f"Modbus Node '{node_entry.title}' is not loaded yet (state: {node_entry.state.value})"
+        )
+
+
+async def _async_set_all_coils(hass: HomeAssistant, turn_on: bool) -> None:
+    """Zapne/vypne všetky Heating Coil zariadenia cez ich enable switch."""
+    service = "turn_on" if turn_on else "turn_off"
+    for entry_data in get_all_entry_data(hass).values():
+        if entry_data.get(CONF_DEVICE_TYPE) != DEVICE_TYPE_HEATING_COIL:
+            continue
+
+        coil_instance = entry_data.get("instance")
+        if coil_instance is None:
+            continue
+
+        enable_entity_id = coil_instance.SWITCH_ENTITY_ENABLE
+        if enable_entity_id:
+            await hass.services.async_call(
+                "switch", service,
+                {"entity_id": enable_entity_id},
+            )
+            LOGGER.debug("Turned %s: %s", "ON" if turn_on else "OFF", enable_entity_id)
 
 
 async def handle_turn_off_all(hass: HomeAssistant) -> None:
     """Spoločná logika pre vypnutie všetkých špirál – volaná z buttonu aj zo služby."""
     LOGGER.debug("All heating coils OFF")
-    domain_data = hass.data.get(DOMAIN, {})
+    await _async_set_all_coils(hass, False)
 
-    for entry_id, entry_data in domain_data.items():
-        if entry_id == "shared":
-            continue
-        if not isinstance(entry_data, dict):
-            continue
-        if entry_data.get(CONF_DEVICE_TYPE) != DEVICE_TYPE_HEATING_COIL:
-            continue
-
-        coil_instance = entry_data.get("instance")
-        if coil_instance is None:
-            continue
-
-        enable_entity_id = coil_instance.SWITCH_ENTITY_ENABLE
-        if enable_entity_id:
-            await hass.services.async_call(
-                "switch", "turn_off",
-                {"entity_id": enable_entity_id},
-            )
-            LOGGER.debug("Turned OFF: %s", enable_entity_id)
 
 async def handle_turn_on_all(hass: HomeAssistant) -> None:
     """Spoločná logika pre zapnutie všetkých špirál – volaná z buttonu aj zo služby."""
     LOGGER.debug("All heating coils ON")
-    domain_data = hass.data.get(DOMAIN, {})
+    await _async_set_all_coils(hass, True)
 
-    for entry_id, entry_data in domain_data.items():
-        if entry_id == "shared":
-            continue
-        if not isinstance(entry_data, dict):
-            continue
-        if entry_data.get(CONF_DEVICE_TYPE) != DEVICE_TYPE_HEATING_COIL:
-            continue
-
-        coil_instance = entry_data.get("instance")
-        if coil_instance is None:
-            continue
-
-        enable_entity_id = coil_instance.SWITCH_ENTITY_ENABLE
-        if enable_entity_id:
-            await hass.services.async_call(
-                "switch", "turn_on",
-                {"entity_id": enable_entity_id},
-            )
-            LOGGER.debug("Turned ON: %s", enable_entity_id)
-
-def get_modbus_node_instance(hass: HomeAssistant, modbus_node_entry_id: str):
-    """Vráti ModbusNodeInstance pre dané entry_id.
-    
-    Heating Coil zariadenia volajú túto funkciu aby získali referenciu
-    na zdieľanú Modbus komunikačnú inštanciu.
-    
-    Returns:
-        ModbusNodeInstance alebo None ak neexistuje.
-    """
-    if not modbus_node_entry_id:
-        LOGGER.error("No Modbus Node entry_id configured")
-        return None
-    
-    domain_data = hass.data.get(DOMAIN, {})
-    node_data = domain_data.get(modbus_node_entry_id)
-    if node_data is None:
-        LOGGER.error("Modbus Node entry '%s' not found in hass.data", modbus_node_entry_id)
-        return None
-    
-    instance = node_data.get("modbus_node_instance")
-    if instance is None:
-        LOGGER.error("ModbusNodeInstance not found for entry '%s'", modbus_node_entry_id)
-        return None
-    
-    return instance
 
 async def turn_off_all_service(call: ServiceCall) -> None:
     """Handle turn_off_all service call."""
     await handle_turn_off_all(call.hass)
 
+
 async def turn_on_all_service(call: ServiceCall) -> None:
     """Handle turn_on_all service call."""
     await handle_turn_on_all(call.hass)
 
-async def update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Handle options update."""
+
+async def async_unload_entry(hass: HomeAssistant, entry: HeatingCoilConfigEntry) -> bool:
+    """Unload a config entry.
+
+    runtime_data odstráni Home Assistant sám po úspešnom unloade.
+    """
     device_type = entry.data.get(CONF_DEVICE_TYPE, DEVICE_TYPE_HEATING_COIL)
+    entry_data = getattr(entry, "runtime_data", None) or {}
 
-    # Synchronizácia output_power_during_day_only z Master na Slave config_entries
-    if device_type == DEVICE_TYPE_HEATING_COIL:
-        from .helpers import get_slave_entry_ids
-        slave_entry_ids = get_slave_entry_ids(hass, entry.entry_id)
-        if slave_entry_ids:
-            # Táto špirála je Master – synchronizovať day_only na všetky Slave
-            master_day_only = entry.options.get(
-                CONF_OUTPUT_POWER_DURING_DAY_ONLY,
-                entry.data.get(CONF_OUTPUT_POWER_DURING_DAY_ONLY, DEFAULT_OUTPUT_POWER_DURING_DAY_ONLY),
-            )
-            for slave_eid in slave_entry_ids:
-                slave_entry = hass.config_entries.async_get_entry(slave_eid)
-                if slave_entry is None:
-                    continue
-                slave_day_only = slave_entry.options.get(
-                    CONF_OUTPUT_POWER_DURING_DAY_ONLY,
-                    slave_entry.data.get(CONF_OUTPUT_POWER_DURING_DAY_ONLY, DEFAULT_OUTPUT_POWER_DURING_DAY_ONLY),
-                )
-                if slave_day_only != master_day_only:
-                    new_options = dict(slave_entry.options)
-                    new_options[CONF_OUTPUT_POWER_DURING_DAY_ONLY] = master_day_only
-                    hass.config_entries.async_update_entry(slave_entry, options=new_options)
-                    LOGGER.debug(
-                        "Master→Slave sync config_entry: output_power_during_day_only=%s → slave %s",
-                        master_day_only, slave_eid[:8],
-                    )
+    # General
+    if device_type == DEVICE_TYPE_GENERAL:
+        return await hass.config_entries.async_unload_platforms(entry, GENERAL_PLATFORMS)
 
-    # Reload integráciu aby sa prejavili zmeny v názvoch entít a nastaveniach
-    await hass.config_entries.async_reload(entry.entry_id)
+    # Modbus Node – close the client (under the node lock)
+    if device_type == DEVICE_TYPE_MODBUS_NODE:
+        node_instance = entry_data.get("modbus_node_instance")
+        if node_instance is not None:
+            await node_instance.async_release_connection()
+        return await hass.config_entries.async_unload_platforms(entry, MODBUS_NODE_PLATFORMS)
 
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Unload a config entry."""
-    try:
-        device_type = entry.data.get(CONF_DEVICE_TYPE, DEVICE_TYPE_HEATING_COIL)
+    # Heating Coil – stop the controller and put the DAC into a safe state (0 %)
+    # while the Modbus node is still available. The shared node client is closed
+    # by the Modbus Node entry itself.
+    instance = entry_data.get("instance")
+    if instance is not None:
+        await instance.async_shutdown()
 
-        # General – má GENERAL_PLATFORMS
-        if device_type == DEVICE_TYPE_GENERAL:
-            unload_ok = await hass.config_entries.async_unload_platforms(entry, GENERAL_PLATFORMS)
-            if unload_ok and DOMAIN in hass.data:
-                hass.data[DOMAIN].pop(entry.entry_id, None)
-            return unload_ok
-
-        # Modbus Node – má MODBUS_NODE_PLATFORMS + modbus klienta
-        if device_type == DEVICE_TYPE_MODBUS_NODE:
-            if DOMAIN in hass.data and entry.entry_id in hass.data.get(DOMAIN, {}):
-                node_instance = hass.data[DOMAIN][entry.entry_id].get("modbus_node_instance")
-                if node_instance and hasattr(node_instance, 'close_modbus_client'):
-                    node_instance.close_modbus_client()
-            unload_ok = await hass.config_entries.async_unload_platforms(entry, MODBUS_NODE_PLATFORMS)
-            if unload_ok and DOMAIN in hass.data:
-                hass.data[DOMAIN].pop(entry.entry_id, None)
-            return unload_ok
-
-        # Heating Coil – plný unload
-        # Zatvoriť modbus klienta pred vypnutím
-        if DOMAIN in hass.data and entry.entry_id in hass.data.get(DOMAIN, {}):
-            instance = hass.data[DOMAIN][entry.entry_id].get("instance")
-            if instance and hasattr(instance, 'close_modbus_client'):
-                instance.close_modbus_client()
-                LOGGER.debug("Closed modbus client during unload")
-        
-        unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-        
-        if unload_ok:
-            hass.data[DOMAIN].pop(entry.entry_id, None)
-
-        return unload_ok
-
-    except Exception as ex:
-        LOGGER.error("Error unloading entry: %s", ex)
-        # Ensure we cleanup even on error
-        if DOMAIN in hass.data and entry.entry_id in hass.data.get(DOMAIN, {}):
-            hass.data[DOMAIN].pop(entry.entry_id, None)
-        return False
-
-async def async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Reload config entry."""
-    await hass.config_entries.async_reload(entry.entry_id)
-    
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)

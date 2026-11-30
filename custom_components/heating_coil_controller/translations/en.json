@@ -12,7 +12,6 @@
         "title": "Basic settings",
         "description": "Entity settings",
         "data": {
-          "include_device_name_in_entity": "Include device name in entity names",
           "heating_coil_power": "Heating Coil Power [kW]",
           "virtual_heating_coil": "Virtual heating coil (group)"
         }
@@ -52,7 +51,11 @@
           "host": "IP Address / Hostname (host)",
           "port": "Port (port)",
           "message_wait_millisecond": "Message Wait in milliseconds (message_wait_millisecond)",
-          "timeout": "Timeout in seconds (timeout)"
+          "timeout": "Timeout in seconds (timeout)",
+          "rtu_conversion": "RTU over TCP/UDP (converter in transparent mode)"
+        },
+        "data_description": {
+          "rtu_conversion": "Enable only if the converter has its own Modbus TCP → RTU conversion turned OFF (transparent mode). If the converter converts Modbus TCP to RTU itself, leave this disabled."
         }
       },
       "modbus_udp": {
@@ -62,7 +65,11 @@
           "host": "IP Address / Hostname (host)",
           "port": "Port (port)",
           "message_wait_millisecond": "Message Wait in milliseconds (message_wait_millisecond)",
-          "timeout": "Timeout in seconds (timeout)"
+          "timeout": "Timeout in seconds (timeout)",
+          "rtu_conversion": "RTU over TCP/UDP (converter in transparent mode)"
+        },
+        "data_description": {
+          "rtu_conversion": "Enable only if the converter has its own Modbus TCP → RTU conversion turned OFF (transparent mode). If the converter converts Modbus TCP to RTU itself, leave this disabled."
         }
       },
       "modbus_device_settings": {
@@ -77,9 +84,9 @@
         "title": "Adjusting the output power curve",
         "description": "Set the output power curve parameters",
         "data": {
-          "zero_power_point": "Zero power point (%)",
-          "maximum_power_point": "Maximum power point (%)",
-          "gamma": "Gamma (%)"
+          "zero_power_point": "Zero power point [%]",
+          "maximum_power_point": "Maximum power point [%]",
+          "gamma": "Gamma [%]"
         }
       },
       "solar_sensor_details": {
@@ -88,10 +95,10 @@
           "solar_sensor_entity": "Select Solar Radiation Sensor",
           "solar_sensor_unit": "Sensor unit",
           "maximum_solar_radiation_value": "Maximum solar radiation value",
-          "solar_sensor_attenuation": "Power attenuation by solar radiation sensor (%)",
-          "solar_sensor_ramp_up_power_step": "Ramp Up Power Step (%)",
+          "solar_sensor_attenuation": "Power attenuation by solar radiation sensor [%]",
+          "solar_sensor_ramp_up_power_step": "Ramp Up Power Step [%]",
           "solar_sensor_ramp_up_power_cycle": "Ramp Up Power Cycle [s]",
-          "solar_sensor_ramp_down_power_step": "Ramp Down Power Step (%)",
+          "solar_sensor_ramp_down_power_step": "Ramp Down Power Step [%]",
           "solar_sensor_ramp_down_power_cycle": "Ramp Down Power Cycle [s]"
         }
       },
@@ -101,10 +108,10 @@
           "pv_power_entity": "Select Photovoltaic current power sensor",
           "pv_power_unit": "Sensor unit",
           "pv_power_max_power": "Maximum photovoltaic power",
-          "pv_power_ratio": "PV power ratio to output power (%)",
-          "pv_power_ramp_up_power_step": "Ramp Up Power Step (%)",
+          "pv_power_ratio": "PV power ratio to output power [%]",
+          "pv_power_ramp_up_power_step": "Ramp Up Power Step [%]",
           "pv_power_ramp_up_power_cycle": "Ramp Up Power Cycle [s]",
-          "pv_power_ramp_down_power_step": "Ramp Down Power Step (%)",
+          "pv_power_ramp_down_power_step": "Ramp Down Power Step [%]",
           "pv_power_ramp_down_power_cycle": "Ramp Down Power Cycle [s]"
         }
       },
@@ -116,9 +123,9 @@
           "power_grid_dead_zone_w": "Dead zone width [W]",
           "power_grid_offset_w": "Offset [W]",
           "power_grid_offset_export_limit_w": "Offset for Export limit [W]",
-          "power_grid_ramp_up_power_step": "Ramp Up Power Step (%)",
+          "power_grid_ramp_up_power_step": "Ramp Up Power Step [%]",
           "power_grid_ramp_up_power_cycle": "Ramp Up Power Cycle [s]",
-          "power_grid_ramp_down_power_step": "Ramp Down Power Step (%)",
+          "power_grid_ramp_down_power_step": "Ramp Down Power Step [%]",
           "power_grid_ramp_down_power_cycle": "Ramp Down Power Cycle [s]"
         }
       },
@@ -129,9 +136,9 @@
           "battery_power_unit": "Sensor unit",
           "battery_power_dead_zone_w": "Dead zone width [W]",
           "battery_power_offset_w": "Offset [W]",
-          "battery_power_ramp_up_power_step": "Ramp Up Power Step (%)",
+          "battery_power_ramp_up_power_step": "Ramp Up Power Step [%]",
           "battery_power_ramp_up_power_cycle": "Ramp Up Power Cycle [s]",
-          "battery_power_ramp_down_power_step": "Ramp Down Power Step (%)",
+          "battery_power_ramp_down_power_step": "Ramp Down Power Step [%]",
           "battery_power_ramp_down_power_cycle": "Ramp Down Power Cycle [s]"
         }
       },
@@ -139,7 +146,6 @@
         "title": "Basic settings",
         "description": "General device settings",
         "data": {
-          "include_device_name_in_entity": "Include device name in entity names",
           "heating_coil_total_power": "Total power limit for all coils (overload protection) [kW]"
         }
       },
@@ -147,7 +153,6 @@
         "title": "Basic settings",
         "description": "Modbus Node device settings",
         "data": {
-          "include_device_name_in_entity": "Include device name in entity names",
           "modbus_device_id": "Device ID",
           "dac_type": "DAC Type"
         }
@@ -172,23 +177,29 @@
           "strategy_1_power_grid_offset_export_limit_w": "Offset for Export limit [W]",
           "strategy_1_entity_battery_charging_enablement_state": "Entity of Battery Charging Enablement State",
           "strategy_1_entity_battery_state_of_charge": "Entity of Battery State of Charge (SOC)",
+          "strategy_1_battery_max_charge_current_entity": "Battery Maximum Charge Current [A]",
+          "strategy_1_battery_charge_current_limit_entity": "Additional charge current limiter in inverter [A] (optional)",
+          "strategy_1_battery_voltage_entity": "Battery Voltage [V]",
           "strategy_1_battery_power_entity": "Battery Power Entity",
           "strategy_1_battery_power_unit": "Battery Power Unit",
           "strategy_1_battery_power_dead_zone_w": "Dead zone width [W]",
+          "strategy_1_battery_power_dead_zone_idle_w": "Dead zone width when not charging (scenario 3/4) [W]",
           "strategy_1_battery_power_offset_w": "Offset [W]",
+          "strategy_1_battery_stall_threshold_w": "Charge stall detection threshold [W]",
+          "strategy_1_battery_stall_duration_s": "Charge stall detection duration [sec.]",
           "strategy_1_solar_sensor_entity": "Select Solar Radiation Sensor",
           "strategy_1_solar_sensor_unit": "Sensor unit",
           "strategy_1_maximum_solar_radiation_value": "Maximum solar radiation value",
-          "strategy_1_solar_sensor_attenuation": "Power attenuation by solar radiation sensor (%)"
+          "strategy_1_solar_sensor_attenuation": "Power attenuation by solar radiation sensor [%]"
         }
       },
       "strategy_1_settings_part_2": {
         "title": "STRATEGY 1 – part 2",
         "data": {
-          "strategy_1_ramp_up_fast_power_step": "Ramp Up Fast Power Step (%)",
-          "strategy_1_ramp_up_slow_power_step": "Ramp Up Slow Power Step (%)",
-          "strategy_1_ramp_down_fast_power_step": "Ramp Down Fast Power Step (%)",
-          "strategy_1_ramp_down_slow_power_step": "Ramp Down Slow Power Step (%)",
+          "strategy_1_ramp_up_fast_power_step": "Ramp Up Fast Power Step [%]",
+          "strategy_1_ramp_up_slow_power_step": "Ramp Up Slow Power Step [%]",
+          "strategy_1_ramp_down_fast_power_step": "Ramp Down Fast Power Step [%]",
+          "strategy_1_ramp_down_slow_power_step": "Ramp Down Slow Power Step [%]",
           "strategy_1_power_grid_ramp_up_fast_threshold": "Grid Power change threshold for Fast Ramp Up [W]",
           "strategy_1_power_grid_ramp_down_fast_threshold": "Grid Power change threshold for Fast Ramp Down [W]",
           "strategy_1_battery_ramp_up_fast_threshold": "Battery power change threshold for Fast Ramp Up [W]",
@@ -217,7 +228,7 @@
           "strategy_2_solar_sensor_entity": "Solar radiation sensor entity",
           "strategy_2_solar_sensor_unit": "Sensor unit",
           "strategy_2_maximum_solar_radiation_value": "Maximum solar radiation value",
-          "strategy_2_solar_sensor_attenuation": "Solar sensor power attenuation (%)"
+          "strategy_2_solar_sensor_attenuation": "Solar sensor power attenuation [%]"
         }
       },
       "strategy_2_settings_part_2": {
@@ -227,10 +238,10 @@
           "strategy_2_power_grid_ramp_up_fast_threshold": "Grid power fast ramp-up threshold [W]",
           "strategy_2_power_grid_ramp_down_fast_threshold": "Grid power fast ramp-down threshold [W]",
           "strategy_2_solar_sensor_ramp_down_fast_threshold": "Solar sensor fast ramp-down threshold [W]",
-          "strategy_2_ramp_up_fast_power_step": "Fast ramp-up power step (%)",
-          "strategy_2_ramp_up_slow_power_step": "Slow ramp-up power step (%)",
-          "strategy_2_ramp_down_fast_power_step": "Fast ramp-down power step (%)",
-          "strategy_2_ramp_down_slow_power_step": "Slow ramp-down power step (%)"
+          "strategy_2_ramp_up_fast_power_step": "Fast ramp-up power step [%]",
+          "strategy_2_ramp_up_slow_power_step": "Slow ramp-up power step [%]",
+          "strategy_2_ramp_down_fast_power_step": "Fast ramp-down power step [%]",
+          "strategy_2_ramp_down_slow_power_step": "Slow ramp-down power step [%]"
         }
       }
     },
@@ -253,7 +264,6 @@
         "title": "Basic settings",
         "description": "Entity settings",
         "data": {
-          "include_device_name_in_entity": "Include device name in entity names",
           "heating_coil_power": "Heating Coil Power [kW]",
           "virtual_heating_coil": "Virtual heating coil (group)"
         }
@@ -293,7 +303,11 @@
           "host": "IP Address / Hostname (host)",
           "port": "Port (port)",
           "message_wait_millisecond": "Message Wait in milliseconds (message_wait_millisecond)",
-          "timeout": "Timeout in seconds (timeout)"
+          "timeout": "Timeout in seconds (timeout)",
+          "rtu_conversion": "RTU over TCP/UDP (converter in transparent mode)"
+        },
+        "data_description": {
+          "rtu_conversion": "Enable only if the converter has its own Modbus TCP → RTU conversion turned OFF (transparent mode). If the converter converts Modbus TCP to RTU itself, leave this disabled."
         }
       },
       "modbus_udp": {
@@ -303,7 +317,11 @@
           "host": "IP Address / Hostname (host)",
           "port": "Port (port)",
           "message_wait_millisecond": "Message Wait in milliseconds (message_wait_millisecond)",
-          "timeout": "Timeout in seconds (timeout)"
+          "timeout": "Timeout in seconds (timeout)",
+          "rtu_conversion": "RTU over TCP/UDP (converter in transparent mode)"
+        },
+        "data_description": {
+          "rtu_conversion": "Enable only if the converter has its own Modbus TCP → RTU conversion turned OFF (transparent mode). If the converter converts Modbus TCP to RTU itself, leave this disabled."
         }
       },
       "modbus_device_settings": {
@@ -318,9 +336,9 @@
         "title": "Adjusting the output power curve",
         "description": "Set the output power curve parameters",
         "data": {
-          "zero_power_point": "Zero power point (%)",
-          "maximum_power_point": "Maximum power point (%)",
-          "gamma": "Gamma (%)"
+          "zero_power_point": "Zero power point [%]",
+          "maximum_power_point": "Maximum power point [%]",
+          "gamma": "Gamma [%]"
         }
       },
       "solar_sensor_details": {
@@ -329,10 +347,10 @@
           "solar_sensor_entity": "Select Solar Radiation Sensor",
           "solar_sensor_unit": "Sensor unit",
           "maximum_solar_radiation_value": "Maximum solar radiation value",
-          "solar_sensor_attenuation": "Power attenuation by solar radiation sensor (%)",
-          "solar_sensor_ramp_up_power_step": "Ramp Up Power Step (%)",
+          "solar_sensor_attenuation": "Power attenuation by solar radiation sensor [%]",
+          "solar_sensor_ramp_up_power_step": "Ramp Up Power Step [%]",
           "solar_sensor_ramp_up_power_cycle": "Ramp Up Power Cycle [s]",
-          "solar_sensor_ramp_down_power_step": "Ramp Down Power Step (%)",
+          "solar_sensor_ramp_down_power_step": "Ramp Down Power Step [%]",
           "solar_sensor_ramp_down_power_cycle": "Ramp Down Power Cycle [s]"
         }
       },
@@ -342,10 +360,10 @@
           "pv_power_entity": "Select Photovoltaic current power sensor",
           "pv_power_unit": "Sensor unit",
           "pv_power_max_power": "Maximum photovoltaic power",
-          "pv_power_ratio": "PV power ratio to output power (%)",
-          "pv_power_ramp_up_power_step": "Ramp Up Power Step (%)",
+          "pv_power_ratio": "PV power ratio to output power [%]",
+          "pv_power_ramp_up_power_step": "Ramp Up Power Step [%]",
           "pv_power_ramp_up_power_cycle": "Ramp Up Power Cycle [s]",
-          "pv_power_ramp_down_power_step": "Ramp Down Power Step (%)",
+          "pv_power_ramp_down_power_step": "Ramp Down Power Step [%]",
           "pv_power_ramp_down_power_cycle": "Ramp Down Power Cycle [s]"
         }
       },
@@ -357,9 +375,9 @@
           "power_grid_dead_zone_w": "Dead zone width [W]",
           "power_grid_offset_w": "Offset [W]",
           "power_grid_offset_export_limit_w": "Offset for Export limit [W]",
-          "power_grid_ramp_up_power_step": "Ramp Up Power Step (%)",
+          "power_grid_ramp_up_power_step": "Ramp Up Power Step [%]",
           "power_grid_ramp_up_power_cycle": "Ramp Up Power Cycle [s]",
-          "power_grid_ramp_down_power_step": "Ramp Down Power Step (%)",
+          "power_grid_ramp_down_power_step": "Ramp Down Power Step [%]",
           "power_grid_ramp_down_power_cycle": "Ramp Down Power Cycle [s]"
         }
       },
@@ -370,9 +388,9 @@
           "battery_power_unit": "Sensor unit",
           "battery_power_dead_zone_w": "Dead zone width [W]",
           "battery_power_offset_w": "Offset [W]",
-          "battery_power_ramp_up_power_step": "Ramp Up Power Step (%)",
+          "battery_power_ramp_up_power_step": "Ramp Up Power Step [%]",
           "battery_power_ramp_up_power_cycle": "Ramp Up Power Cycle [s]",
-          "battery_power_ramp_down_power_step": "Ramp Down Power Step (%)",
+          "battery_power_ramp_down_power_step": "Ramp Down Power Step [%]",
           "battery_power_ramp_down_power_cycle": "Ramp Down Power Cycle [s]"
         }
       },
@@ -380,7 +398,6 @@
         "title": "Basic settings",
         "description": "General device settings",
         "data": {
-          "include_device_name_in_entity": "Include device name in entity names",
           "heating_coil_total_power": "Total power limit for all coils (overload protection) [kW]"
         }
       },
@@ -388,7 +405,6 @@
         "title": "Basic settings",
         "description": "Modbus Node device settings",
         "data": {
-          "include_device_name_in_entity": "Include device name in entity names",
           "modbus_device_id": "Device ID",
           "dac_type": "DAC Type"
         }
@@ -413,23 +429,29 @@
           "strategy_1_power_grid_offset_export_limit_w": "Offset for Export limit [W]",
           "strategy_1_entity_battery_charging_enablement_state": "Entity of Battery Charging Enablement State",
           "strategy_1_entity_battery_state_of_charge": "Entity of Battery State of Charge (SOC)",
+          "strategy_1_battery_max_charge_current_entity": "Battery Maximum Charge Current [A]",
+          "strategy_1_battery_charge_current_limit_entity": "Additional charge current limiter in inverter [A] (optional)",
+          "strategy_1_battery_voltage_entity": "Battery Voltage [V]",
           "strategy_1_battery_power_entity": "Battery Power Entity",
           "strategy_1_battery_power_unit": "Battery Power Unit",
           "strategy_1_battery_power_dead_zone_w": "Dead zone width [W]",
+          "strategy_1_battery_power_dead_zone_idle_w": "Dead zone width when not charging (scenario 3/4) [W]",
           "strategy_1_battery_power_offset_w": "Offset [W]",
+          "strategy_1_battery_stall_threshold_w": "Charge stall detection threshold [W]",
+          "strategy_1_battery_stall_duration_s": "Charge stall detection duration [sec.]",
           "strategy_1_solar_sensor_entity": "Select Solar Radiation Sensor",
           "strategy_1_solar_sensor_unit": "Sensor unit",
           "strategy_1_maximum_solar_radiation_value": "Maximum solar radiation value",
-          "strategy_1_solar_sensor_attenuation": "Power attenuation by solar radiation sensor (%)"
+          "strategy_1_solar_sensor_attenuation": "Power attenuation by solar radiation sensor [%]"
         }
       },
       "strategy_1_settings_part_2": {
         "title": "STRATEGY 1 – part 2",
         "data": {
-          "strategy_1_ramp_up_fast_power_step": "Ramp Up Fast Power Step (%)",
-          "strategy_1_ramp_up_slow_power_step": "Ramp Up Slow Power Step (%)",
-          "strategy_1_ramp_down_fast_power_step": "Ramp Down Fast Power Step (%)",
-          "strategy_1_ramp_down_slow_power_step": "Ramp Down Slow Power Step (%)",
+          "strategy_1_ramp_up_fast_power_step": "Ramp Up Fast Power Step [%]",
+          "strategy_1_ramp_up_slow_power_step": "Ramp Up Slow Power Step [%]",
+          "strategy_1_ramp_down_fast_power_step": "Ramp Down Fast Power Step [%]",
+          "strategy_1_ramp_down_slow_power_step": "Ramp Down Slow Power Step [%]",
           "strategy_1_power_grid_ramp_up_fast_threshold": "Grid Power change threshold for Fast Ramp Up [W]",
           "strategy_1_power_grid_ramp_down_fast_threshold": "Grid Power change threshold for Fast Ramp Down [W]",
           "strategy_1_battery_ramp_up_fast_threshold": "Battery power change threshold for Fast Ramp Up [W]",
@@ -458,7 +480,7 @@
           "strategy_2_solar_sensor_entity": "Solar radiation sensor entity",
           "strategy_2_solar_sensor_unit": "Sensor unit",
           "strategy_2_maximum_solar_radiation_value": "Maximum solar radiation value",
-          "strategy_2_solar_sensor_attenuation": "Solar sensor power attenuation (%)"
+          "strategy_2_solar_sensor_attenuation": "Solar sensor power attenuation [%]"
         }
       },
       "strategy_2_settings_part_2": {
@@ -468,10 +490,10 @@
           "strategy_2_power_grid_ramp_up_fast_threshold": "Grid power fast ramp-up threshold [W]",
           "strategy_2_power_grid_ramp_down_fast_threshold": "Grid power fast ramp-down threshold [W]",
           "strategy_2_solar_sensor_ramp_down_fast_threshold": "Solar sensor fast ramp-down threshold [W]",
-          "strategy_2_ramp_up_fast_power_step": "Fast ramp-up power step (%)",
-          "strategy_2_ramp_up_slow_power_step": "Slow ramp-up power step (%)",
-          "strategy_2_ramp_down_fast_power_step": "Fast ramp-down power step (%)",
-          "strategy_2_ramp_down_slow_power_step": "Slow ramp-down power step (%)"
+          "strategy_2_ramp_up_fast_power_step": "Fast ramp-up power step [%]",
+          "strategy_2_ramp_up_slow_power_step": "Slow ramp-up power step [%]",
+          "strategy_2_ramp_down_fast_power_step": "Fast ramp-down power step [%]",
+          "strategy_2_ramp_down_slow_power_step": "Slow ramp-down power step [%]"
         }
       }
     },
@@ -539,17 +561,17 @@
     },
     "modbus_parity": {
       "options": {
-        "n": "None",
-        "e": "Even",
-        "o": "Odd",
-        "m": "Mark"
+        "N": "None",
+        "E": "Even",
+        "O": "Odd",
+        "M": "Mark"
       }
     },
     "dac_output_type": {
       "options": {
-        "0_10v": "0...10 V",
-        "0_20ma": "0...20 mA",
-        "4_20ma": "4...20 mA"
+        "0_10V": "0...10 V",
+        "0_20mA": "0...20 mA",
+        "4_20mA": "4...20 mA"
       }
     },
     "device_type": {
@@ -567,8 +589,8 @@
     },
     "sensor_unit": {
       "options": {
-        "w": "W",
-        "kw": "kW"
+        "W": "W",
+        "kW": "kW"
       }
     },
     "power_control_strategy": {
@@ -592,13 +614,12 @@
         "name": "Error Code"
       },
       "output_power_percent": {
-        "name": "Output Power (%)"
+        "name": "Output Power [%]"
       },
       "output_power_kw": {
         "name": "Output Power [kW]"
       }
     },
-    "select": {},
     "switch": {
       "enable": {
         "name": "ON/OFF"
@@ -628,6 +649,13 @@
         "name": "Safety Fuse",
         "state": {
           "on": "Overheated",
+          "off": "Normal"
+        }
+      },
+      "battery_charging_stalled": {
+        "name": "Battery Charging Stalled",
+        "state": {
+          "on": "Stalled",
           "off": "Normal"
         }
       }

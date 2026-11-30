@@ -1,13 +1,17 @@
+"""The Heating Coil Controller
+Author: Jozef Moravcik
+email: jozef.moravcik@moravcik.eu
+
+config_flow.py
+
+Config flow for Heating Coil Controller.
+"""
 from __future__ import annotations
-"""The Heating Coil Controller"""
-"""Author: Jozef Moravcik"""
-"""email: jozef.moravcik@moravcik.eu"""
-
-""" config_flow.py """
-
-"""Config flow for Heating Coil Controller."""
 
 import logging
+import re
+
+import serial.tools.list_ports
 import voluptuous as vol
 
 from homeassistant import config_entries
@@ -24,11 +28,13 @@ from homeassistant.helpers.selector import (
     TextSelectorType,
     EntitySelector,
     EntitySelectorConfig,
+    BooleanSelector,
 )
 import homeassistant.helpers.config_validation as cv
 
-from .heating_coil_controller import Heating_Coil_Controller_Instance
 from .config_change_logger import log_config_snapshot
+from .helpers import async_sync_slave_day_only
+from .modbus_node import MODBUS_DOMAIN, MODBUS_SERVICE_WRITE_REGISTER
 from .const import *
 
 _LOGGER = logging.getLogger(__name__)
@@ -38,34 +44,27 @@ _LOGGER = logging.getLogger(__name__)
 # Pomocné funkcie
 # ---------------------------------------------------------------------------
 
-async def _get_modbus_node_names(hass: HomeAssistant) -> list[str]:
-    """Vráti zoznam názvov existujúcich Modbus nodes (hubov) v systéme."""
-    return list(hass.data.get("modbus", {}).keys())
+def _get_modbus_hub_names(hass: HomeAssistant) -> list[str]:
+    """Vráti názvy Modbus hubov (YAML) core integrácie Modbus, cez ktoré sa dá zapisovať.
+
+    Core integrácia Modbus neposkytuje verejné API na zoznam hubov – názvy sa preto
+    čítajú z jej runtime dát (kľúč "modbus" v hass.data). Samotný zápis ide výhradne
+    cez verejnú službu modbus.write_register, preto sa hub ponúkne len vtedy,
+    keď je táto služba dostupná.
+    """
+    if not hass.services.has_service(MODBUS_DOMAIN, MODBUS_SERVICE_WRITE_REGISTER):
+        return []
+    hubs = hass.data.get(MODBUS_DOMAIN)
+    if not isinstance(hubs, dict):
+        return []
+    return sorted(str(name) for name in hubs)
 
 
-async def _get_free_serial_ports(hass: HomeAssistant) -> list[str]:
-    """Vráti dostupné sériové porty, ktoré ešte nie sú použité v Modbus nodes (type: serial)."""
-    import serial.tools.list_ports  # pyserial je závislosť HA
-
-    # Získaj všetky systémové sériové porty
-    all_ports: list[str] = await hass.async_add_executor_job(
+async def _get_serial_ports(hass: HomeAssistant) -> list[str]:
+    """Vráti sériové porty dostupné v systéme (zoznam z pyserial, beží v executore)."""
+    return await hass.async_add_executor_job(
         lambda: sorted(p.device for p in serial.tools.list_ports.comports())
     )
-
-    # Pokús sa zistiť porty, ktoré už používajú existujúce Modbus huby
-    used_ports: set[str] = set()
-    for hub in hass.data.get("modbus", {}).values():
-        try:
-            # ModbusHub ukladá port v rôznych atribútoch podľa verzie pymodbus
-            for attr in ("port", "_port", "com_port"):
-                port_val = getattr(hub, attr, None)
-                if isinstance(port_val, str) and port_val.startswith("/"):
-                    used_ports.add(port_val)
-                    break
-        except Exception:
-            pass
-
-    return [p for p in all_ports if p not in used_ports]
 
 
 def _current(entry, key, default):
@@ -190,7 +189,6 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
             elif device_type == DEVICE_TYPE_MODBUS_NODE:
                 # Auto-assign "Modbus Node N"
-                import re
                 used_numbers: set[int] = set()
                 for e in existing_entries:
                     name = e.data.get(CONF_DEVICE_NAME, "")
@@ -261,10 +259,6 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         data_schema = vol.Schema(
             {
                 vol.Required(
-                    CONF_INCLUDE_DEVICE_NAME_IN_ENTITY,
-                    default=False,
-                ): cv.boolean,
-                vol.Required(
                     CONF_HEATING_COIL_TOTAL_POWER,
                     default=self._data.get(CONF_HEATING_COIL_TOTAL_POWER, DEFAULT_HEATING_COIL_TOTAL_POWER),
                 ): NumberSelector(NumberSelectorConfig(min=MIN_HEATING_COIL_TOTAL_POWER, max=MAX_HEATING_COIL_TOTAL_POWER, step=0.1, mode=NumberSelectorMode.BOX)),
@@ -290,10 +284,6 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         data_schema = vol.Schema(
             {
-                vol.Required(
-                    CONF_INCLUDE_DEVICE_NAME_IN_ENTITY,
-                    default=DEFAULT_INCLUDE_DEVICE_NAME_IN_ENTITY,
-                ): cv.boolean,
                 vol.Required(
                     CONF_MODBUS_DEVICE_ID,
                     default=self._data.get(CONF_MODBUS_DEVICE_ID, DEFAULT_MODBUS_DEVICE_ID),
@@ -335,7 +325,6 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             # Auto-assign lowest free "Heating Coil N" name
-            import re
             existing_entries = self.hass.config_entries.async_entries(DOMAIN)
             used_numbers = set()
             for e in existing_entries:
@@ -359,10 +348,6 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         data_schema = vol.Schema(
             {
-                vol.Required(
-                    CONF_INCLUDE_DEVICE_NAME_IN_ENTITY,
-                    default=DEFAULT_INCLUDE_DEVICE_NAME_IN_ENTITY,
-                ): cv.boolean,
                 vol.Required(
                     CONF_HEATING_COIL_POWER,
                     default=self._data.get(CONF_HEATING_COIL_POWER, DEFAULT_HEATING_COIL_POWER),
@@ -392,9 +377,8 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             self._data.update(user_input)
 
             if connection_type == MODBUS_CONNECTION_EXISTING_NODE:
-                # Overiť, či existujú nejaké Modbus nodes
-                nodes = await _get_modbus_node_names(self.hass)
-                if not nodes:
+                # Overiť, či existujú nejaké Modbus huby
+                if not _get_modbus_hub_names(self.hass):
                     errors["base"] = "no_modbus_nodes"
                 else:
                     return await self.async_step_modbus_existing_node()
@@ -436,11 +420,12 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             # Uložiť Existing Node parameter s prefixom aj bez
-            self._data["node_" + CONF_MODBUS_NODE_NAME] = user_input[CONF_MODBUS_NODE_NAME]
-            self._data[CONF_MODBUS_NODE_NAME] = user_input[CONF_MODBUS_NODE_NAME]
+            hub_name = str(user_input[CONF_MODBUS_NODE_NAME]).strip()
+            self._data["node_" + CONF_MODBUS_NODE_NAME] = hub_name
+            self._data[CONF_MODBUS_NODE_NAME] = hub_name
             return await self._create_modbus_node_entry()
 
-        nodes = await _get_modbus_node_names(self.hass)
+        nodes = _get_modbus_hub_names(self.hass)
         current_node = self._data.get("node_" + CONF_MODBUS_NODE_NAME, "")
         # Ak current_node nie je v zozname, použiť prvý dostupný
         if current_node not in nodes:
@@ -492,7 +477,7 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             self._data[CONF_MODBUS_TIMEOUT] = user_input[CONF_MODBUS_TIMEOUT]
             return await self._create_modbus_node_entry()
 
-        available_ports = await _get_free_serial_ports(self.hass)
+        available_ports = await _get_serial_ports(self.hass)
 
         # Ak nie sú žiadne voľné porty, zobraz chybovú správu
         if not available_ports:
@@ -563,7 +548,7 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Required(
                     CONF_MODBUS_TIMEOUT,
                     default=self._data.get("usb_" + CONF_MODBUS_TIMEOUT, DEFAULT_MODBUS_TIMEOUT),
-                ): NumberSelector(NumberSelectorConfig(min=0, max=300, step=1, mode=NumberSelectorMode.BOX)),
+                ): NumberSelector(NumberSelectorConfig(min=0.1, max=300, step=0.1, mode=NumberSelectorMode.BOX)),
             }
         )
 
@@ -586,11 +571,15 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             self._data["tcp_" + CONF_MODBUS_PORT] = user_input[CONF_MODBUS_PORT]
             self._data["tcp_" + CONF_MODBUS_MESSAGE_WAIT] = user_input[CONF_MODBUS_MESSAGE_WAIT]
             self._data["tcp_" + CONF_MODBUS_TIMEOUT] = user_input[CONF_MODBUS_TIMEOUT]
+            self._data["tcp_" + CONF_MODBUS_RTU_CONVERSION] = bool(
+                user_input.get(CONF_MODBUS_RTU_CONVERSION, DEFAULT_MODBUS_RTU_CONVERSION)
+            )
             # Uložiť aj bez prefixu pre finálne uloženie
             self._data[CONF_MODBUS_HOST] = user_input[CONF_MODBUS_HOST]
             self._data[CONF_MODBUS_PORT] = user_input[CONF_MODBUS_PORT]
             self._data[CONF_MODBUS_MESSAGE_WAIT] = user_input[CONF_MODBUS_MESSAGE_WAIT]
             self._data[CONF_MODBUS_TIMEOUT] = user_input[CONF_MODBUS_TIMEOUT]
+            self._data[CONF_MODBUS_RTU_CONVERSION] = self._data["tcp_" + CONF_MODBUS_RTU_CONVERSION]
             return await self._create_modbus_node_entry()
         
         # Načítať TCP hodnoty z prefixovaných kľúčov
@@ -619,7 +608,11 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Required(
                     CONF_MODBUS_TIMEOUT,
                     default=self._data.get("tcp_" + CONF_MODBUS_TIMEOUT, DEFAULT_MODBUS_TIMEOUT),
-                ): NumberSelector(NumberSelectorConfig(min=0, max=300, step=1, mode=NumberSelectorMode.BOX)),
+                ): NumberSelector(NumberSelectorConfig(min=0.1, max=300, step=0.1, mode=NumberSelectorMode.BOX)),
+                vol.Optional(
+                    CONF_MODBUS_RTU_CONVERSION,
+                    default=bool(self._data.get("tcp_" + CONF_MODBUS_RTU_CONVERSION, DEFAULT_MODBUS_RTU_CONVERSION)),
+                ): BooleanSelector(),
             }
         )
 
@@ -642,11 +635,15 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             self._data["udp_" + CONF_MODBUS_PORT] = user_input[CONF_MODBUS_PORT]
             self._data["udp_" + CONF_MODBUS_MESSAGE_WAIT] = user_input[CONF_MODBUS_MESSAGE_WAIT]
             self._data["udp_" + CONF_MODBUS_TIMEOUT] = user_input[CONF_MODBUS_TIMEOUT]
+            self._data["udp_" + CONF_MODBUS_RTU_CONVERSION] = bool(
+                user_input.get(CONF_MODBUS_RTU_CONVERSION, DEFAULT_MODBUS_RTU_CONVERSION)
+            )
             # Uložiť aj bez prefixu pre finálne uloženie
             self._data[CONF_MODBUS_HOST] = user_input[CONF_MODBUS_HOST]
             self._data[CONF_MODBUS_PORT] = user_input[CONF_MODBUS_PORT]
             self._data[CONF_MODBUS_MESSAGE_WAIT] = user_input[CONF_MODBUS_MESSAGE_WAIT]
             self._data[CONF_MODBUS_TIMEOUT] = user_input[CONF_MODBUS_TIMEOUT]
+            self._data[CONF_MODBUS_RTU_CONVERSION] = self._data["udp_" + CONF_MODBUS_RTU_CONVERSION]
             return await self._create_modbus_node_entry()
         
         # Načítať UDP hodnoty z prefixovaných kľúčov
@@ -675,7 +672,11 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Required(
                     CONF_MODBUS_TIMEOUT,
                     default=self._data.get("udp_" + CONF_MODBUS_TIMEOUT, DEFAULT_MODBUS_TIMEOUT),
-                ): NumberSelector(NumberSelectorConfig(min=0, max=300, step=1, mode=NumberSelectorMode.BOX)),
+                ): NumberSelector(NumberSelectorConfig(min=0.1, max=300, step=0.1, mode=NumberSelectorMode.BOX)),
+                vol.Optional(
+                    CONF_MODBUS_RTU_CONVERSION,
+                    default=bool(self._data.get("udp_" + CONF_MODBUS_RTU_CONVERSION, DEFAULT_MODBUS_RTU_CONVERSION)),
+                ): BooleanSelector(),
             }
         )
 
@@ -702,7 +703,6 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             errors["base"] = "no_modbus_node_entries"
 
         node_options = [n["value"] for n in modbus_nodes] if modbus_nodes else [""]
-        node_labels = {n["value"]: n["label"] for n in modbus_nodes}
 
         # Predvolená hodnota – prvý dostupný node
         current_node = self._data.get(CONF_MODBUS_NODE_ENTRY_ID, "")
@@ -1147,6 +1147,18 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     default=self._data.get(CONF_STRATEGY_1_BATTERY_STATE_OF_CHARGE, DEFAULT_STRATEGY_1_BATTERY_STATE_OF_CHARGE),
                 ): EntitySelector(EntitySelectorConfig(domain="sensor")),
                 vol.Required(
+                    CONF_STRATEGY_1_BATTERY_MAX_CHARGE_CURRENT_ENTITY,
+                    default=self._data.get(CONF_STRATEGY_1_BATTERY_MAX_CHARGE_CURRENT_ENTITY, DEFAULT_STRATEGY_1_BATTERY_MAX_CHARGE_CURRENT_ENTITY),
+                ): EntitySelector(EntitySelectorConfig(domain="sensor")),
+                vol.Required(
+                    CONF_STRATEGY_1_BATTERY_CHARGE_CURRENT_LIMIT_ENTITY,
+                    default=self._data.get(CONF_STRATEGY_1_BATTERY_CHARGE_CURRENT_LIMIT_ENTITY, DEFAULT_STRATEGY_1_BATTERY_CHARGE_CURRENT_LIMIT_ENTITY),
+                ): EntitySelector(EntitySelectorConfig(domain="sensor")),
+                vol.Required(
+                    CONF_STRATEGY_1_BATTERY_VOLTAGE_ENTITY,
+                    default=self._data.get(CONF_STRATEGY_1_BATTERY_VOLTAGE_ENTITY, DEFAULT_STRATEGY_1_BATTERY_VOLTAGE_ENTITY),
+                ): EntitySelector(EntitySelectorConfig(domain="sensor")),
+                vol.Required(
                     CONF_STRATEGY_1_BATTERY_POWER_ENTITY,
                     default=self._data.get(CONF_STRATEGY_1_BATTERY_POWER_ENTITY, DEFAULT_STRATEGY_1_BATTERY_POWER_ENTITY),
                 ): EntitySelector(EntitySelectorConfig(domain="sensor")),
@@ -1163,9 +1175,23 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     default=self._data.get(CONF_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_W, DEFAULT_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_W),
                 ): NumberSelector(NumberSelectorConfig(min=-5000, max=5000, step=1, mode=NumberSelectorMode.BOX)),
                 vol.Required(
+                    CONF_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_IDLE_W,
+                    default=self._data.get(CONF_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_IDLE_W, DEFAULT_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_IDLE_W),
+                ): NumberSelector(NumberSelectorConfig(min=0, max=5000, step=1, mode=NumberSelectorMode.BOX)),
+                vol.Required(
                     CONF_STRATEGY_1_BATTERY_POWER_OFFSET_W,
-                    default=self._data.get(CONF_STRATEGY_1_BATTERY_POWER_OFFSET_W, DEFAULT_STRATEGY_1_BATTERY_POWER_OFFSET_W),
-                ): NumberSelector(NumberSelectorConfig(min=-10000, max=10000, step=1, mode=NumberSelectorMode.BOX)),
+                    # abs(): zadáva sa vždy ako kladné číslo (smer nabíjania je interne
+                    # pevne daný); staršie uložené záporné hodnoty sa tak zobrazia správne aj bez manuálnej migrácie
+                    default=abs(self._data.get(CONF_STRATEGY_1_BATTERY_POWER_OFFSET_W, DEFAULT_STRATEGY_1_BATTERY_POWER_OFFSET_W)),
+                ): NumberSelector(NumberSelectorConfig(min=0, max=10000, step=1, mode=NumberSelectorMode.BOX)),
+                vol.Required(
+                    CONF_STRATEGY_1_BATTERY_STALL_THRESHOLD_W,
+                    default=self._data.get(CONF_STRATEGY_1_BATTERY_STALL_THRESHOLD_W, DEFAULT_STRATEGY_1_BATTERY_STALL_THRESHOLD_W),
+                ): NumberSelector(NumberSelectorConfig(min=0, max=5000, step=1, mode=NumberSelectorMode.BOX)),
+                vol.Required(
+                    CONF_STRATEGY_1_BATTERY_STALL_DURATION_S,
+                    default=self._data.get(CONF_STRATEGY_1_BATTERY_STALL_DURATION_S, DEFAULT_STRATEGY_1_BATTERY_STALL_DURATION_S),
+                ): NumberSelector(NumberSelectorConfig(min=0, max=3600, step=10, mode=NumberSelectorMode.BOX)),
                 vol.Required(
                     CONF_STRATEGY_1_SOLAR_SENSOR_ENTITY,
                     default=self._data.get(CONF_STRATEGY_1_SOLAR_SENSOR_ENTITY, DEFAULT_STRATEGY_1_SOLAR_SENSOR_ENTITY),
@@ -1371,7 +1397,7 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 # OptionsFlow
 # ===========================================================================
 
-class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlow):
+class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlowWithReload):
     """Handle options flow for Heating Coil Controller."""
 
     def __init__(self):
@@ -1418,6 +1444,9 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlow):
         self._data["tcp_" + CONF_MODBUS_PORT] = current_data.get("tcp_" + CONF_MODBUS_PORT, DEFAULT_MODBUS_TCP_PORT)
         self._data["tcp_" + CONF_MODBUS_MESSAGE_WAIT] = current_data.get("tcp_" + CONF_MODBUS_MESSAGE_WAIT, DEFAULT_MODBUS_MESSAGE_WAIT)
         self._data["tcp_" + CONF_MODBUS_TIMEOUT] = current_data.get("tcp_" + CONF_MODBUS_TIMEOUT, DEFAULT_MODBUS_TIMEOUT)
+        self._data["tcp_" + CONF_MODBUS_RTU_CONVERSION] = current_data.get(
+            "tcp_" + CONF_MODBUS_RTU_CONVERSION, DEFAULT_MODBUS_RTU_CONVERSION
+        )
         
         # Ak TCP parametre sú prázdne a aktuálne nastavenie je TCP, skopírovať z neprefixovaných
         if not self._data["tcp_" + CONF_MODBUS_HOST]:
@@ -1438,6 +1467,9 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlow):
         self._data["udp_" + CONF_MODBUS_PORT] = current_data.get("udp_" + CONF_MODBUS_PORT, DEFAULT_MODBUS_TCP_PORT)
         self._data["udp_" + CONF_MODBUS_MESSAGE_WAIT] = current_data.get("udp_" + CONF_MODBUS_MESSAGE_WAIT, DEFAULT_MODBUS_MESSAGE_WAIT)
         self._data["udp_" + CONF_MODBUS_TIMEOUT] = current_data.get("udp_" + CONF_MODBUS_TIMEOUT, DEFAULT_MODBUS_TIMEOUT)
+        self._data["udp_" + CONF_MODBUS_RTU_CONVERSION] = current_data.get(
+            "udp_" + CONF_MODBUS_RTU_CONVERSION, DEFAULT_MODBUS_RTU_CONVERSION
+        )
         
         # Ak UDP parametre sú prázdne, skopírovať z TCP alebo z neprefixovaných
         if not self._data["udp_" + CONF_MODBUS_HOST]:
@@ -1499,10 +1531,6 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlow):
         data_schema = vol.Schema(
             {
                 vol.Required(
-                    CONF_INCLUDE_DEVICE_NAME_IN_ENTITY,
-                    default=_current(self.config_entry, CONF_INCLUDE_DEVICE_NAME_IN_ENTITY, DEFAULT_INCLUDE_DEVICE_NAME_IN_ENTITY),
-                ): cv.boolean,
-                vol.Required(
                     CONF_HEATING_COIL_TOTAL_POWER,
                     default=self._data.get(CONF_HEATING_COIL_TOTAL_POWER, _current(self.config_entry, CONF_HEATING_COIL_TOTAL_POWER, DEFAULT_HEATING_COIL_TOTAL_POWER)),
                 ): NumberSelector(NumberSelectorConfig(min=MIN_HEATING_COIL_TOTAL_POWER, max=MAX_HEATING_COIL_TOTAL_POWER, step=0.1, mode=NumberSelectorMode.BOX)),
@@ -1522,10 +1550,6 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlow):
 
         data_schema = vol.Schema(
             {
-                vol.Required(
-                    CONF_INCLUDE_DEVICE_NAME_IN_ENTITY,
-                    default=_current(self.config_entry, CONF_INCLUDE_DEVICE_NAME_IN_ENTITY, DEFAULT_INCLUDE_DEVICE_NAME_IN_ENTITY),
-                ): cv.boolean,
                 vol.Required(
                     CONF_MODBUS_DEVICE_ID,
                     default=self._data.get(CONF_MODBUS_DEVICE_ID, _current(self.config_entry, CONF_MODBUS_DEVICE_ID, DEFAULT_MODBUS_DEVICE_ID)),
@@ -1561,10 +1585,6 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlow):
         is_master = _is_master_for_others(self.hass, self.config_entry.entry_id)
 
         schema_fields = {
-            vol.Required(
-                CONF_INCLUDE_DEVICE_NAME_IN_ENTITY,
-                default=_current(self.config_entry, CONF_INCLUDE_DEVICE_NAME_IN_ENTITY, DEFAULT_INCLUDE_DEVICE_NAME_IN_ENTITY),
-            ): cv.boolean,
         }
 
         # Výkon špirály sa nezobrazuje ak je Master (počíta sa automaticky zo Slave)
@@ -1597,8 +1617,7 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlow):
             self._data.update(user_input)
 
             if connection_type == MODBUS_CONNECTION_EXISTING_NODE:
-                nodes = await _get_modbus_node_names(self.hass)
-                if not nodes:
+                if not _get_modbus_hub_names(self.hass):
                     errors["base"] = "no_modbus_nodes"
                 else:
                     return await self.async_step_modbus_existing_node()
@@ -1642,11 +1661,12 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlow):
 
         if user_input is not None:
             # Uložiť Existing Node parameter s prefixom aj bez
-            self._data["node_" + CONF_MODBUS_NODE_NAME] = user_input[CONF_MODBUS_NODE_NAME]
-            self._data[CONF_MODBUS_NODE_NAME] = user_input[CONF_MODBUS_NODE_NAME]
+            hub_name = str(user_input[CONF_MODBUS_NODE_NAME]).strip()
+            self._data["node_" + CONF_MODBUS_NODE_NAME] = hub_name
+            self._data[CONF_MODBUS_NODE_NAME] = hub_name
             return self.async_create_entry(title="", data=self._data)
 
-        nodes = await _get_modbus_node_names(self.hass)
+        nodes = _get_modbus_hub_names(self.hass)
         # Načítať z prefixovaného kľúča v config_entry
         current_node = _current(self.config_entry, "node_" + CONF_MODBUS_NODE_NAME, nodes[0] if nodes else "")
         # Ak current_node nie je v zozname, použiť prvý dostupný
@@ -1699,7 +1719,7 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlow):
             self._data[CONF_MODBUS_TIMEOUT] = user_input[CONF_MODBUS_TIMEOUT]
             return self.async_create_entry(title="", data=self._data)
 
-        available_ports = await _get_free_serial_ports(self.hass)
+        available_ports = await _get_serial_ports(self.hass)
         # Načítať USB port z prefixovaného kľúča v config_entry
         current_port = _current(self.config_entry, "usb_" + CONF_MODBUS_PORT, "")
 
@@ -1777,7 +1797,7 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlow):
                 vol.Required(
                     CONF_MODBUS_TIMEOUT,
                     default=_current(self.config_entry, "usb_" + CONF_MODBUS_TIMEOUT, DEFAULT_MODBUS_TIMEOUT),
-                ): NumberSelector(NumberSelectorConfig(min=0, max=300, step=1, mode=NumberSelectorMode.BOX)),
+                ): NumberSelector(NumberSelectorConfig(min=0.1, max=300, step=0.1, mode=NumberSelectorMode.BOX)),
             }
         )
 
@@ -1800,11 +1820,15 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlow):
             self._data["tcp_" + CONF_MODBUS_PORT] = user_input[CONF_MODBUS_PORT]
             self._data["tcp_" + CONF_MODBUS_MESSAGE_WAIT] = user_input[CONF_MODBUS_MESSAGE_WAIT]
             self._data["tcp_" + CONF_MODBUS_TIMEOUT] = user_input[CONF_MODBUS_TIMEOUT]
+            self._data["tcp_" + CONF_MODBUS_RTU_CONVERSION] = bool(
+                user_input.get(CONF_MODBUS_RTU_CONVERSION, DEFAULT_MODBUS_RTU_CONVERSION)
+            )
             # Uložiť aj bez prefixu pre finálne uloženie
             self._data[CONF_MODBUS_HOST] = user_input[CONF_MODBUS_HOST]
             self._data[CONF_MODBUS_PORT] = user_input[CONF_MODBUS_PORT]
             self._data[CONF_MODBUS_MESSAGE_WAIT] = user_input[CONF_MODBUS_MESSAGE_WAIT]
             self._data[CONF_MODBUS_TIMEOUT] = user_input[CONF_MODBUS_TIMEOUT]
+            self._data[CONF_MODBUS_RTU_CONVERSION] = self._data["tcp_" + CONF_MODBUS_RTU_CONVERSION]
             return self.async_create_entry(title="", data=self._data)
         
         # Načítať TCP hodnoty z prefixovaných kľúčov v config_entry
@@ -1833,7 +1857,11 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlow):
                 vol.Required(
                     CONF_MODBUS_TIMEOUT,
                     default=_current(self.config_entry, "tcp_" + CONF_MODBUS_TIMEOUT, DEFAULT_MODBUS_TIMEOUT),
-                ): NumberSelector(NumberSelectorConfig(min=0, max=300, step=1, mode=NumberSelectorMode.BOX)),
+                ): NumberSelector(NumberSelectorConfig(min=0.1, max=300, step=0.1, mode=NumberSelectorMode.BOX)),
+                vol.Optional(
+                    CONF_MODBUS_RTU_CONVERSION,
+                    default=bool(_current(self.config_entry, "tcp_" + CONF_MODBUS_RTU_CONVERSION, DEFAULT_MODBUS_RTU_CONVERSION)),
+                ): BooleanSelector(),
             }
         )
 
@@ -1856,11 +1884,15 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlow):
             self._data["udp_" + CONF_MODBUS_PORT] = user_input[CONF_MODBUS_PORT]
             self._data["udp_" + CONF_MODBUS_MESSAGE_WAIT] = user_input[CONF_MODBUS_MESSAGE_WAIT]
             self._data["udp_" + CONF_MODBUS_TIMEOUT] = user_input[CONF_MODBUS_TIMEOUT]
+            self._data["udp_" + CONF_MODBUS_RTU_CONVERSION] = bool(
+                user_input.get(CONF_MODBUS_RTU_CONVERSION, DEFAULT_MODBUS_RTU_CONVERSION)
+            )
             # Uložiť aj bez prefixu pre finálne uloženie
             self._data[CONF_MODBUS_HOST] = user_input[CONF_MODBUS_HOST]
             self._data[CONF_MODBUS_PORT] = user_input[CONF_MODBUS_PORT]
             self._data[CONF_MODBUS_MESSAGE_WAIT] = user_input[CONF_MODBUS_MESSAGE_WAIT]
             self._data[CONF_MODBUS_TIMEOUT] = user_input[CONF_MODBUS_TIMEOUT]
+            self._data[CONF_MODBUS_RTU_CONVERSION] = self._data["udp_" + CONF_MODBUS_RTU_CONVERSION]
             return self.async_create_entry(title="", data=self._data)
         
         # Načítať UDP hodnoty z prefixovaných kľúčov v config_entry
@@ -1889,7 +1921,11 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlow):
                 vol.Required(
                     CONF_MODBUS_TIMEOUT,
                     default=_current(self.config_entry, "udp_" + CONF_MODBUS_TIMEOUT, DEFAULT_MODBUS_TIMEOUT),
-                ): NumberSelector(NumberSelectorConfig(min=0, max=300, step=1, mode=NumberSelectorMode.BOX)),
+                ): NumberSelector(NumberSelectorConfig(min=0.1, max=300, step=0.1, mode=NumberSelectorMode.BOX)),
+                vol.Optional(
+                    CONF_MODBUS_RTU_CONVERSION,
+                    default=bool(_current(self.config_entry, "udp_" + CONF_MODBUS_RTU_CONVERSION, DEFAULT_MODBUS_RTU_CONVERSION)),
+                ): BooleanSelector(),
             }
         )
 
@@ -2375,6 +2411,18 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlow):
                     default=self._data.get(CONF_STRATEGY_1_BATTERY_STATE_OF_CHARGE, _current(self.config_entry, CONF_STRATEGY_1_BATTERY_STATE_OF_CHARGE, DEFAULT_STRATEGY_1_BATTERY_STATE_OF_CHARGE)),
                 ): EntitySelector(EntitySelectorConfig(domain="sensor")),
                 vol.Required(
+                    CONF_STRATEGY_1_BATTERY_MAX_CHARGE_CURRENT_ENTITY,
+                    default=self._data.get(CONF_STRATEGY_1_BATTERY_MAX_CHARGE_CURRENT_ENTITY, _current(self.config_entry, CONF_STRATEGY_1_BATTERY_MAX_CHARGE_CURRENT_ENTITY, DEFAULT_STRATEGY_1_BATTERY_MAX_CHARGE_CURRENT_ENTITY)),
+                ): EntitySelector(EntitySelectorConfig(domain="sensor")),
+                vol.Required(
+                    CONF_STRATEGY_1_BATTERY_CHARGE_CURRENT_LIMIT_ENTITY,
+                    default=self._data.get(CONF_STRATEGY_1_BATTERY_CHARGE_CURRENT_LIMIT_ENTITY, _current(self.config_entry, CONF_STRATEGY_1_BATTERY_CHARGE_CURRENT_LIMIT_ENTITY, DEFAULT_STRATEGY_1_BATTERY_CHARGE_CURRENT_LIMIT_ENTITY)),
+                ): EntitySelector(EntitySelectorConfig(domain="sensor")),
+                vol.Required(
+                    CONF_STRATEGY_1_BATTERY_VOLTAGE_ENTITY,
+                    default=self._data.get(CONF_STRATEGY_1_BATTERY_VOLTAGE_ENTITY, _current(self.config_entry, CONF_STRATEGY_1_BATTERY_VOLTAGE_ENTITY, DEFAULT_STRATEGY_1_BATTERY_VOLTAGE_ENTITY)),
+                ): EntitySelector(EntitySelectorConfig(domain="sensor")),
+                vol.Required(
                     CONF_STRATEGY_1_BATTERY_POWER_ENTITY,
                     default=self._data.get(CONF_STRATEGY_1_BATTERY_POWER_ENTITY, _current(self.config_entry, CONF_STRATEGY_1_BATTERY_POWER_ENTITY, DEFAULT_STRATEGY_1_BATTERY_POWER_ENTITY)),
                 ): EntitySelector(EntitySelectorConfig(domain="sensor")),
@@ -2391,9 +2439,23 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlow):
                     default=self._data.get(CONF_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_W, _current(self.config_entry, CONF_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_W, DEFAULT_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_W)),
                 ): NumberSelector(NumberSelectorConfig(min=-5000, max=5000, step=1, mode=NumberSelectorMode.BOX)),
                 vol.Required(
+                    CONF_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_IDLE_W,
+                    default=self._data.get(CONF_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_IDLE_W, _current(self.config_entry, CONF_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_IDLE_W, DEFAULT_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_IDLE_W)),
+                ): NumberSelector(NumberSelectorConfig(min=0, max=5000, step=1, mode=NumberSelectorMode.BOX)),
+                vol.Required(
                     CONF_STRATEGY_1_BATTERY_POWER_OFFSET_W,
-                    default=self._data.get(CONF_STRATEGY_1_BATTERY_POWER_OFFSET_W, _current(self.config_entry, CONF_STRATEGY_1_BATTERY_POWER_OFFSET_W, DEFAULT_STRATEGY_1_BATTERY_POWER_OFFSET_W)),
-                ): NumberSelector(NumberSelectorConfig(min=-10000, max=10000, step=1, mode=NumberSelectorMode.BOX)),
+                    # abs(): zadáva sa vždy ako kladné číslo (smer nabíjania je interne
+                    # pevne daný); staršie uložené záporné hodnoty sa tak zobrazia správne aj bez manuálnej migrácie
+                    default=abs(self._data.get(CONF_STRATEGY_1_BATTERY_POWER_OFFSET_W, _current(self.config_entry, CONF_STRATEGY_1_BATTERY_POWER_OFFSET_W, DEFAULT_STRATEGY_1_BATTERY_POWER_OFFSET_W))),
+                ): NumberSelector(NumberSelectorConfig(min=0, max=10000, step=1, mode=NumberSelectorMode.BOX)),
+                vol.Required(
+                    CONF_STRATEGY_1_BATTERY_STALL_THRESHOLD_W,
+                    default=self._data.get(CONF_STRATEGY_1_BATTERY_STALL_THRESHOLD_W, _current(self.config_entry, CONF_STRATEGY_1_BATTERY_STALL_THRESHOLD_W, DEFAULT_STRATEGY_1_BATTERY_STALL_THRESHOLD_W)),
+                ): NumberSelector(NumberSelectorConfig(min=0, max=5000, step=1, mode=NumberSelectorMode.BOX)),
+                vol.Required(
+                    CONF_STRATEGY_1_BATTERY_STALL_DURATION_S,
+                    default=self._data.get(CONF_STRATEGY_1_BATTERY_STALL_DURATION_S, _current(self.config_entry, CONF_STRATEGY_1_BATTERY_STALL_DURATION_S, DEFAULT_STRATEGY_1_BATTERY_STALL_DURATION_S)),
+                ): NumberSelector(NumberSelectorConfig(min=0, max=3600, step=10, mode=NumberSelectorMode.BOX)),
                 vol.Required(
                     CONF_STRATEGY_1_SOLAR_SENSOR_ENTITY,
                     default=self._data.get(CONF_STRATEGY_1_SOLAR_SENSOR_ENTITY, _current(self.config_entry, CONF_STRATEGY_1_SOLAR_SENSOR_ENTITY, DEFAULT_STRATEGY_1_SOLAR_SENSOR_ENTITY)),
@@ -2579,11 +2641,13 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlow):
         try:
             await self.hass.async_add_executor_job(
                 log_config_snapshot,
+                self.hass.config.config_dir,
                 self.config_entry.entry_id,
                 self.config_entry.title,
                 self._data,
             )
-        except Exception:
-            pass
+        except Exception as err:  # noqa: BLE001 – logging must never block saving options
+            _LOGGER.warning("Failed to log configuration change: %s", err)
+        async_sync_slave_day_only(self.hass, self.config_entry, self._data)
         return self.async_create_entry(title="", data=self._data)
 

@@ -1,58 +1,56 @@
+"""The Heating Coil Controller
+Author: Jozef Moravcik
+email: jozef.moravcik@moravcik.eu
+
+sensor.py
+
+Sensor platform for Heating Coil Controller.
+"""
 from __future__ import annotations
-"""The Heating Coil Controller"""
-"""Author: Jozef Moravcik"""
-"""email: jozef.moravcik@moravcik.eu"""
-
-""" sensor.py """
-
-"""Sensor platform for Heating Coil Controller."""
 
 import logging
 
 from homeassistant.components.sensor import SensorEntity, SensorDeviceClass, SensorStateClass
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import PERCENTAGE, UnitOfPower
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
-from homeassistant.helpers.entity import EntityCategory, DeviceInfo
+from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.entity import EntityCategory
 
-from .helpers import load_translations
 from .const import *
+from .helpers import HeatingCoilConfigEntry, get_all_entry_data, get_entry_data, heating_coil_device_info
 
 LOGGER = logging.getLogger(__name__)
 
+# Entity sa nedotazujú (should_poll = False) – bez obmedzenia paralelných aktualizácií
+PARALLEL_UPDATES = 0
+
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: HeatingCoilConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up sensor entities."""
-    data = hass.data[DOMAIN][entry.entry_id]
+    data = entry.runtime_data
     device_type = data.get(CONF_DEVICE_TYPE, DEVICE_TYPE_HEATING_COIL)
 
-    # Načítať translations asynchrónne
-    translations = await load_translations(hass)
 
     # -----------------------------------------------------------------------
     # General – entity pre General zariadenie
     # -----------------------------------------------------------------------
     if device_type == DEVICE_TYPE_GENERAL:
         device_name = data.get(CONF_DEVICE_NAME, "General")
-        include_device_name = data.get(CONF_INCLUDE_DEVICE_NAME_IN_ENTITY, DEFAULT_INCLUDE_DEVICE_NAME_IN_ENTITY)
 
         entities = [
             GeneralSensorEntity(
                 hass=hass,
                 entry_id=entry.entry_id,
                 device_name=device_name,
-                include_device_name=include_device_name,
                 entity_id_suffix=ENTITY_GENERAL_SENSOR_TOTAL_POWER,
-                name="Total Power",
-                translations=translations,
-                icon="mdi:flash",
                 device_class=SensorDeviceClass.POWER,
                 state_class=SensorStateClass.MEASUREMENT,
-                native_unit_of_measurement="kW",
+                native_unit_of_measurement=UnitOfPower.KILO_WATT,
                 suggested_display_precision=1,
             ),
         ]
@@ -64,7 +62,6 @@ async def async_setup_entry(
     # -----------------------------------------------------------------------
     if device_type == DEVICE_TYPE_MODBUS_NODE:
         device_name = data.get(CONF_DEVICE_NAME, "Modbus Node")
-        include_device_name = data.get(CONF_INCLUDE_DEVICE_NAME_IN_ENTITY, DEFAULT_INCLUDE_DEVICE_NAME_IN_ENTITY)
         node_number = data.get(CONF_MODBUS_NODE_NUMBER, 1)
 
         entities = [
@@ -72,12 +69,8 @@ async def async_setup_entry(
                 hass=hass,
                 entry_id=entry.entry_id,
                 device_name=device_name,
-                include_device_name=include_device_name,
                 node_number=node_number,
                 entity_id_suffix=ENTITY_MODBUS_NODE_SENSOR_ERROR_CODE,
-                name="Error Code",
-                translations=translations,
-                icon="mdi:alert-circle-outline",
             ),
         ]
         async_add_entities(entities)
@@ -93,13 +86,10 @@ async def async_setup_entry(
             instance, 
             entry_id = entry.entry_id, 
             entity_id = ENTITY_OUTPUT_POWER_PERCENT, 
-            name = "Output Power [%]",
-            translations = translations, 
-            icon = "mdi:flash-outline",
             default_value = "0",
             enabled_by_default = True,
             state_class = SensorStateClass.MEASUREMENT,
-            native_unit_of_measurement = "%",
+            native_unit_of_measurement = PERCENTAGE,
             suggested_display_precision = 0,
             # entity_category = EntityCategory.DIAGNOSTIC,      # EntityCategory.CONFIG - Konfiguračné entity, EntityCategory.DIAGNOSTIC - Diagnostické entity, None (default) - Normálne entity
         ),
@@ -107,14 +97,11 @@ async def async_setup_entry(
             instance, 
             entry_id = entry.entry_id, 
             entity_id = ENTITY_OUTPUT_POWER_KW, 
-            name = "Output Power [kW]",
-            translations = translations, 
-            icon = "mdi:flash",
             default_value = "0.0",
             enabled_by_default = True,
             device_class = SensorDeviceClass.POWER,
             state_class = SensorStateClass.MEASUREMENT,
-            native_unit_of_measurement = "kW",
+            native_unit_of_measurement = UnitOfPower.KILO_WATT,
             suggested_display_precision = 1,
             # entity_category = EntityCategory.DIAGNOSTIC,      # EntityCategory.CONFIG - Konfiguračné entity, EntityCategory.DIAGNOSTIC - Diagnostické entity, None (default) - Normálne entity
         ),
@@ -123,31 +110,20 @@ async def async_setup_entry(
     async_add_entities(entities)
 
 class SensorEntityDefinition(SensorEntity):
+    _attr_should_poll = False
+    _attr_has_entity_name = True
 
     @property
     def device_info(self) -> DeviceInfo:
-        return DeviceInfo(
-            identifiers={(DOMAIN, self._entry_id)},
-            name=self._instance.settings.device_name,
-            manufacturer=MANUFACTURER,
-            model=MODEL,
-            sw_version=VERSION,
-            configuration_url=DOCUMENTATION_URL,
+        return heating_coil_device_info(
+            self._instance.hass, self._entry_id, self._instance.settings.device_name
         )
-
-    @property
-    def has_entity_name(self) -> bool:
-        """Bypass entity registry cache – always use current setting."""
-        return self._attr_has_entity_name
 
     def __init__(
         self,
         instance,
         entry_id: str,
         entity_id: str,
-        name: str,
-        translations: dict = None,
-        icon: str = "mdi:eye",
         default_value: str = None,
         enabled_by_default: bool = True,
         device_class: SensorDeviceClass | None = None,
@@ -164,28 +140,9 @@ class SensorEntityDefinition(SensorEntity):
         self._instance = instance
         self._entry_id = entry_id
         
-        # Sanitize device name for entity ID
-        from .const import sanitize_device_name
-        device_name_sanitized = sanitize_device_name(instance.settings.device_name)
-        
         self._attr_unique_id = f"{entry_id}_{entity_id}"
-
-        # Získať preložený názov entity
-        entity_display_name = name
-        if translations:
-            entity_trans = translations.get("entity", {}).get("sensor", {}).get(entity_id, {})
-            translated_name = entity_trans.get("name")
-            if translated_name:
-                entity_display_name = translated_name
-
-        self._attr_has_entity_name = True
-        if instance.settings.include_device_name_in_entity:
-            self._attr_name = f"- {entity_display_name}"
-        else:
-            self._attr_name = entity_display_name
-        
-        self.entity_id = f"sensor.{device_name_sanitized}_{entity_id}"
-        self._attr_icon = icon
+        self._attr_translation_key = entity_id
+        self.entity_id = build_entity_id("sensor", instance.settings.device_name, entity_id)
         self._entity_id = entity_id
         self._attr_native_value = default_value
         self._attr_available = available
@@ -242,6 +199,8 @@ class SensorEntityDefinition(SensorEntity):
 # ===========================================================================
 
 class GeneralSensorEntity(SensorEntity):
+    _attr_should_poll = False
+    _attr_has_entity_name = True
 
     @property
     def device_info(self) -> DeviceInfo:
@@ -259,11 +218,7 @@ class GeneralSensorEntity(SensorEntity):
         hass: HomeAssistant,
         entry_id: str,
         device_name: str,
-        include_device_name: bool,
         entity_id_suffix: str,
-        name: str,
-        translations: dict = None,
-        icon: str = "mdi:eye",
         default_value: str = None,
         device_class: SensorDeviceClass | None = None,
         state_class: SensorStateClass | None = None,
@@ -277,24 +232,8 @@ class GeneralSensorEntity(SensorEntity):
         self._entity_id_suffix = entity_id_suffix
 
         self._attr_unique_id = f"{entry_id}_{entity_id_suffix}"
-
-        # Získať preložený názov entity
-        entity_display_name = name
-        if translations:
-            entity_trans = translations.get("entity", {}).get("sensor", {}).get(entity_id_suffix, {})
-            translated_name = entity_trans.get("name")
-            if translated_name:
-                entity_display_name = translated_name
-
-        if include_device_name:
-            self._attr_has_entity_name = True
-            self._attr_name = entity_display_name
-        else:
-            self._attr_has_entity_name = False
-            self._attr_name = entity_display_name
-
-        self.entity_id = f"sensor.{GENERAL_ENTITY_ID_PREFIX}_{entity_id_suffix}"
-        self._attr_icon = icon
+        self._attr_translation_key = entity_id_suffix
+        self.entity_id = build_entity_id("sensor", device_name, entity_id_suffix)
         self._attr_native_value = default_value
         self._attr_entity_registry_enabled_default = True
         self._attr_entity_registry_visible_default = True
@@ -329,14 +268,9 @@ class GeneralSensorEntity(SensorEntity):
         Virtuálne špirály sa nezapočítavajú (ich výkon je súčtom Slave špirál,
         ktoré sa započítavajú priamo).
         """
-        domain_data = self.hass.data.get(DOMAIN, {})
         total_kw = 0.0
 
-        for entry_id, entry_data in domain_data.items():
-            if entry_id == "shared":
-                continue
-            if not isinstance(entry_data, dict):
-                continue
+        for entry_data in get_all_entry_data(self.hass).values():
             if entry_data.get(CONF_DEVICE_TYPE) != DEVICE_TYPE_HEATING_COIL:
                 continue
 
@@ -369,6 +303,8 @@ class GeneralSensorEntity(SensorEntity):
 # ===========================================================================
 
 class ModbusNodeSensorEntity(SensorEntity):
+    _attr_should_poll = False
+    _attr_has_entity_name = True
 
     @property
     def device_info(self) -> DeviceInfo:
@@ -386,12 +322,8 @@ class ModbusNodeSensorEntity(SensorEntity):
         hass: HomeAssistant,
         entry_id: str,
         device_name: str,
-        include_device_name: bool,
         node_number: int,
         entity_id_suffix: str,
-        name: str,
-        translations: dict = None,
-        icon: str = "mdi:eye",
         default_value: str = None,
     ) -> None:
         """Initialize the Modbus Node sensor."""
@@ -403,25 +335,9 @@ class ModbusNodeSensorEntity(SensorEntity):
 
         self._attr_unique_id = f"{entry_id}_{entity_id_suffix}"
         self._attr_translation_key = entity_id_suffix
-
-        # Získať preložený názov entity
-        entity_display_name = name
-        if translations:
-            entity_trans = translations.get("entity", {}).get("sensor", {}).get(entity_id_suffix, {})
-            translated_name = entity_trans.get("name")
-            if translated_name:
-                entity_display_name = translated_name
-
-        if include_device_name:
-            self._attr_has_entity_name = True
-            self._attr_name = entity_display_name
-        else:
-            self._attr_has_entity_name = False
-            self._attr_name = entity_display_name
-
-        self.entity_id = f"sensor.{MODBUS_NODE_ENTITY_ID_PREFIX}_{node_number}_{entity_id_suffix}"
-        self._attr_icon = icon
+        self.entity_id = build_entity_id("sensor", device_name, entity_id_suffix)
         self._attr_native_value = 0
+        self._attr_entity_category = EntityCategory.DIAGNOSTIC
         self._attr_entity_registry_enabled_default = True
         self._attr_entity_registry_visible_default = True
 
@@ -442,13 +358,10 @@ class ModbusNodeSensorEntity(SensorEntity):
     @callback
     def _handle_error_code_update(self) -> None:
         """Načíta error_code z ModbusNodeInstance a aktualizuje senzor."""
-        domain_data = self.hass.data.get(DOMAIN, {})
-        entry_data = domain_data.get(self._entry_id)
-        if entry_data and isinstance(entry_data, dict):
-            modbus_node = entry_data.get("modbus_node_instance")
-            if modbus_node is not None:
-                self._attr_native_value = modbus_node.error_code
-                self.async_write_ha_state()
+        modbus_node = get_entry_data(self.hass, self._entry_id).get("modbus_node_instance")
+        if modbus_node is not None:
+            self._attr_native_value = modbus_node.error_code
+            self.async_write_ha_state()
 
     @property
     def native_value(self):

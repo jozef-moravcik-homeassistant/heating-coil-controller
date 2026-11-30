@@ -1,14 +1,18 @@
-"""The Heating_Coil_Controller"""
-"""Author: Jozef Moravcik"""
-"""email: jozef.moravcik@moravcik.eu"""
+"""The Heating_Coil_Controller
+Author: Jozef Moravcik
+email: jozef.moravcik@moravcik.eu
 
-""" const.py """
+const.py
 
-"""Constants for the Heating_Coil_Controller."""
+Constants for the Heating_Coil_Controller.
+"""
+
+import re as _re
+
 from homeassistant.const import STATE_ON, STATE_OFF, STATE_UNKNOWN, STATE_UNAVAILABLE, STATE_OK, STATE_PROBLEM
 
 DOMAIN = "heating_coil_controller"
-VERSION = "0.01.04"
+VERSION = "1.0.1"
 MANUFACTURER = "Jozef Moravcik"
 MODEL = "Heating Coil"
 NAME = "Heating Coil Controller"
@@ -16,11 +20,10 @@ DOCUMENTATION_URL = "https://github.com/jozef-moravcik-homeassistant/heating-coi
 
 def sanitize_device_name(device_name: str) -> str:
     """Sanitize device name for use in entity IDs."""
-    import re
     # Convert to lowercase
     sanitized = device_name.lower()
     # Replace spaces and special characters with underscore
-    sanitized = re.sub(r'[^a-z0-9]+', '_', sanitized)
+    sanitized = _re.sub(r'[^a-z0-9]+', '_', sanitized)
     # Remove leading/trailing underscores
     sanitized = sanitized.strip('_')
     # Limit length
@@ -67,8 +70,6 @@ DEFAULT_DEVICE_TYPE = DEVICE_TYPE_GENERAL
 CONF_DEVICE_NAME = "device_name"
 DEFAULT_DEVICE_NAME = "Coil 1"
 
-CONF_INCLUDE_DEVICE_NAME_IN_ENTITY = "include_device_name_in_entity"
-DEFAULT_INCLUDE_DEVICE_NAME_IN_ENTITY = True
 
 CONF_VIRTUAL_HEATING_COIL = "virtual_heating_coil"
 DEFAULT_VIRTUAL_HEATING_COIL = False
@@ -186,6 +187,7 @@ CONF_MODBUS_MESSAGE_WAIT          = "message_wait_millisecond"
 CONF_MODBUS_TIMEOUT               = "timeout"
 CONF_MODBUS_HOST                  = "host"
 CONF_MODBUS_DEVICE_ID             = "modbus_device_id"
+CONF_MODBUS_RTU_CONVERSION        = "rtu_conversion"   # TCP/UDP: RTU rámce cez TCP/UDP (RTU over TCP/UDP)
 
 DEFAULT_MODBUS_DEVICE_ID          = 1
 MIN_MODBUS_DEVICE_ID              = 1
@@ -194,17 +196,18 @@ MAX_MODBUS_DEVICE_ID              = 254
 DEFAULT_MODBUS_BAUDRATE           = 9600
 DEFAULT_MODBUS_BYTESIZE           = 8
 DEFAULT_MODBUS_STOPBITS           = 1
-DEFAULT_MODBUS_PARITY             = "n"
-DEFAULT_MODBUS_DELAY              = 1
+DEFAULT_MODBUS_PARITY             = "N"
+DEFAULT_MODBUS_DELAY              = 0     # s – čakanie po otvorení spojenia pred prvou správou (USB)
 DEFAULT_MODBUS_MESSAGE_WAIT       = 50
 DEFAULT_MODBUS_TIMEOUT            = 1
 DEFAULT_MODBUS_TCP_PORT           = 502
+DEFAULT_MODBUS_RTU_CONVERSION     = False
 
 MODBUS_BAUDRATE_OPTIONS  = [300, 600, 1200, 2400, 4800, 9600, 14400, 19200, 38400, 56000, 57600, 115200, 128000, 230400, 256000]
 MODBUS_BYTESIZE_OPTIONS  = [5, 6, 7, 8]
 MODBUS_STOPBITS_OPTIONS  = [1, 2]
-# n = None, e = Even, o = Odd, m = Mark
-MODBUS_PARITY_OPTIONS    = ["n", "e", "o", "m"]
+# N = None, E = Even, O = Odd, M = Mark
+MODBUS_PARITY_OPTIONS    = ["N", "E", "O", "M"]
 
 ##############################################################################################################################
 # DAC output configuration ###################################################################################################
@@ -215,9 +218,9 @@ MIN_DAC_OUTPUT_PORT_ID = 1
 MAX_DAC_OUTPUT_PORT_ID = 32
 
 CONF_DAC_OUTPUT_TYPE = "dac_output_type"
-DAC_OUTPUT_TYPE_0_10V  = "0_10v"
-DAC_OUTPUT_TYPE_0_20MA = "0_20ma"
-DAC_OUTPUT_TYPE_4_20MA = "4_20ma"
+DAC_OUTPUT_TYPE_0_10V  = "0_10V"
+DAC_OUTPUT_TYPE_0_20MA = "0_20mA"
+DAC_OUTPUT_TYPE_4_20MA = "4_20mA"
 DAC_OUTPUT_TYPE_OPTIONS = [
     DAC_OUTPUT_TYPE_0_10V,
     DAC_OUTPUT_TYPE_0_20MA,
@@ -293,7 +296,7 @@ CONF_SOLAR_SENSOR_RAMP_DOWN_POWER_CYCLE = "solar_sensor_ramp_down_power_cycle"
 
 DEFAULT_SOLAR_SENSOR_ENABLE              = False
 DEFAULT_SOLAR_SENSOR_ENTITY              = ""
-DEFAULT_SOLAR_SENSOR_UNIT                = "kw"
+DEFAULT_SOLAR_SENSOR_UNIT                = "kW"
 DEFAULT_MAXIMUM_SOLAR_RADIATION_VALUE    = 1500
 DEFAULT_SOLAR_SENSOR_ATTENUATION         = 100
 DEFAULT_SOLAR_SENSOR_RAMP_UP_POWER_STEP  = 2
@@ -316,7 +319,7 @@ CONF_PV_POWER_RAMP_DOWN_POWER_CYCLE = "pv_power_ramp_down_power_cycle"
 
 DEFAULT_PV_POWER_ENABLE              = False
 DEFAULT_PV_POWER_ENTITY              = ""
-DEFAULT_PV_POWER_UNIT                = "kw"
+DEFAULT_PV_POWER_UNIT                = "kW"
 DEFAULT_PV_POWER_MAX_POWER           = 10.0
 DEFAULT_PV_POWER_RATIO         = 100
 DEFAULT_PV_POWER_RAMP_UP_POWER_STEP  = 2
@@ -327,8 +330,8 @@ DEFAULT_PV_POWER_RAMP_DOWN_POWER_CYCLE = 2
 ##############################################################################################################################
 # Sensor unit options (shared across all power control sections) #############################################################
 ##############################################################################################################################
-SENSOR_UNIT_W  = "w"
-SENSOR_UNIT_KW = "kw"
+SENSOR_UNIT_W  = "W"
+SENSOR_UNIT_KW = "kW"
 SENSOR_UNIT_OPTIONS = [SENSOR_UNIT_W, SENSOR_UNIT_KW]
 DEFAULT_SENSOR_UNIT = SENSOR_UNIT_KW
 
@@ -348,7 +351,7 @@ CONF_POWER_GRID_RAMP_DOWN_POWER_CYCLE = "power_grid_ramp_down_power_cycle"
 
 DEFAULT_POWER_GRID_ENABLE              = False
 DEFAULT_POWER_GRID_ENTITY              = ""
-DEFAULT_POWER_GRID_UNIT                = "kw"
+DEFAULT_POWER_GRID_UNIT                = "kW"
 DEFAULT_POWER_GRID_DEAD_ZONE_W        = 300
 DEFAULT_POWER_GRID_OFFSET_W           = 100
 DEFAULT_POWER_GRID_OFFSET_EXPORT_LIMIT_W = 9000
@@ -372,7 +375,7 @@ CONF_BATTERY_POWER_RAMP_DOWN_POWER_CYCLE = "battery_power_ramp_down_power_cycle"
 
 DEFAULT_BATTERY_POWER_ENABLE              = False
 DEFAULT_BATTERY_POWER_ENTITY              = ""
-DEFAULT_BATTERY_POWER_UNIT                = "kw"
+DEFAULT_BATTERY_POWER_UNIT                = "kW"
 DEFAULT_BATTERY_POWER_DEAD_ZONE_W        = 300
 DEFAULT_BATTERY_POWER_OFFSET_W           = -1000
 DEFAULT_BATTERY_POWER_RAMP_UP_POWER_STEP  = 2
@@ -393,10 +396,25 @@ CONF_STRATEGY_1_POWER_GRID_OFFSET_W       = "strategy_1_power_grid_offset_w"
 CONF_STRATEGY_1_POWER_GRID_OFFSET_EXPORT_LIMIT_W = "strategy_1_power_grid_offset_export_limit_w"
 CONF_STRATEGY_1_BATTERY_CHARGING_ENABLEMENT_STATE = "strategy_1_entity_battery_charging_enablement_state"
 CONF_STRATEGY_1_BATTERY_STATE_OF_CHARGE           = "strategy_1_entity_battery_state_of_charge"
+CONF_STRATEGY_1_BATTERY_MAX_CHARGE_CURRENT_ENTITY = "strategy_1_battery_max_charge_current_entity"
+# Voliteľný ďalší (nezávislý) obmedzovač nabíjacieho prúdu v meniči, ktorý BMS
+# nemusí vidieť/hlásiť (napr. interný limit meniča). Pri výpočte maximálneho
+# nabíjacieho výkonu sa použije MENŠIA z hodnôt tejto entity a
+# CONF_STRATEGY_1_BATTERY_MAX_CHARGE_CURRENT_ENTITY. Ak nie je nastavená
+# (prázdny reťazec), použije sa len max. povolený nabíjací prúd ako doteraz.
+CONF_STRATEGY_1_BATTERY_CHARGE_CURRENT_LIMIT_ENTITY = "strategy_1_battery_charge_current_limit_entity"
+CONF_STRATEGY_1_BATTERY_VOLTAGE_ENTITY    = "strategy_1_battery_voltage_entity"
 CONF_STRATEGY_1_BATTERY_POWER_ENTITY      = "strategy_1_battery_power_entity"
 CONF_STRATEGY_1_BATTERY_POWER_UNIT        = "strategy_1_battery_power_unit"
 CONF_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_W = "strategy_1_battery_power_dead_zone_w"
+# Mŕtva zóna batérie použitá v scenári 3/4 (batéria sa nenabíja – SOC=100% alebo
+# nabíjanie vypnuté), keď effective_battery_offset=0. Plne nabitá batéria má bežne
+# drobné výkyvy vybíjania (vlastná spotreba/BMS), preto je táto zóna zámerne širšia
+# než mŕtva zóna používaná pri aktívnom nabíjaní (CONF_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_W).
+CONF_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_IDLE_W = "strategy_1_battery_power_dead_zone_idle_w"
 CONF_STRATEGY_1_BATTERY_POWER_OFFSET_W    = "strategy_1_battery_power_offset_w"
+CONF_STRATEGY_1_BATTERY_STALL_THRESHOLD_W = "strategy_1_battery_stall_threshold_w"
+CONF_STRATEGY_1_BATTERY_STALL_DURATION_S  = "strategy_1_battery_stall_duration_s"
 CONF_STRATEGY_1_SOLAR_SENSOR_ENTITY       = "strategy_1_solar_sensor_entity"
 CONF_STRATEGY_1_SOLAR_SENSOR_UNIT         = "strategy_1_solar_sensor_unit"
 CONF_STRATEGY_1_MAXIMUM_SOLAR_RADIATION_VALUE = "strategy_1_maximum_solar_radiation_value"
@@ -404,16 +422,22 @@ CONF_STRATEGY_1_SOLAR_SENSOR_ATTENUATION  = "strategy_1_solar_sensor_attenuation
 
 DEFAULT_STRATEGY_1_GRID_EXPORT_STATUS_ENTITY = ""
 DEFAULT_STRATEGY_1_POWER_GRID_ENTITY         = ""
-DEFAULT_STRATEGY_1_POWER_GRID_UNIT           = "kw"
+DEFAULT_STRATEGY_1_POWER_GRID_UNIT           = "kW"
 DEFAULT_STRATEGY_1_POWER_GRID_DEAD_ZONE_W    = 300
 DEFAULT_STRATEGY_1_POWER_GRID_OFFSET_W       = 100
 DEFAULT_STRATEGY_1_POWER_GRID_OFFSET_EXPORT_LIMIT_W = 9000
 DEFAULT_STRATEGY_1_BATTERY_CHARGING_ENABLEMENT_STATE = ""
 DEFAULT_STRATEGY_1_BATTERY_STATE_OF_CHARGE           = ""
+DEFAULT_STRATEGY_1_BATTERY_MAX_CHARGE_CURRENT_ENTITY = ""
+DEFAULT_STRATEGY_1_BATTERY_CHARGE_CURRENT_LIMIT_ENTITY = ""
+DEFAULT_STRATEGY_1_BATTERY_VOLTAGE_ENTITY    = ""
 DEFAULT_STRATEGY_1_BATTERY_POWER_ENTITY      = ""
 DEFAULT_STRATEGY_1_BATTERY_POWER_UNIT        = "W"
 DEFAULT_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_W = 300
-DEFAULT_STRATEGY_1_BATTERY_POWER_OFFSET_W    = -1000
+DEFAULT_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_IDLE_W = 500
+DEFAULT_STRATEGY_1_BATTERY_POWER_OFFSET_W    = 1000
+DEFAULT_STRATEGY_1_BATTERY_STALL_THRESHOLD_W = 50
+DEFAULT_STRATEGY_1_BATTERY_STALL_DURATION_S  = 180
 DEFAULT_STRATEGY_1_SOLAR_SENSOR_ENTITY       = ""
 DEFAULT_STRATEGY_1_SOLAR_SENSOR_UNIT         = "W"
 DEFAULT_STRATEGY_1_MAXIMUM_SOLAR_RADIATION_VALUE = 1500
@@ -464,7 +488,7 @@ CONF_STRATEGY_2_SOLAR_SENSOR_RAMP_DOWN_FAST_THRESHOLD = "strategy_2_solar_sensor
 
 DEFAULT_STRATEGY_2_GRID_EXPORT_STATUS_ENTITY            = ""
 DEFAULT_STRATEGY_2_POWER_GRID_ENTITY                    = ""
-DEFAULT_STRATEGY_2_POWER_GRID_UNIT                      = "kw"
+DEFAULT_STRATEGY_2_POWER_GRID_UNIT                      = "kW"
 DEFAULT_STRATEGY_2_POWER_GRID_DEAD_ZONE_W               = 300
 DEFAULT_STRATEGY_2_POWER_GRID_OFFSET_W                  = 100
 DEFAULT_STRATEGY_2_POWER_GRID_OFFSET_EXPORT_LIMIT_W     = 9000
@@ -509,7 +533,40 @@ MAX_THERMAL_PROTECTION_MAX_TEMP = 90
 
 # Binary sensor entity name for thermal protection state
 ENTITY_THERMAL_PROTECTION_ACTIVE = "thermal_protection_active"
+ENTITY_BATTERY_CHARGING_STALLED = "battery_charging_stalled"
 
 ##############################################################################################################################
 # Default values of static parameters ########################################################################################
 ##############################################################################################################################
+
+
+# DAC value is re-sent at least this often (seconds) even when unchanged
+DAC_REFRESH_INTERVAL = 60
+# Thermal protection fails safe (ON) when the temperature sensor is unusable longer than this (seconds)
+THERMAL_SENSOR_UNAVAILABLE_TIMEOUT = 300
+
+
+# ---------------------------------------------------------------------------
+# Entity ID object parts – fixed (English), independent of the HA language / translations.
+# entity_id = <platform>.<sanitized device name>_<object id>
+# ---------------------------------------------------------------------------
+ENTITY_OBJECT_IDS = {
+    ENTITY_ENABLE: "enable",
+    ENTITY_AUTO_POWER_CONTROL: "automatic_power_control",
+    ENTITY_ONLY_USE_POWER_ABOVE_EXPORT_LIMIT: "only_use_power_above_the_export_limit",
+    ENTITY_MAX_POWER: "max_power",
+    ENTITY_OUTPUT_POWER_PERCENT: "output_power_percent",
+    ENTITY_OUTPUT_POWER_KW: "output_power_kw",
+    ENTITY_THERMAL_PROTECTION_ACTIVE: "safety_fuse",
+    ENTITY_BATTERY_CHARGING_STALLED: "battery_charging_stalled",
+    ENTITY_GENERAL_SENSOR_TOTAL_POWER: "total_power",
+    ENTITY_GENERAL_BUTTON_OFF_ALL: "turn_off_all",
+    ENTITY_GENERAL_BUTTON_ON_ALL: "turn_on_all",
+    ENTITY_MODBUS_NODE_SENSOR_ERROR_CODE: "error_code",
+}
+
+
+def build_entity_id(platform: str, device_name: str, entity_key: str) -> str:
+    """Build a language-independent entity_id (used for first registration only)."""
+    object_id = ENTITY_OBJECT_IDS.get(entity_key, entity_key)
+    return f"{platform}.{sanitize_device_name(device_name)}_{object_id}"

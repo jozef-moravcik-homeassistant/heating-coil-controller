@@ -1,49 +1,48 @@
+"""The Heating Coil Controller
+Author: Jozef Moravcik
+email: jozef.moravcik@moravcik.eu
+
+number.py
+
+Number platform for Heating Coil Controller.
+"""
 from __future__ import annotations
-"""The Heating Coil Controller"""
-"""Author: Jozef Moravcik"""
-"""email: jozef.moravcik@moravcik.eu"""
-
-""" number.py """
-
-"""Number platform for Heating Coil Controller."""
 
 import logging
-from typing import Any
 
 from homeassistant.components.number import NumberEntity, NumberMode, NumberDeviceClass
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.restore_state import RestoreEntity
-from homeassistant.helpers.entity import EntityCategory, DeviceInfo
+from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.entity import EntityCategory
 
-from .helpers import load_translations
 from .const import (
+    build_entity_id,
     DOMAIN,
-    VERSION,
-    MANUFACTURER,
-    MODEL,
-    NAME,
-    DOCUMENTATION_URL,
     CONF_DEVICE_TYPE,
     DEVICE_TYPE_HEATING_COIL,
-    DEVICE_TYPE_MODBUS_NODE,
     ENTITY_MAX_POWER,
     DEFAULT_MAX_POWER,
     MIN_MAX_POWER,
     MAX_MAX_POWER,
-    CONF_MODBUS_NODE_ENTRY_ID,
-    DEFAULT_MODBUS_NODE_ENTRY_ID,
-    CONF_DAC_OUTPUT_PORT_ID,
-    DEFAULT_DAC_OUTPUT_PORT_ID,
-    CONF_MODBUS_DEVICE_ID,
-    DEFAULT_MODBUS_DEVICE_ID,
     POWER_CONTROL_STRATEGY_MANUAL,
     ENTITY_AUTO_POWER_CONTROL,
 )
+from .helpers import (
+    HeatingCoilConfigEntry,
+    get_all_entry_data,
+    get_entry_data,
+    get_master_entry_id,
+    get_slave_entry_ids,
+    heating_coil_device_info,
+)
 
 LOGGER = logging.getLogger(__name__)
+
+# Entity sa nedotazujú (should_poll = False) – bez obmedzenia paralelných aktualizácií
+PARALLEL_UPDATES = 0
 
 
 def _coerce_value(value: float, step: float) -> int | float:
@@ -57,11 +56,11 @@ def _coerce_value(value: float, step: float) -> int | float:
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: HeatingCoilConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up number entities."""
-    data = hass.data[DOMAIN][entry.entry_id]
+    data = entry.runtime_data
     device_type = data.get(CONF_DEVICE_TYPE, DEVICE_TYPE_HEATING_COIL)
 
     # General a Modbus Node nemajú number entity
@@ -70,17 +69,12 @@ async def async_setup_entry(
 
     instance = data["instance"]
     
-    # Načítať translations asynchrónne
-    translations = await load_translations(hass)
 
     entities = [
         NumberEntityDefinition(
             instance,
             entry_id = entry.entry_id,
-            translations = translations,
             entity_id = ENTITY_MAX_POWER,
-            name = "Max. Power",
-            icon = "mdi:flash",
             min_value = MIN_MAX_POWER,
             max_value = MAX_MAX_POWER,
             step = 1,
@@ -94,35 +88,24 @@ async def async_setup_entry(
     ]
 
     numbers_dict = {entity._entity_id: entity for entity in entities}
-    hass.data[DOMAIN][entry.entry_id]["numbers"] = numbers_dict
+    entry.runtime_data["numbers"] = numbers_dict
     async_add_entities(entities)
 
 class NumberEntityDefinition(NumberEntity, RestoreEntity):
+    _attr_should_poll = False
+    _attr_has_entity_name = True
 
     @property
     def device_info(self) -> DeviceInfo:
-        return DeviceInfo(
-            identifiers={(DOMAIN, self._entry_id)},
-            name=self._instance.settings.device_name,
-            manufacturer=MANUFACTURER,
-            model=MODEL,
-            sw_version=VERSION,
-            configuration_url=DOCUMENTATION_URL,
+        return heating_coil_device_info(
+            self._instance.hass, self._entry_id, self._instance.settings.device_name
         )
-
-    @property
-    def has_entity_name(self) -> bool:
-        """Bypass entity registry cache – always use current setting."""
-        return self._attr_has_entity_name
 
     def __init__(
         self,
         instance,
         entry_id: str,
         entity_id: str,
-        name: str,
-        translations: dict = None,
-        icon: str = "mdi:numeric",
         min_value: float = 0,
         max_value: float = 1,
         step: float = 1,
@@ -137,28 +120,9 @@ class NumberEntityDefinition(NumberEntity, RestoreEntity):
         self._instance = instance
         self._entry_id = entry_id
         
-        # Sanitize device name for entity ID
-        from .const import sanitize_device_name
-        device_name_sanitized = sanitize_device_name(instance.settings.device_name)
-        
         self._attr_unique_id = f"{entry_id}_{entity_id}"
-
-        # Získať preložený názov entity
-        entity_display_name = name
-        if translations:
-            entity_trans = translations.get("entity", {}).get("number", {}).get(entity_id, {})
-            translated_name = entity_trans.get("name")
-            if translated_name:
-                entity_display_name = translated_name
-
-        self._attr_has_entity_name = True
-        if instance.settings.include_device_name_in_entity:
-            self._attr_name = f"- {entity_display_name}"
-        else:
-            self._attr_name = entity_display_name
-        
-        self.entity_id = f"number.{device_name_sanitized}_{entity_id}"
-        self._attr_icon = icon
+        self._attr_translation_key = entity_id
+        self.entity_id = build_entity_id("number", instance.settings.device_name, entity_id)
         self._entity_id = entity_id
         self._attr_native_min_value = min_value
         self._attr_native_max_value = max_value
@@ -189,13 +153,13 @@ class NumberEntityDefinition(NumberEntity, RestoreEntity):
             try:
                 restored = float(last_state.state)
                 self._attr_native_value = _coerce_value(restored, self._attr_native_step)
-                LOGGER.debug(f"Restored state for {self.entity_id}: {self._attr_native_value}")
+                LOGGER.debug("Restored state for %s: %s", self.entity_id, self._attr_native_value)
             except (ValueError, TypeError):
                 self._attr_native_value = _coerce_value(self._default_value, self._attr_native_step)
-                LOGGER.debug(f"Failed to restore state for {self.entity_id}, using default: {self._default_value}")
+                LOGGER.debug("Failed to restore state for %s, using default: %s", self.entity_id, self._default_value)
         else:
             self._attr_native_value = _coerce_value(self._default_value, self._attr_native_step)
-            LOGGER.debug(f"No saved state for {self.entity_id}, using default: {self._default_value}")
+            LOGGER.debug("No saved state for %s, using default: %s", self.entity_id, self._default_value)
 
         # Subscribe to updates
         self.async_on_remove(
@@ -216,7 +180,7 @@ class NumberEntityDefinition(NumberEntity, RestoreEntity):
         """Set the value of the number entity."""
         self._attr_native_value = _coerce_value(value, self._attr_native_step)
         self.async_write_ha_state()
-        LOGGER.debug(f"Number {self.entity_id} set to {self._attr_native_value}")
+        LOGGER.debug("Number %s set to %s", self.entity_id, self._attr_native_value)
         # Synchronizácia max_power v rámci master skupiny
         if self._entity_id == ENTITY_MAX_POWER:
             await self._sync_group_max_power(value)
@@ -234,8 +198,6 @@ class NumberEntityDefinition(NumberEntity, RestoreEntity):
             return
         self._group_syncing = True
         try:
-            from .helpers import get_slave_entry_ids, get_master_entry_id
-
             # Zistiť či som Master (nemám vlastného mastera)
             my_master = get_master_entry_id(self.hass, self._entry_id)
             if my_master is not None:
@@ -247,7 +209,7 @@ class NumberEntityDefinition(NumberEntity, RestoreEntity):
             if not slaves:
                 return
 
-            domain_data = self.hass.data.get(DOMAIN, {})
+            domain_data = get_all_entry_data(self.hass)
 
             for peer_eid in slaves:
                 peer_data = domain_data.get(peer_eid, {})
@@ -278,8 +240,7 @@ class NumberEntityDefinition(NumberEntity, RestoreEntity):
         rytmus a táto metóda ich neovplyvní.
         """
         try:
-            domain_data = self.hass.data.get(DOMAIN, {})
-            entry_data = domain_data.get(self._entry_id, {})
+            entry_data = get_entry_data(self.hass, self._entry_id)
             instance = entry_data.get("instance")
             if instance is None:
                 return
@@ -305,6 +266,6 @@ class NumberEntityDefinition(NumberEntity, RestoreEntity):
                 "[strategy=%s, auto_power_control=%s]",
                 self._attr_native_value, strategy, auto_power_control_on,
             )
-            await instance.my_controller()
+            await instance.async_request_immediate_update()
         except Exception as e:
             LOGGER.error("Error in _trigger_manual_mode_update: %s", e)

@@ -1,44 +1,52 @@
-"""The Heating Coil Controller"""
-"""Author: Jozef Moravcik"""
-"""email: jozef.moravcik@moravcik.eu"""
+"""The Heating Coil Controller
+Author: Jozef Moravcik
+email: jozef.moravcik@moravcik.eu
 
-""" config_change_logger.py """
+config_change_logger.py
 
-"""
-Logger zmien konfiguračných parametrov heating_coil_controller.
+Logger of configuration changes of heating_coil_controller.
 
-Pri každej zmene konfigurácie (uložení options flow) sa zaznamená
-kompletný snapshot všetkých parametrov s časovou značkou.
-Porovnaním dvoch po sebe idúcich snapshotov je možné zistiť,
-čo sa kedy zmenilo.
+On every configuration change (options flow save) a full snapshot of all
+parameters with a timestamp is appended to a CSV file. Comparing two
+consecutive snapshots shows what changed and when.
 
-Log súbor: config/analysis/heating_coil_controller/csv/_config_changes_log.csv
+Log file: <config dir>/logs/heating_coil_controller/_config_changes_log.csv
 """
 
 import csv
 import os
-from datetime import datetime
 
-CONFIG_CHANGE_LOG_PATH = "/config/logs/heating_coil_controller/_config_changes_log.csv"
+from homeassistant.util import dt as dt_util
+
+CONFIG_CHANGE_LOG_DIR = os.path.join("logs", "heating_coil_controller")
+CONFIG_CHANGE_LOG_FILENAME = "_config_changes_log.csv"
+CONFIG_CHANGE_LOG_MAX_BYTES = 5 * 1024 * 1024  # rotate the file above this size
 
 
-def log_config_snapshot(entry_id: str, title: str, config: dict):
-    """Zaznamená snapshot konfiguračných parametrov do CSV súboru.
+def log_config_snapshot(config_dir: str, entry_id: str, title: str, config: dict) -> None:
+    """Append a snapshot of the configuration parameters to the CSV file.
 
-    Každý riadok = jeden parameter s časovou značkou.
-    Parametre sa dajú filtrovať podľa entry_id a timestamp.
+    One row = one parameter with a timestamp. Rows can be filtered by entry_id and timestamp.
+    Blocking I/O – run it in an executor.
 
     Args:
-        entry_id: ID config entry
-        title: názov zariadenia
-        config: aktuálna konfigurácia (data + options)
+        config_dir: Home Assistant configuration directory (hass.config.config_dir)
+        entry_id: config entry ID
+        title: device name
+        config: current configuration (data + options)
     """
-    os.makedirs(os.path.dirname(CONFIG_CHANGE_LOG_PATH), exist_ok=True)
+    log_dir = os.path.join(config_dir, CONFIG_CHANGE_LOG_DIR)
+    log_path = os.path.join(log_dir, CONFIG_CHANGE_LOG_FILENAME)
+    os.makedirs(log_dir, exist_ok=True)
 
-    file_exists = os.path.exists(CONFIG_CHANGE_LOG_PATH)
-    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    # Simple rotation so the file does not grow without limit
+    if os.path.exists(log_path) and os.path.getsize(log_path) > CONFIG_CHANGE_LOG_MAX_BYTES:
+        os.replace(log_path, log_path + ".old")
 
-    with open(CONFIG_CHANGE_LOG_PATH, "a", newline="", encoding="utf-8") as f:
+    file_exists = os.path.exists(log_path)
+    now_str = dt_util.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    with open(log_path, "a", newline="", encoding="utf-8") as f:
         writer = csv.writer(f, delimiter=";")
         if not file_exists:
             writer.writerow(["timestamp", "entry_id", "title", "parameter", "value"])
