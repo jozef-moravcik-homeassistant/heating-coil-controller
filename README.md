@@ -193,16 +193,15 @@ Devices are named automatically: `General`, `Modbus Node 1`, `Modbus Node 2`, ..
 
 ![DEVICES](docs/images/devices.jpg) 
 
-
 All parameters can be changed later with the **Configure** button of the device.
-
-<!-- IMAGE: device type selection -->
 
 ---
 
 ## 🧰 Configuration
 
 ### General Device
+
+![DEVICE: General, Configuration page 1](docs/images/device_general_configuration_page_1.jpg) 
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
@@ -211,6 +210,7 @@ All parameters can be changed later with the **Configure** button of the device.
 ### Modbus Node Device
 
 **Basic settings**
+![DEVICE: Modbus Node, Configuration page: Basic settings](docs/images/device_modbus_node_configuration_page_basic_settings.jpg) 
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
@@ -218,7 +218,11 @@ All parameters can be changed later with the **Configure** button of the device.
 | **DAC Type** | AMVOL08 | Type of the DAC module - determines the conversion of 0-100 % to the register value |
 | **Connection Type** | Existing Modbus Node | USB Port, TCP Server, UDP Server or Existing Modbus Node |
 
+**Modbus Connection**
+![DEVICE: Modbus Node, Configuration page: Modbus Connection - USB](docs/images/device_modbus_node_configuration_page_modbus_connection.jpg)
+
 **USB Port (serial)**
+![DEVICE: Modbus Node, Configuration page: Modbus Connection - USB](docs/images/device_modbus_node_configuration_page_modbus_connection_usb.jpg)
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
@@ -229,6 +233,7 @@ All parameters can be changed later with the **Configure** button of the device.
 | **Timeout in seconds** | 1 | How long to wait for the response of the DAC (decimal values allowed, e.g. `0.3`) |
 
 **TCP Server / UDP Server**
+![DEVICE: Modbus Node, Configuration page: Modbus Connection - TCP](docs/images/device_modbus_node_configuration_page_modbus_connection_tcp.jpg)
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
@@ -249,11 +254,12 @@ Many Ethernet/RS485 gateways can either **convert** Modbus TCP to Modbus RTU the
 | ON | ON | ❌ |
 | OFF | OFF | ❌ |
 
-**Existing Modbus Node**
+**Existing Modbus Node (sharred HUB)**
+![DEVICE: Modbus Node, Configuration page: Modbus Connection - TCP](docs/images/device_modbus_node_configuration_page_modbus_connection_hub.jpg)
 
 | Parameter | Description |
 |-----------|-------------|
-| **Modbus Node** | A hub of the Home Assistant Modbus integration (the `name:` of the hub in your Modbus YAML). The list shows all available hubs. The DAC is written through the `modbus.write_register` action of that hub. |
+| **Modbus Node (HUB)** | A hub of the Home Assistant Modbus integration (the `name:` of the hub in your Modbus YAML). The list shows all available hubs. The DAC is written through the `modbus.write_register` action of that hub. |
 
 > 💡 A serial port can be opened by only one program at a time. If the same USB converter is also used by a hub of the Modbus integration, use **Existing Modbus Node** instead of **USB Port**.
 
