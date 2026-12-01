@@ -274,7 +274,11 @@ Many Ethernet/RS485 gateways can either **convert** Modbus TCP to Modbus RTU the
 > 💡 USB port can be opened by only one program at a time. If the same USB converter is also used by a hub of the Modbus integration, use **Existing Modbus Node** instead of **USB Port**.
 
 
-### Heating Coil Device
+
+
+
+
+### Heating Coil Device configuration
 
 The configuration of a Heating Coil consists of several steps. Virtual coils skip the Modbus, power curve and Safety Fuse steps.
 
