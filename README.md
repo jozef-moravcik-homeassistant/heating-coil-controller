@@ -144,11 +144,11 @@ For TCP and UDP you can enable **RTU over TCP/UDP** - see [RTU over TCP/UDP](#rt
 
 | DAC type | Outputs | Signal | picture |
 |----------|---------|--------|--------|
-| **AMVOL08** | 8 × | 0-10 V | ![AMVOL08](docs/images/DAC - AMVOL08.jpg) |
-| **DACI4_I4-20** | 4 × | 4-20 mA | ![DACI4_I4-20](docs/images/DAC - DACI4_I4-20.jpg) |
+| **AMVOL08** | 8 × | 0-10 V | ![AMVOL08](docs/images/dac_amvol08.jpg) |
+| **DACI4_I4-20** | 4 × | 4-20 mA | ![DACI4_I4-20](docs/images/dac_daci4_i4_20.jpg) |
 
-![AMVOL08](docs/images/DAC - AMVOL08.jpg)
-![DACI4_I4-20](docs/images/DAC - DACI4_I4-20.jpg)
+![AMVOL08](docs/images/dac_amvol08.jpg)
+![DACI4_I4-20](docs/images/dac_daci4_i4_20.jpg)
 
 The analog output is written with Modbus function **06 (Write Single Register)** to register `port ID - 1`.
 
