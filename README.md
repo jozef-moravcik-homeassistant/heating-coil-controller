@@ -147,11 +147,6 @@ For TCP and UDP you can enable **RTU over TCP/UDP** - see [RTU over TCP/UDP](#rt
 | **AMVOL08** | 8 × | 0-10 V | ![AMVOL08](docs/images/dac_amvol08.jpg) |
 | **DACI4_I4-20** | 4 × | 4-20 mA | ![DACI4_I4-20](docs/images/dac_daci4_i4_20.jpg) |
 
-![AMVOL08](docs/images/dac_amvol08.jpg)
-![DACI4_I4-20](docs/images/dac_daci4_i4_20.jpg)
-
-The analog output is written with Modbus function **06 (Write Single Register)** to register `port ID - 1`.
-
 ---
 
 ## 🔧 Installation
@@ -195,6 +190,9 @@ The analog output is written with Modbus function **06 (Write Single Register)**
    3. **Heating Coil** - one for every coil (and one for every virtual coil)
 
 Devices are named automatically: `General`, `Modbus Node 1`, `Modbus Node 2`, ..., `Heating Coil 1`, `Heating Coil 2`, ...
+
+![DEVICES](docs/images/devices.jpg) 
+
 
 All parameters can be changed later with the **Configure** button of the device.
 
