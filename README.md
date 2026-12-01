@@ -199,7 +199,7 @@ All parameters can be changed later with the **Configure** button of the device.
 
 ## 🧰 Configuration
 
-### General Device
+### General Device configuration
 
 ![DEVICE: General, Configuration page 1](docs/images/device_general_configuration_page_1.jpg) 
 
@@ -207,32 +207,25 @@ All parameters can be changed later with the **Configure** button of the device.
 |-----------|---------|-------------|
 | **Total power limit for all coils (overload protection) [kW]** | 10.0 | Maximum total power of all physical heating coils together. `0` = no limit. See [Total Power Limit](#-total-power-limit). |
 
-### Modbus Node Device
+### Modbus Node Device configuration
 
 **Basic settings**
+
 ![DEVICE: Modbus Node, Configuration page: Basic settings](docs/images/device_modbus_node_configuration_page_basic_settings.jpg) 
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
 | **Device ID** | 1 | Modbus address (slave ID) of the DAC module (1-254) |
-| **DAC Type** | AMVOL08 | Type of the DAC module - determines the conversion of 0-100 % to the register value |
-| **Connection Type** | Existing Modbus Node | USB Port, TCP Server, UDP Server or Existing Modbus Node |
+| **DAC Type** | AMVOL08 | Type (model) of the DAC hardware (determines the conversion of 0-100 % to the register value). In future versions of the integration, plans include expanding support for additional modules. |
 
 **Modbus Connection**
+
 ![DEVICE: Modbus Node, Configuration page: Modbus Connection - USB](docs/images/device_modbus_node_configuration_page_modbus_connection.jpg)
 
-**USB Port (serial)**
-![DEVICE: Modbus Node, Configuration page: Modbus Connection - USB](docs/images/device_modbus_node_configuration_page_modbus_connection_usb.jpg)
-
-| Parameter | Default | Description |
-|-----------|---------|-------------|
-| **USB Port** | - | Serial port, e.g. `/dev/ttyUSB0` or `/dev/serial/by-id/...` (recommended - the name does not change after a reboot) |
-| **Baud Rate / Data Size / Stop Bits / Parity** | 9600 / 8 / 1 / None | Must match the settings of the DAC module |
-| **Delay in seconds** | 0 | Waiting time after the port is opened, before the first message (for devices that need time to initialize) |
-| **Message Wait in milliseconds** | 50 | Pause between two Modbus messages on the bus |
-| **Timeout in seconds** | 1 | How long to wait for the response of the DAC (decimal values allowed, e.g. `0.3`) |
+---
 
 **TCP Server / UDP Server**
+
 ![DEVICE: Modbus Node, Configuration page: Modbus Connection - TCP](docs/images/device_modbus_node_configuration_page_modbus_connection_tcp.jpg)
 
 | Parameter | Default | Description |
@@ -254,16 +247,32 @@ Many Ethernet/RS485 gateways can either **convert** Modbus TCP to Modbus RTU the
 | ON | ON | ❌ |
 | OFF | OFF | ❌ |
 
-**Existing Modbus Node (sharred HUB)**
+---
+
+**USB Port (serial)**
+
+![DEVICE: Modbus Node, Configuration page: Modbus Connection - USB](docs/images/device_modbus_node_configuration_page_modbus_connection_usb.jpg)
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| **USB Port** | - | Serial port, e.g. `/dev/ttyUSB0` or `/dev/serial/by-id/...` |
+| **Baud Rate / Data Size / Stop Bits / Parity** | 9600 / 8 / 1 / None | Must match the settings of the DAC module |
+| **Delay in seconds** | 0 | Waiting time after the port is opened, before the first message (for devices that need time to initialize) |
+| **Message Wait in milliseconds** | 50 | Pause between two Modbus messages on the bus |
+| **Timeout in seconds** | 1 | How long to wait for the response of the DAC (decimal values allowed, e.g. `0.3`) |
+
+---
+
+**Existing Modbus Node (shared HUB)**
+
 ![DEVICE: Modbus Node, Configuration page: Modbus Connection - TCP](docs/images/device_modbus_node_configuration_page_modbus_connection_hub.jpg)
 
 | Parameter | Description |
 |-----------|-------------|
 | **Modbus Node (HUB)** | A hub of the Home Assistant Modbus integration (the `name:` of the hub in your Modbus YAML). The list shows all available hubs. The DAC is written through the `modbus.write_register` action of that hub. |
 
-> 💡 A serial port can be opened by only one program at a time. If the same USB converter is also used by a hub of the Modbus integration, use **Existing Modbus Node** instead of **USB Port**.
+> 💡 USB port can be opened by only one program at a time. If the same USB converter is also used by a hub of the Modbus integration, use **Existing Modbus Node** instead of **USB Port**.
 
-<!-- IMAGE: Modbus Node configuration -->
 
 ### Heating Coil Device
 
