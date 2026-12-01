@@ -64,27 +64,18 @@ The output of the heating coil is adjusted via an RS485 (Modbus) DAC converter p
 Every heating coil runs its own **control cycle**. The cycle is repeated every *Input entity state retrieval interval* (default **5 s**) and immediately whenever you change something important (ON/OFF switch, Max. Power, automatic/manual switch).
 
 ```
-   Input sensors                      Heating Coil control cycle                          Hardware
- ─────────────────     ┌──────────────────────────────────────────────────────┐
-  Grid power meter ──▶ │ 1. Power control strategy  → requested power [%]     │
-  Battery power    ──▶ │ 2. Max. Power              → upper limit [%]         │
-  Battery SOC      ──▶ │ 3. Total power limit       → share of the total [kW] │
-  Export status    ──▶ │ 4. Day-only mode           → 0 % at night            │
-  Solar radiation  ──▶ │ 5. Safety Fuse             → 0 % when overheated     │
-  Temperature      ──▶ │ 6. Output power curve      → DAC value [%]           │ ──▶ Modbus DAC ──▶ Power ──▶ Heating
-                       └──────────────────────────────────────────────────────┘     (0-10 V /       controller    coil
-                                                                                       4-20 mA)
+   Input sensors                                    Heating Coil Controller                                     Hardware
+ ─────────────────                      ┌──────────────────────────────────────────────────────┐
+  Grid power meter                 ──▶ │ 1. Power control strategy  → requested power [%]      │
+  Battery power/voltage/current    ──▶ │ 2. Max. Power              → upper limit [%]          │
+  Battery SOC / charging status    ──▶ │ 3. Total power limit       → share of the total [kW]  │
+  Export status                    ──▶ │ 4. Day-only mode           → 0 % at night             │
+  Solar radiation                  ──▶ │ 5. Safety Fuse             → 0 % when overheated      │
+  Temperature                      ──▶ │ 6. Output power curve      → DAC value [%]            │  ──▶   Modbus DAC   ──▶   SSR   ──▶ Heating
+                                        └──────────────────────────────────────────────────────┘          (0-10 V /                    coil
+                                                                                                           4-20 mA)
 ```
 
-1. The **strategy** calculates the requested power of the coil in percent of its nominal power.
-2. **Max. Power** (a slider entity) is the upper limit - in automatic mode it caps the strategy, in manual mode it *is* the requested power.
-3. The **total power limit** of all coils (General device) can reduce the power when several coils together would overload the installation.
-4. **Day-only mode** and the **Safety Fuse** can force the output to 0 %.
-5. The **output power curve** converts the power to the value of the analog output, which is written to the DAC via Modbus.
-
-The DAC is written only when the value changes (plus a periodic refresh every 60 s, in case the DAC was restarted). If a write fails, it is repeated in the next cycle.
-
-<!-- IMAGE: overview diagram / dashboard with coils -->
 
 ---
 
@@ -98,29 +89,33 @@ The integration uses **three types of devices**. You can combine them to describ
 | 🔌 **Modbus Node** | **1 or more** | One Modbus DAC module (analog output module) and the connection to it |
 | 🔥 **Heating Coil** | **unlimited** | One heating coil (physical) or a group of coils (virtual), its control strategy and safety settings |
 
-Each physical Heating Coil is assigned to **one Modbus Node** and to **one analog output port** of that node. Several coils can share one Modbus Node (one DAC module has several outputs), and you can have several Modbus Nodes (several DAC modules, or modules on different buses).
+### ⚠️ Each physical Heating Coil is assigned to **one Modbus Node** and to **one analog output port** of that node. Several coils can share one Modbus Node (one DAC module has several outputs), and you can have several Modbus Nodes (several DAC modules, or modules on different buses). ###
 
-### Example 1 - one boiler, one coil
+### Example 1 - one water tank, one coil
 
 ```
- Home Assistant ──USB/RS485──▶ Modbus Node 1 (DAC, ID 1) ── port 1 ──▶ Heating Coil 1 (3 kW)
+ Home Assistant ──▶ Modbus Node 1 (USB/RS485, DAC, ID:1) ────── port 1 ──▶ Heating Coil 1 (3 kW)
 ```
 
 ### Example 2 - several coils on one DAC module
 
 ```
-                                                  ┌─ port 1 ──▶ Heating Coil 1 (3 kW, hot water tank)
- Home Assistant ──TCP──▶ Modbus Node 1 (DAC) ─────┼─ port 2 ──▶ Heating Coil 2 (6 kW, buffer tank)
-                                                  └─ port 3 ──▶ Heating Coil 3 (6 kW, buffer tank)
+                                                               ┌─ port 1 ──▶ Heating Coil 1 (3 kW, hot water tank)
+ Home Assistant ───▶ Modbus Node 1 (TCP/RS485, DAC, ID:1) ────┼─ port 2 ──▶ Heating Coil 2 (6 kW, buffer tank)
+                                                               └─ port 3 ──▶ Heating Coil 3 (6 kW, buffer tank)
 ```
 
 ### Example 3 - several DAC modules / several buses
 
 ```
- Home Assistant ──USB/RS485──▶ Modbus Node 1 (DAC, ID 3) ─┬─ port 1 ──▶ Heating Coil 1
-                                                          └─ port 2 ──▶ Heating Coil 2
-                ──TCP (RS485 gateway)──▶ Modbus Node 2 (DAC, ID 1) ─── port 1 ──▶ Heating Coil 3
-                ──HA Modbus hub "HUB1"──▶ Modbus Node 3 (DAC, ID 5) ── port 1 ──▶ Heating Coil 4
+ Home Assistant ─┬─▶ Modbus Node 1 (USB/RS485, DAC 1, ID:3) ────┬─ port 1 ──▶ Heating Coil 1
+                 │                                             └─ port 2 ──▶ Heating Coil 2
+                 │
+                 └─▶ Modbus Node 2 (TCP/RS485, DAC 2, ID:1) ────── port 1 ──▶ Heating Coil 3
+                 │
+                 └─▶ Modbus Node 3 (UDP/RS485, DAC 3, ID:1) ────── port 1 ──▶ Heating Coil 4
+                 │
+                 └─▶ Modbus Node 4 (Modbus HUB, DAC 4, ID:5) ───── port 1 ──▶ Heating Coil 5
 ```
 
 ### Example 4 - a team of coils controlled as one (virtual coil)
@@ -147,10 +142,13 @@ For TCP and UDP you can enable **RTU over TCP/UDP** - see [RTU over TCP/UDP](#rt
 
 ### Supported DAC modules
 
-| DAC type | Outputs | Signal |
-|----------|---------|--------|
-| **AMVOL08** | 8 × | 0-10 V |
-| **DACI4_I4-20** | 4 × | 4-20 mA |
+| DAC type | Outputs | Signal | picture |
+|----------|---------|--------|--------|
+| **AMVOL08** | 8 × | 0-10 V | ![AMVOL08](docs/images/DAC - AMVOL08.jpg) |
+| **DACI4_I4-20** | 4 × | 4-20 mA | ![DACI4_I4-20](docs/images/DAC - DACI4_I4-20.jpg) |
+
+![AMVOL08](docs/images/DAC - AMVOL08.jpg)
+![DACI4_I4-20](docs/images/DAC - DACI4_I4-20.jpg)
 
 The analog output is written with Modbus function **06 (Write Single Register)** to register `port ID - 1`.
 
