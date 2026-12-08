@@ -160,7 +160,13 @@ class SwitchEntityDefinition(SwitchEntity, RestoreEntity):
             if not is_group_peer:
                 await self._trigger_immediate_update("enable ON")
         if self._entity_id == ENTITY_AUTO_POWER_CONTROL:
+            is_group_peer = self._group_syncing
             await self._sync_group_auto_power_control(True)
+            # Návrat k automatickému riadeniu: stratégia sa rozbehne od 0 % hneď,
+            # manuálny výkon nezostane do ďalšieho periodického cyklu
+            # (slave nastavovaný z mastera – prepočet spustí master pre celú skupinu)
+            if not is_group_peer:
+                await self._trigger_immediate_update("auto_power_control ON")
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the switch off."""

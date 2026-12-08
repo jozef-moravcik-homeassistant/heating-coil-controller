@@ -1155,7 +1155,7 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Required(
                     CONF_STRATEGY_1_GRID_EXPORT_STATUS_ENTITY,
                     default=self._data.get(CONF_STRATEGY_1_GRID_EXPORT_STATUS_ENTITY, DEFAULT_STRATEGY_1_GRID_EXPORT_STATUS_ENTITY),
-                ): EntitySelector(EntitySelectorConfig(domain="sensor")),
+                ): EntitySelector(EntitySelectorConfig(domain=["sensor", "binary_sensor"])),
                 vol.Required(
                     CONF_STRATEGY_1_POWER_GRID_ENTITY,
                     default=self._data.get(CONF_STRATEGY_1_POWER_GRID_ENTITY, DEFAULT_STRATEGY_1_POWER_GRID_ENTITY),
@@ -1182,7 +1182,7 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Required(
                     CONF_STRATEGY_1_BATTERY_CHARGING_ENABLEMENT_STATE,
                     default=self._data.get(CONF_STRATEGY_1_BATTERY_CHARGING_ENABLEMENT_STATE, DEFAULT_STRATEGY_1_BATTERY_CHARGING_ENABLEMENT_STATE),
-                ): EntitySelector(EntitySelectorConfig(domain=["sensor", "input_boolean"])),
+                ): EntitySelector(EntitySelectorConfig(domain=["sensor", "binary_sensor", "input_boolean"])),
                 vol.Required(
                     CONF_STRATEGY_1_BATTERY_STATE_OF_CHARGE,
                     default=self._data.get(CONF_STRATEGY_1_BATTERY_STATE_OF_CHARGE, DEFAULT_STRATEGY_1_BATTERY_STATE_OF_CHARGE),
@@ -1318,7 +1318,7 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Required(
                     CONF_STRATEGY_2_GRID_EXPORT_STATUS_ENTITY,
                     default=self._data.get(CONF_STRATEGY_2_GRID_EXPORT_STATUS_ENTITY, DEFAULT_STRATEGY_2_GRID_EXPORT_STATUS_ENTITY),
-                ): EntitySelector(EntitySelectorConfig(domain="sensor")),
+                ): EntitySelector(EntitySelectorConfig(domain=["sensor", "binary_sensor"])),
                 vol.Required(
                     CONF_STRATEGY_2_POWER_GRID_ENTITY,
                     default=self._data.get(CONF_STRATEGY_2_POWER_GRID_ENTITY, DEFAULT_STRATEGY_2_POWER_GRID_ENTITY),
@@ -2422,7 +2422,7 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlowWithRelo
                 vol.Required(
                     CONF_STRATEGY_1_GRID_EXPORT_STATUS_ENTITY,
                     default=self._data.get(CONF_STRATEGY_1_GRID_EXPORT_STATUS_ENTITY, _current(self.config_entry, CONF_STRATEGY_1_GRID_EXPORT_STATUS_ENTITY, DEFAULT_STRATEGY_1_GRID_EXPORT_STATUS_ENTITY)),
-                ): EntitySelector(EntitySelectorConfig(domain="sensor")),
+                ): EntitySelector(EntitySelectorConfig(domain=["sensor", "binary_sensor"])),
                 vol.Required(
                     CONF_STRATEGY_1_POWER_GRID_ENTITY,
                     default=self._data.get(CONF_STRATEGY_1_POWER_GRID_ENTITY, _current(self.config_entry, CONF_STRATEGY_1_POWER_GRID_ENTITY, DEFAULT_STRATEGY_1_POWER_GRID_ENTITY)),
@@ -2449,7 +2449,7 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlowWithRelo
                 vol.Required(
                     CONF_STRATEGY_1_BATTERY_CHARGING_ENABLEMENT_STATE,
                     default=self._data.get(CONF_STRATEGY_1_BATTERY_CHARGING_ENABLEMENT_STATE, _current(self.config_entry, CONF_STRATEGY_1_BATTERY_CHARGING_ENABLEMENT_STATE, DEFAULT_STRATEGY_1_BATTERY_CHARGING_ENABLEMENT_STATE)),
-                ): EntitySelector(EntitySelectorConfig(domain=["sensor", "input_boolean"])),
+                ): EntitySelector(EntitySelectorConfig(domain=["sensor", "binary_sensor", "input_boolean"])),
                 vol.Required(
                     CONF_STRATEGY_1_BATTERY_STATE_OF_CHARGE,
                     default=self._data.get(CONF_STRATEGY_1_BATTERY_STATE_OF_CHARGE, _current(self.config_entry, CONF_STRATEGY_1_BATTERY_STATE_OF_CHARGE, DEFAULT_STRATEGY_1_BATTERY_STATE_OF_CHARGE)),
@@ -2585,7 +2585,7 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlowWithRelo
                 vol.Required(
                     CONF_STRATEGY_2_GRID_EXPORT_STATUS_ENTITY,
                     default=self._data.get(CONF_STRATEGY_2_GRID_EXPORT_STATUS_ENTITY, _current(self.config_entry, CONF_STRATEGY_2_GRID_EXPORT_STATUS_ENTITY, DEFAULT_STRATEGY_2_GRID_EXPORT_STATUS_ENTITY)),
-                ): EntitySelector(EntitySelectorConfig(domain="sensor")),
+                ): EntitySelector(EntitySelectorConfig(domain=["sensor", "binary_sensor"])),
                 vol.Required(
                     CONF_STRATEGY_2_POWER_GRID_ENTITY,
                     default=self._data.get(CONF_STRATEGY_2_POWER_GRID_ENTITY, _current(self.config_entry, CONF_STRATEGY_2_POWER_GRID_ENTITY, DEFAULT_STRATEGY_2_POWER_GRID_ENTITY)),

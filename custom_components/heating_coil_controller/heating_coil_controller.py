@@ -56,6 +56,7 @@ class HeatingCoilControllerInstance:
         self._prev_solar_w: float | None = None  # Predchádzajúca hodnota solárneho senzora [W] pre nezávislú detekciu
         self._prev_solar_w_s2: float | None = None  # Predchádzajúca hodnota solárneho senzora [W] pre Strategy 2
         self._was_enabled: bool = False  # Predchádzajúci stav enable switcha pre detekciu OFF→ON
+        self._was_auto_power_control: bool | None = None  # predchádzajúci stav auto_power_control (detekcia OFF→ON)
 
         self.hass = None
         self._entry_id = None # Budete potrebovat ulozit entry_id aj sem
@@ -429,6 +430,15 @@ class HeatingCoilControllerInstance:
                 LOGGER.error("Failed to load entities created by this integration. Error details: %s", e)
                 return
 
+        # Prechod auto_power_control OFF → ON (návrat z manuálneho režimu): stratégia sa
+        # rozbehne od 0 % – nie od manuálnej hodnoty (napr. 100 %), ktorú by inak musela
+        # postupne znižovať (zbytočné vybíjanie batérie / odber zo siete)
+            if auto_power_control_on and self._was_auto_power_control is False:
+                self._power_automation.sync_output(0.0)
+                self._last_automation_output = 0.0
+                LOGGER.debug("auto_power_control switched ON – resetting ramp to 0%%")
+            self._was_auto_power_control = auto_power_control_on
+
         # Ak je špirála vypnutá, preskočiť celý algoritmus
         # Platí aj pri notifikácii z inej špirály (_notify_others=False) – vypnutá špirála
         # nemá čo prepočítavať. DAC=0 sa reálne odošle len raz: _send_dac_value preskočí
@@ -437,6 +447,9 @@ class HeatingCoilControllerInstance:
                 was_enabled = self._was_enabled
                 self._requested_power_percent = 0.0
                 self._power_automation.sync_output(0.0)
+                # Posledná požiadavka stratégie už neplatí – po opätovnom zapnutí sa
+                # výkon musí rozbiehať od 0 %, nie od hodnoty spred vypnutia
+                self._last_automation_output = 0.0
                 if self.settings.virtual_heating_coil:
                     self.sensor_states[ENTITY_OUTPUT_POWER_PERCENT] = 0.0
                     self.sensor_states[ENTITY_OUTPUT_POWER_KW] = 0.0
@@ -458,6 +471,8 @@ class HeatingCoilControllerInstance:
         # Detekcia prechodu OFF → ON: resetovať internú rampu na 0
             if self.enable and not self._was_enabled:
                 self._power_automation.sync_output(0.0)
+                # Aj prepočet na podnet inej špirály (pred vlastným cyklom) musí začať od 0 %
+                self._last_automation_output = 0.0
                 LOGGER.debug("Coil just enabled, resetting ramp to 0%%")
             self._was_enabled = self.enable
 
@@ -949,28 +964,18 @@ class HeatingCoilControllerInstance:
                 output_power = self.calculate_output_power(
                     max_power=effective_max_power,
                 )
-                # Uložiť požadovaný výkon pred aplikáciou total power limitu
-                self._requested_power_percent = output_power
-                output_power = self.apply_total_power_limit(output_power)
             else:
-                self._requested_power_percent = 0.0
                 output_power = 0.0
 
-            # Obmedzenie výkonu len na denné hodiny (noc = 0)
-            if self.settings.output_power_during_day_only and output_power > 0.0:
-                if self._is_night():
-                    LOGGER.debug("Night detected, output_power forced to 0 (day-only mode)")
-                    output_power = 0.0
+            # Noc (režim „len cez deň“) a tepelná poistka sa vyhodnotia PRED súčtovým
+            # limitom – špirála vynútená na 0 % si v limite nerezervuje žiadny výkon
+            # (inak by ostatné špirály zbytočne dostali menej)
+            output_power = self._apply_forced_off(output_power)
 
-            # Bezpečnostná poistka proti prehriatiu – má prednosť pred všetkým ostatným
-            # Kontroluje sa len pre fyzické špirály (nie virtuálne)
-            if not self.settings.virtual_heating_coil:
-                if self.check_thermal_protection():
-                    LOGGER.warning(
-                        "Thermal protection active – forcing output_power to 0 (was %.1f%%)",
-                        output_power,
-                    )
-                    output_power = 0.0
+            # Uložiť požadovaný výkon pred aplikáciou total power limitu
+            self._requested_power_percent = output_power
+            if self.enable:
+                output_power = self.apply_total_power_limit(output_power)
 
             # Synchronizovať interný stav power_automation na skutočný výstupný výkon
             # (aby rampa pri ďalšom cykle krokovala od skutočného výkonu, nie od interného)
@@ -1231,24 +1236,20 @@ class HeatingCoilControllerInstance:
             self.enable = _sw_enable.is_on
             self.max_power = float(_nb_max_power.native_value)
 
+            # Nová (nižšia) požiadavka stratégie – musí ju vidieť aj prepočet na podnet
+            # inej špirály a Slave špirály, inak by zníženie vrátili späť
+            self._last_automation_output = new_output
+
             effective_max_power = min(new_output, self.max_power)
 
             if self.enable:
                 output_power = self.calculate_output_power(max_power=effective_max_power)
-                self._requested_power_percent = output_power
-                output_power = self.apply_total_power_limit(output_power)
             else:
-                self._requested_power_percent = 0.0
                 output_power = 0.0
-
-            if self.settings.output_power_during_day_only and output_power > 0.0:
-                if self._is_night():
-                    output_power = 0.0
-
-            # Bezpečnostná poistka
-            if not self.settings.virtual_heating_coil:
-                if self.check_thermal_protection():
-                    output_power = 0.0
+            output_power = self._apply_forced_off(output_power)
+            self._requested_power_percent = output_power
+            if self.enable:
+                output_power = self.apply_total_power_limit(output_power)
 
             self._power_automation.sync_output(output_power)
 
@@ -1654,6 +1655,38 @@ class HeatingCoilControllerInstance:
         self._clear_warning("sun.sun")
         return sun_state.state == "below_horizon"
 
+    def _apply_forced_off(self, output_power: float) -> float:
+        """Vynúti 0 % v noci (režim „len cez deň“) a pri aktívnej tepelnej poistke.
+
+        Tepelná poistka sa kontroluje v každom cykle (hysteréza, fail-safe pri výpadku
+        senzora) a má prednosť pred všetkým ostatným. Len pre fyzické špirály.
+        """
+        if self.settings.output_power_during_day_only and output_power > 0.0:
+            if self._is_night():
+                LOGGER.debug("Night detected, output_power forced to 0 (day-only mode)")
+                output_power = 0.0
+
+        if not self.settings.virtual_heating_coil:
+            if self.check_thermal_protection():
+                if output_power > 0.0:
+                    LOGGER.debug(
+                        "Thermal protection active – forcing output_power to 0 (was %.1f%%)",
+                        output_power,
+                    )
+                output_power = 0.0
+        return output_power
+
+    def _is_forced_off(self) -> bool:
+        """True ak je špirála práve vynútená na 0 % (noc v režime „len cez deň“ alebo
+        aktívna tepelná poistka) – bez vedľajších účinkov na stav poistky."""
+        if not self.settings.virtual_heating_coil and self._thermal_protection_active:
+            return True
+        if self.settings.output_power_during_day_only and self.hass is not None:
+            sun_state = self.hass.states.get("sun.sun")
+            if sun_state is not None and sun_state.state == "below_horizon":
+                return True
+        return False
+
     @staticmethod
     def calculate_output_power(
         max_power: float,
@@ -1751,6 +1784,10 @@ class HeatingCoilControllerInstance:
         if sw_enable is None or nb_max_power is None or nb_max_power.native_value is None:
             return self._requested_power_percent
         if not sw_enable.is_on:
+            return 0.0
+        # V noci (režim „len cez deň“) alebo pri aktívnej tepelnej poistke je výkon 0 –
+        # špirála si v súčtovom limite nerezervuje nič
+        if self._is_forced_off():
             return 0.0
         try:
             max_power = float(nb_max_power.native_value)

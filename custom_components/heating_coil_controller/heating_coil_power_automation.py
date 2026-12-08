@@ -23,6 +23,29 @@ from .const import (
 
 LOGGER = logging.getLogger(__name__)
 
+_ON_STATES = ("on", "1", "true")
+
+
+def is_on_state(value) -> bool:
+    """Vyhodnotí stav ON/OFF entity (sensor, binary_sensor, input_boolean).
+
+    Za zapnutý sa považuje "on", 1 (aj 1.0 alebo "1") a true (bez ohľadu na veľkosť
+    písmen). Všetko ostatné (off, 0, false, None, ...) je vypnutý stav.
+    """
+    if value is None:
+        return False
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return value == 1
+    text = str(value).strip().lower()
+    if text in _ON_STATES:
+        return True
+    try:
+        return float(text) == 1.0
+    except ValueError:
+        return False
+
 
 class HeatingCoilPowerAutomation:
     """Trieda pre automatické riadenie výstupného výkonu špirály.
@@ -259,9 +282,9 @@ class HeatingCoilPowerAutomation:
 
             # Určenie scenára
             battery_is_charging = (
-                str(battery_charging_enabled).lower() == "on" and battery_soc < 100
+                is_on_state(battery_charging_enabled) and battery_soc < 100
             )
-            export_on = (str(grid_export_status).lower() == "on")
+            export_on = is_on_state(grid_export_status)
 
             # --- Detekcia zamrznutého nabíjania batérie (BMS ochrana) ---
             # Ak je nabíjanie povolené a SOC<100 (battery_is_charging=True), ale
@@ -574,7 +597,7 @@ class HeatingCoilPowerAutomation:
                 return 0
 
             grid_export_status = settings.strategy_2_grid_export_status_value
-            export_on = (str(grid_export_status).lower() == "on")
+            export_on = is_on_state(grid_export_status)
 
             power_grid_value = settings.strategy_2_power_grid_value_w
             power_grid_dead_zone = settings.strategy_2_power_grid_dead_zone_w

@@ -431,6 +431,7 @@ Every Heating Coil has these control entities:
 - The strategy calculates the requested power in every control cycle and changes it step by step (ramp up / ramp down).
 - **Max. Power** works as a ceiling. Example: strategy wants 80 %, Max. Power is 50 % → the coil runs at 50 %.
 - The power is changed only in the rhythm of the control cycle, so the system has time to react to every step.
+- After the coil is switched **ON**, or when *Automatic power control* is switched back **ON** from manual mode, the strategy always starts from **0 %** and ramps up - it never jumps back to the power from before.
 
 ### Manual mode
 
@@ -497,9 +498,10 @@ The strategy selects one of four scenarios in every cycle:
 | **3** | OFF | no | DOWN only | UP and DOWN | yes |
 | **4** | ON | no | DOWN only | UP and DOWN | yes |
 
-\* "Battery is charging" = *Battery Charging Enablement State* is `on` **and** SOC < 100 % **and** no charge stall was detected.
+\* "Battery is charging" = *Battery Charging Enablement State* is ON **and** SOC < 100 % **and** no charge stall was detected.
 
-- **Export status** - a binary entity (on/off) of your system that says whether export to the grid is currently allowed/active.
+- **Export status** - an on/off entity of your system that says whether export to the grid is currently allowed/active.
+- For *Export status* and *Battery Charging Enablement State* you can select a `sensor` or a `binary_sensor` (charging state also an `input_boolean`). The state `on`, `1` or `true` (any letter case) means **ON**, anything else means OFF.
 - If the battery wants to go **DOWN** and the grid wants to go **UP** at the same time, the grid is ignored (battery priority).
 
 #### Battery target (offset)
@@ -537,10 +539,10 @@ Some batteries (BMS) block charging although charging is enabled and SOC < 100 %
 
 | Parameter | Required | Description |
 |-----------|----------|-------------|
-| Grid Export Status Entity | ✅ | on/off entity: export to the grid allowed/active |
+| Grid Export Status Entity | ✅ | sensor / binary_sensor: export to the grid allowed/active (`on`, `1`, `true` = ON) |
 | Power Grid Entity / Unit | ✅ | Grid power meter (positive = export) |
 | Dead zone width [W] / Offset [W] / Offset for Export limit [W] | ✅ | Grid control band (defaults 300 / 100 / 9000) |
-| Entity of Battery Charging Enablement State | ✅ | on/off entity: battery charging enabled |
+| Entity of Battery Charging Enablement State | ✅ | sensor / binary_sensor / input_boolean: battery charging enabled (`on`, `1`, `true` = ON) |
 | Entity of Battery State of Charge (SOC) | ✅ | SOC in % |
 | Battery Maximum Charge Current [A] | ➖ | Current charging current limit of the battery (BMS) |
 | Additional charge current limiter in inverter [A] | ➖ | Optional additional limit set in the inverter |
@@ -652,6 +654,8 @@ Why not use one strategy per coil? Several independent strategies on the same PV
 The **General** device defines the **Total power limit for all coils [kW]** (default 10 kW, `0` = disabled). It protects the electrical installation (main breaker) when several coils run at the same time.
 
 If the requested power of all physical coils together exceeds the limit, the available power is shared by **progressive filling**: coils that request less get everything they want, and the rest of the capacity is shared equally by the others. The total power of all coils is shown by the **Total Power** sensor of the General device.
+
+A coil that is switched OFF, or held at 0 % by the **Safety Fuse** or by **day-only mode** at night, requests 0 kW - it does not reserve any part of the limit, so the other coils can use it.
 
 ---
 
