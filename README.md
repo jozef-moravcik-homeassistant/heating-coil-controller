@@ -67,12 +67,12 @@ Every heating coil runs its own **control cycle**. The cycle is repeated every *
 ```
    Input sensors                                    Heating Coil Controller                                     Hardware
  ─────────────────                      ┌──────────────────────────────────────────────────────┐
-  Grid power meter                 ──▶ │ 1. Power control strategy  → requested power [%]      │
-  Battery power/voltage/current    ──▶ │ 2. Max. Power              → upper limit [%]          │
+  Grid power meter                 ──▶ │ 1. Power control strategy  → requested power (%)      │
+  Battery power/voltage/current    ──▶ │ 2. Max. Power              → upper limit (%)          │
   Battery SOC / charging status    ──▶ │ 3. Total power limit       → share of the total [kW]  │
   Export status                    ──▶ │ 4. Day-only mode           → 0 % at night             │
   Solar radiation                  ──▶ │ 5. Safety Fuse             → 0 % when overheated      │
-  Temperature                      ──▶ │ 6. Output power curve      → DAC value [%]            │  ──▶   Modbus DAC   ──▶   SSR   ──▶ Heating
+  Temperature                      ──▶ │ 6. Output power curve      → DAC value (%)            │  ──▶   Modbus DAC   ──▶   SSR   ──▶ Heating
                                         └──────────────────────────────────────────────────────┘          (0-10 V /                    coil
                                                                                                            4-20 mA)
 ```
@@ -304,9 +304,9 @@ The configuration of a Heating Coil consists of several steps. Virtual coils ski
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| **Zero power point [%]** | 0 | Analog output at 0 % power |
-| **Maximum power point [%]** | 100 | Analog output at 100 % power |
-| **Gamma [%]** | 0 | Shape of the curve (-50 ... +50) |
+| **Zero power point (%)** | 0 | Analog output at 0 % power |
+| **Maximum power point (%)** | 100 | Analog output at 100 % power |
+| **Gamma (%)** | 0 | Shape of the curve (-50 ... +50) |
 
 **4. Safety Fuse** *(physical coils only)* - see [Safety Fuse](#safety-fuse)
 
@@ -374,7 +374,7 @@ If your DAC module is not in the list, or it uses other register addresses or an
 The value written to the DAC register is:
 
 ```
-value = min_value + power [%] / 100 × (max_value − min_value)
+value = min_value + power (%) / 100 × (max_value − min_value)
 ```
 
 `min_value` can also be higher than `max_value` (a DAC with an inverted output).
@@ -477,7 +477,7 @@ Both advanced strategies use the same principles:
 - **Ramp steps** - the coil power is changed in percent of its nominal power. A **slow step** is used for small deviations, a **fast step** for large ones (the deviation is larger than the **fast threshold**).
 - **Step cap** - a fast step UP is used only if the power of the step (in W) is not larger than the actually available surplus. Otherwise the slow step is used. This prevents overshooting.
 - **Probing** - when all signals are inside their dead zones, the strategy cannot know whether more PV power is available (the inverter produces only what is consumed). In this case it makes a slow step UP. If the step was too much, the grid/battery signal immediately pulls the power back down.
-- **Fast reaction to a solar drop** - if a solar radiation sensor is configured, its drop (e.g. a cloud) reduces the coil power **immediately**, without waiting for the control cycle. A drop larger than the *solar sensor fast ramp-down threshold* uses the fast step, a smaller one the slow step. *Power attenuation by solar radiation sensor [%]* scales this reaction (100 % = full step, 0 % = no reaction).
+- **Fast reaction to a solar drop** - if a solar radiation sensor is configured, its drop (e.g. a cloud) reduces the coil power **immediately**, without waiting for the control cycle. A drop larger than the *solar sensor fast ramp-down threshold* uses the fast step, a smaller one the slow step. *Power attenuation by solar radiation sensor (%)* scales this reaction (100 % = full step, 0 % = no reaction).
 - **Safe fallback** - if a mandatory input sensor is unavailable (e.g. right after a restart, or when the inverter is offline), the strategy sets the coil to **0 %** and the sensor problem is written to the log once.
 
 ---
@@ -518,8 +518,8 @@ The grid offset is the required grid power flow (positive = export). With the de
 
 | Parameter | Default | Meaning |
 |-----------|---------|---------|
-| Ramp Up Fast / Slow Power Step [%] | 1 / 1 | Step UP for a large / small surplus |
-| Ramp Down Fast / Slow Power Step [%] | 25 / 1 | Step DOWN for a large / small deficit |
+| Ramp Up Fast / Slow Power Step (%) | 1 / 1 | Step UP for a large / small surplus |
+| Ramp Down Fast / Slow Power Step (%) | 25 / 1 | Step DOWN for a large / small deficit |
 | Grid Power change threshold for Fast Ramp Up / Down [W] | 4000 / 4000 | Export above / deficit below the dead zone that triggers the fast step |
 | Battery power change threshold for Fast Ramp Up / Down [W] | 4000 / 4000 | Charging power / discharging above the dead zone that triggers the fast step |
 | Solar sensor value decrease threshold for Fast Ramp Down [W] | 300 | Solar drop that triggers the fast step DOWN |
@@ -580,7 +580,7 @@ These strategies use only one input. They are simple, but they do not know anyth
 | **Control by Power Flow to/from Grid** | Keeps the grid power at *Offset ± Dead zone / 2*: export above the band → UP, import below the band → DOWN |
 | **Control by Power Flow to/from Battery** | Keeps the battery power at *Offset ± Dead zone / 2*: charging above the band → DOWN, discharging below the band → UP |
 
-The power moves towards the target by **Ramp Up/Down Power Step [%]** every **Ramp Up/Down Power Cycle [s]**.
+The power moves towards the target by **Ramp Up/Down Power Step (%)** every **Ramp Up/Down Power Cycle [s]**.
 
 > ⚠️ If the input sensor of a single-source strategy is unavailable, the strategy does not limit the power (the coil runs at Max. Power). Prefer STRATEGY 1 or STRATEGY 2 for unattended operation.
 
@@ -687,9 +687,9 @@ Power controllers are rarely linear, and many of them do not start at 0 V / 4 mA
 
 | Parameter | Use |
 |-----------|-----|
-| **Zero power point [%]** | DAC value at 0 % power. Set it to the point where the controller just starts to heat (e.g. 10 % if the controller does nothing below 1 V). |
-| **Maximum power point [%]** | DAC value at 100 % power. Set it to the point where the controller reaches full power (e.g. 90 % if it is fully open at 9 V). |
-| **Gamma [%]** | Shape of the curve (−50 ... +50). `0` = linear. Positive values raise the middle of the curve (at 50 % power the output is `50 % × (1 + gamma / 100)` of the range), negative values lower it. Use it to compensate a non-linear controller. |
+| **Zero power point (%)** | DAC value at 0 % power. Set it to the point where the controller just starts to heat (e.g. 10 % if the controller does nothing below 1 V). |
+| **Maximum power point (%)** | DAC value at 100 % power. Set it to the point where the controller reaches full power (e.g. 90 % if it is fully open at 9 V). |
+| **Gamma (%)** | Shape of the curve (−50 ... +50). `0` = linear. Positive values raise the middle of the curve (at 50 % power the output is `50 % × (1 + gamma / 100)` of the range), negative values lower it. Use it to compensate a non-linear controller. |
 
 Example: Zero = 10, Maximum = 90, Gamma = 0 → 0 % power = 1.0 V, 50 % = 5.0 V, 100 % = 9.0 V (with a 0-10 V output).
 
@@ -708,7 +708,7 @@ Example: Zero = 10, Maximum = 90, Gamma = 0 → 0 % power = 1.0 V, 50 % = 5.0 V,
 | **Automatic power control** | switch | Automatic (ON) / manual (OFF) control |
 | **Only use power above the export limit** | switch | Use **Offset for Export limit** instead of **Offset** |
 | **Max. Power** | number | 0-100 %; ceiling (automatic) or power (manual) |
-| **Output Power [%]** | sensor | Current output power in % |
+| **Output Power (%)** | sensor | Current output power in % |
 | **Output Power [kW]** | sensor | Current output power in kW |
 | **Safety Fuse** | binary_sensor | `Overheated` / `Normal` (physical coils only) |
 | **Battery Charging Stalled** | binary_sensor | `Stalled` / `Normal` (STRATEGY 1) |
