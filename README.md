@@ -23,7 +23,7 @@ The output of the heating coil is adjusted via an RS485 (Modbus) DAC converter p
 - 📤 **"Only use power above the export limit"** - uses only the PV power that can neither be consumed nor exported (power that the inverter would otherwise curtail)
 - 🖐️ **Manual Mode** – In manual mode, power output is set directly via a user-defined value, with changes to the heating coil's power taking effect immediately.
 - 🔀 **Diverse Control Strategies** – Ranging from simple control using a single sensor to advanced strategies involving multiple scenarios.
-- 🧩 **Flexible Infrastructure Support** – The integration allows for the control of an unlimited number of heating coils using various management and control methods. It supports multiple types of DAC modules controlled via a Modbus bus, utilizing different connection types (Shared HUB, USB / TCP / UDP) and various protocols.
+- 🧩 **Flexible Infrastructure Support** – The integration allows for the control of an unlimited number of heating coils using various management and control methods. It supports multiple types of DAC modules controlled via a Modbus bus, utilizing different connection types (Shared HUB, USB / TCP / UDP) and various protocols. Additional DAC modules can be defined by the user in the file `dac.yaml`.
 - 👥 **Physical and Virtual Heating coils** – The integration enables the creation of "physical" and "virtual" heating coils. A physical coil directly controls an actual heating coil. A virtual coil allows for the grouping of selected physical heating coils, which are then controlled collectively via the virtual coil. This is useful, for example, when a single water tank contains two or three heating coils, or when multiple water tanks—each with a single heating coil—need to be heated simultaneously.
 - ⚖️ **Total Power Limit** – Protects the electrical installation from overload. The combined output power of all heating coils is capped at a maximum value specified in the configuration; if this limit is exceeded, the output power of each individual coil is reduced proportionally.
 - 🌡️ **Thermal Safety Cut-off** – thermal protection against overheating, including a safety mechanism for cases where the temperature sensor fails. If the set temperature is exceeded, the heating coil is switched off.
@@ -42,20 +42,21 @@ The output of the heating coil is adjusted via an RS485 (Modbus) DAC converter p
    - [General Device](#general-device)
    - [Modbus Node Device](#modbus-node-device)
    - [Heating Coil Device](#heating-coil-device)
-5. [Manual and Automatic Power Control](#-manual-and-automatic-power-control)
-6. [Power Control Strategies](#-power-control-strategies)
+5. [Custom DAC Modules (dac.yaml)](#-custom-dac-modules-dacyaml)
+6. [Manual and Automatic Power Control](#-manual-and-automatic-power-control)
+7. [Power Control Strategies](#-power-control-strategies)
    - [STRATEGY 1 - PV + Battery + Grid](#strategy-1---pv--battery--grid)
    - [STRATEGY 2 - PV + Grid (no battery)](#strategy-2---pv--grid-no-battery)
    - [Single-source strategies](#single-source-strategies)
-7. [Using Only the Power Above the Export Limit](#-using-only-the-power-above-the-export-limit)
-8. [Virtual Coils and Master / Slave Groups](#-virtual-coils-and-master--slave-groups)
-9. [Total Power Limit](#-total-power-limit)
-10. [Safety Functions](#-safety-functions)
-11. [Output Power Curve](#-output-power-curve)
-12. [Entities and Services](#-entities-and-services)
-13. [Parameter Tuning Guide](#-parameter-tuning-guide)
-14. [Troubleshooting](#-troubleshooting)
-15. [Support](#-support)
+8. [Using Only the Power Above the Export Limit](#-using-only-the-power-above-the-export-limit)
+9. [Virtual Coils and Master / Slave Groups](#-virtual-coils-and-master--slave-groups)
+10. [Total Power Limit](#-total-power-limit)
+11. [Safety Functions](#-safety-functions)
+12. [Output Power Curve](#-output-power-curve)
+13. [Entities and Services](#-entities-and-services)
+14. [Parameter Tuning Guide](#-parameter-tuning-guide)
+15. [Troubleshooting](#-troubleshooting)
+16. [Support](#-support)
 
 ---
 
@@ -142,10 +143,13 @@ For TCP and UDP you can enable **RTU over TCP/UDP** - see [RTU over TCP/UDP](#rt
 
 ### Supported DAC modules
 
+The following DAC modules are built in. Any other Modbus DAC module can be added by the user in the file `dac.yaml` - see [Custom DAC Modules (dac.yaml)](#-custom-dac-modules-dacyaml).
+
 | DAC type | Outputs | Signal | picture |
 |----------|---------|--------|--------|
-| **AMVOL08** | 8 × | 0-10 V | ![AMVOL08](docs/images/dac_amvol08.jpg) |
-| **DACI4_I4-20** | 4 × | 4-20 mA | ![DACI4_I4-20](docs/images/dac_daci4_i4_20.jpg) |
+| **AMVOL08 (8ch. 0...10V)** | 8 × | 0-10 V | ![AMVOL08](docs/images/dac_amvol08.jpg) |
+| **DAC4i4-20 (4ch. 4...20mA)** | 4 × | 4-20 mA | ![DAC4i4-20](docs/images/dac_daci4_i4_20.jpg) |
+| **DAC Huikongdianzi 4i4-20 (4ch. 4...20mA)** | 4 × | 4-20 mA | ![DAC Huikongdianzi 4i4-20](docs/images/dac_huikongdianzi_i_4_20.jpg) |
 
 ---
 
@@ -216,7 +220,7 @@ All parameters can be changed later with the **Configure** button of the device.
 | Parameter | Default | Description |
 |-----------|---------|-------------|
 | **Device ID** | 1 | Modbus address (slave ID) of the DAC module (1-254) |
-| **DAC Type** | AMVOL08 | Type (model) of the DAC hardware (determines the conversion of 0-100 % to the register value). In future versions of the integration, plans include expanding support for additional modules. |
+| **DAC Type** | AMVOL08 | Type (model) of the DAC hardware. It determines the register addresses of the outputs and the conversion of 0-100 % to the register value. The list contains all DAC modules defined in `dac.yaml` - you can add your own, see [Custom DAC Modules (dac.yaml)](#-custom-dac-modules-dacyaml). The file is loaded again every time this settings page is opened. |
 
 **Modbus Connection**
 
@@ -293,7 +297,7 @@ The configuration of a Heating Coil consists of several steps. Virtual coils ski
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| **Port ID of analog output** | 1 | Number of the analog output of the DAC module (1-32) |
+| **Port ID of analog output** | 1 | Number of the analog output of the DAC module (1 … number of outputs of the DAC, e.g. 1-8 for AMVOL08) |
 | **Modbus Node device** | - | The Modbus Node (DAC module) the coil is connected to |
 
 **3. Output power curve** *(physical coils only)* - see [Output Power Curve](#-output-power-curve)
@@ -323,6 +327,89 @@ The configuration of a Heating Coil consists of several steps. Virtual coils ski
 **6. Strategy parameters** - the following steps depend on the selected strategy and are described in the next chapters.
 
 <!-- IMAGE: Heating Coil configuration -->
+
+---
+
+## 🔌 Custom DAC Modules (dac.yaml)
+
+All DAC modules offered in the **DAC Type** list of a Modbus Node are defined in the file `dac.yaml` in the integration folder:
+
+```
+config/custom_components/heating_coil_controller/dac.yaml
+```
+
+If your DAC module is not in the list, or it uses other register addresses or another value range, you can add your own definition **at the end of the file**. You can edit the file e.g. with the **File editor** or **Studio Code Server** add-on.
+
+### Example
+
+```yaml
+# ---- Your own DAC definitions (add them below this line) ----
+
+- name: my_dac_4ch
+  friendly_name: "My DAC (4ch. 0...10V)"
+  channels: 4
+  output_type: "0...10V"
+  register: 0x0010
+  min_value: 0
+  max_value: 0x0FFF
+  multiple_register: false
+```
+
+### Attributes
+
+| Attribute | Required | Description |
+|-----------|----------|-------------|
+| `name` | ✅ | Unique ID of the DAC - lower-case letters, digits and `_` only (e.g. `my_dac_4ch`). It is stored in the Modbus Node settings, so do not rename it later. |
+| `friendly_name` | ✅ | Text shown in the **DAC Type** list |
+| `channels` | ✅ | Number of physical outputs of the DAC (1-32). The **Port ID** of a Heating Coil is checked against this value. |
+| `output_type` | - | Informative text, e.g. `"0...10V"`, `"4...20mA"` |
+| `register` | ✅ | Modbus register of **output No. 1** |
+| `register_step` | - | Register distance between two outputs (default `1`). Output N uses register `register + (N - 1) × register_step`. |
+| `min_value` | ✅ | Register value for output = 0 (0 % power) |
+| `max_value` | ✅ | Register value for full output (100 % power) |
+| `multiple_register` | - | `true` = the DAC supports the Modbus command **0x10** (Write Multiple Registers), default `false`. See [Writing several outputs in one packet](#writing-several-outputs-in-one-packet). |
+
+`register`, `min_value` and `max_value` can be written as decimal (`10`) or hexadecimal numbers with the `0x` prefix (`0x000A`). Allowed range is 0-65535 (one 16-bit register).
+
+The value written to the DAC register is:
+
+```
+value = min_value + power [%] / 100 × (max_value − min_value)
+```
+
+`min_value` can also be higher than `max_value` (a DAC with an inverted output).
+
+> ℹ️ The **Output Power Curve** of a Heating Coil (zero point, maximum point, gamma) is applied first and works with 0-100 % of the DAC range. `min_value` and `max_value` only describe the DAC hardware.
+
+### Writing several outputs in one packet
+
+If `multiple_register: true` and two or more Heating Coils on the same DAC use outputs whose registers directly follow each other (no gap, `register_step: 1`), the new values are written **in one Modbus packet** (command `0x10`) instead of one packet per coil (command `0x06`). This reduces the load of the Modbus bus, and the coils change their power at exactly the same moment - e.g. all coils of a virtual coil. Outputs with a gap between them are written one by one.
+
+> ⚠️ Enable `multiple_register` only if your DAC supports the command `0x10`. With an **Existing Modbus Node** (HA Modbus hub) the integration cannot detect that the DAC rejected the command.
+
+### When the file is loaded
+
+- When Home Assistant (the integration) starts
+- Every time the settings of a **Modbus Node** device are opened (**Configure**) - so after editing the file you do not need to restart Home Assistant, just open the Modbus Node settings.
+
+### Errors in dac.yaml
+
+Every DAC definition is checked separately. If the file or a definition contains an error:
+
+- The error is shown in **Settings → Repairs** (and in the Modbus Node settings), with the exact item and attribute, e.g. `item 4 (my_dac_4ch): 'max_value' is required`.
+- Only the Heating Coils whose Modbus Node uses a DAC **without a valid definition** are **blocked** - nothing is written to their DAC. All other coils keep working.
+- If the file becomes invalid while Home Assistant is running, the running coils keep the **last valid definition**.
+- After the file is fixed and loaded again (restart or opening the Modbus Node settings), the repair disappears and the blocked coils work again.
+
+### Integration updates
+
+Your own DAC definitions are **kept when the integration is updated**. The integration keeps a backup of them (in `.storage`) and after an update writes them back to the end of the new `dac.yaml` automatically.
+
+> ⚠️ Changes made to the **built-in** definitions are overwritten by an update. If you want to modify a built-in DAC, copy it, give it a new `name` and select it in the Modbus Node settings.
+>
+> Comments inside your own definitions are not restored after an update (the values are).
+
+If you think your DAC module would be useful for other users too, please [open an issue](https://github.com/jozef-moravcik-homeassistant/heating-coil-controller/issues) with its definition - it can be added to the built-in list.
 
 ---
 
@@ -721,6 +808,7 @@ Start with the defaults, watch the behavior for a sunny day and then adjust step
 | The coil does not heat | Is the coil **ON**? Is **Max. Power** > 0? Is the **Safety Fuse** active? Is it night with day-only mode? Is the Modbus **Error Code** `0`? In automatic mode - are all required strategy sensors available (otherwise the strategy sets 0 %)? |
 | Error Code `1` | The port cannot be opened. A serial port can be used by one program only - is it also used by a hub of the Modbus integration? Use **Existing Modbus Node** in that case. |
 | Error Code `2` | The DAC does not answer correctly: check the Device ID, baud rate, parity, wiring (A/B), RTU over TCP/UDP setting of the gateway, and the timeout. |
+| Repair **Error in DAC definitions (dac.yaml)** | Fix the item listed in the repair, then open the settings of the Modbus Node (or restart Home Assistant). See [Errors in dac.yaml](#errors-in-dacyaml). |
 | Communication works on bare metal but not in a VM | USB pass-through in a virtual machine (e.g. Proxmox) may deliver the received bytes late with some USB/RS485 converters. Try another converter, pass through the whole USB controller, or use a TCP gateway. |
 | The power oscillates | Increase the dead zone, reduce the steps, or make the control interval longer. |
 | The coil heats from the battery | Check the sign of the battery power sensor (negative = charging) and the battery offset. |
