@@ -282,12 +282,19 @@ class GeneralSensorEntity(SensorEntity):
             if coil_instance is None:
                 continue
 
-            power_kw = coil_instance.sensor_states.get(ENTITY_OUTPUT_POWER_KW)
-            if power_kw is not None:
-                try:
-                    total_kw += float(power_kw)
-                except (ValueError, TypeError):
-                    pass
+            # Sčítavajú sa PRESNÉ hodnoty (percento × výkon špirály), zaokrúhľuje sa až
+            # výsledok – súčet zaokrúhlených kW (na 0,1) mohol ukázať napr. 12,1 kW,
+            # hoci reálny súčet bol presne 12,0 kW
+            try:
+                power_percent = coil_instance.sensor_states.get(ENTITY_OUTPUT_POWER_PERCENT)
+                if power_percent is not None:
+                    total_kw += (float(power_percent) / 100.0) * float(coil_instance.settings.heating_coil_power)
+                else:
+                    power_kw = coil_instance.sensor_states.get(ENTITY_OUTPUT_POWER_KW)
+                    if power_kw is not None:
+                        total_kw += float(power_kw)
+            except (ValueError, TypeError):
+                pass
 
         self._attr_native_value = round(total_kw, 1)
         self.async_write_ha_state()

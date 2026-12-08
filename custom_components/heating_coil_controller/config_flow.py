@@ -33,6 +33,7 @@ from homeassistant.helpers.selector import (
 import homeassistant.helpers.config_validation as cv
 
 from .config_change_logger import log_config_snapshot
+from .dac_registry import async_load_dac_definitions, format_dac_errors, get_dac_definition, get_dac_definitions
 from .helpers import async_sync_slave_day_only
 from .modbus_node import MODBUS_DOMAIN, MODBUS_SERVICE_WRITE_REGISTER
 from .const import *
@@ -70,6 +71,49 @@ async def _get_serial_ports(hass: HomeAssistant) -> list[str]:
 def _current(entry, key, default):
     """Získa aktuálnu hodnotu z options alebo data config_entry."""
     return entry.options.get(key, entry.data.get(key, default))
+
+
+async def _async_dac_type_field(hass: HomeAssistant, current: str | None, errors: dict, placeholders: dict):
+    """Znova načíta dac.yaml a vráti (predvolený typ, SelectSelector so zoznamom DAC).
+
+    Chyby dac.yaml sa zobrazia vo formulári (errors["base"] = "dac_yaml_invalid").
+    """
+    dac_errors = await async_load_dac_definitions(hass)
+    if dac_errors:
+        errors["base"] = "dac_yaml_invalid"
+        placeholders["dac_errors"] = format_dac_errors(dac_errors)
+    definitions = get_dac_definitions(hass)
+    options = [{"value": d.name, "label": d.friendly_name} for d in definitions.values()]
+    if not options:
+        options = [{"value": current or DEFAULT_DAC_TYPE, "label": current or DEFAULT_DAC_TYPE}]
+    values = [o["value"] for o in options]
+    default = current if current in values else values[0]
+    return default, SelectSelector(SelectSelectorConfig(options=options, mode=SelectSelectorMode.DROPDOWN))
+
+
+def _validate_dac_type(hass: HomeAssistant, dac_type: str | None, errors: dict) -> bool:
+    """Zvolený DAC musí mať platnú definíciu v dac.yaml."""
+    if get_dac_definition(hass, dac_type) is None:
+        errors["base"] = "dac_type_not_defined"
+        return False
+    return True
+
+
+def _validate_dac_output_port(hass: HomeAssistant, user_input: dict, errors: dict, placeholders: dict) -> bool:
+    """Číslo výstupu DAC nesmie byť väčšie ako počet výstupov DAC zvoleného Modbus Node."""
+    node_entry = hass.config_entries.async_get_entry(user_input.get(CONF_MODBUS_NODE_ENTRY_ID) or "")
+    if node_entry is None:
+        return True
+    definition = get_dac_definition(hass, _current(node_entry, CONF_DAC_TYPE, DEFAULT_DAC_TYPE))
+    if definition is None:
+        return True   # chýbajúca definícia sa hlási v Repairs, špirála bude zablokovaná
+    port = int(user_input.get(CONF_DAC_OUTPUT_PORT_ID, DEFAULT_DAC_OUTPUT_PORT_ID))
+    if not 1 <= port <= definition.channels:
+        errors["base"] = "dac_output_port_out_of_range"
+        placeholders["dac_name"] = definition.friendly_name
+        placeholders["channels"] = str(definition.channels)
+        return False
+    return True
 
 
 def _safe_tcp_port(value, default: int) -> int:
@@ -277,25 +321,23 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_modbus_node_basic_settings(self, user_input=None):
         """Handle Modbus Node basic settings step."""
         errors = {}
+        placeholders = {}
 
-        if user_input is not None:
+        if user_input is not None and _validate_dac_type(self.hass, user_input.get(CONF_DAC_TYPE), errors):
             self._data.update(user_input)
             return await self.async_step_modbus_connection_type()
 
+        # dac.yaml sa pri otvorení nastavení Modbus Node vždy znova načíta
+        dac_default, dac_selector = await _async_dac_type_field(
+            self.hass, self._data.get(CONF_DAC_TYPE, DEFAULT_DAC_TYPE), errors, placeholders
+        )
         data_schema = vol.Schema(
             {
                 vol.Required(
                     CONF_MODBUS_DEVICE_ID,
                     default=self._data.get(CONF_MODBUS_DEVICE_ID, DEFAULT_MODBUS_DEVICE_ID),
                 ): NumberSelector(NumberSelectorConfig(min=MIN_MODBUS_DEVICE_ID, max=MAX_MODBUS_DEVICE_ID, step=1, mode=NumberSelectorMode.BOX)),
-                vol.Required(
-                    CONF_DAC_TYPE,
-                    default=self._data.get(CONF_DAC_TYPE, DEFAULT_DAC_TYPE),
-                ): SelectSelector(SelectSelectorConfig(
-                    options=DAC_TYPE_OPTIONS,
-                    mode=SelectSelectorMode.DROPDOWN,
-                    translation_key="dac_type",
-                )),
+                vol.Required(CONF_DAC_TYPE, default=dac_default): dac_selector,
             }
         )
 
@@ -303,6 +345,7 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="modbus_node_basic_settings",
             data_schema=data_schema,
             errors=errors,
+            description_placeholders=placeholders,
         )
 
     async def _create_modbus_node_entry(self):
@@ -692,10 +735,13 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_modbus_device_settings(self, user_input=None):
         """Handle Modbus Device Settings step."""
         errors = {}
+        placeholders = {}
 
         if user_input is not None:
+            if _validate_dac_output_port(self.hass, user_input, errors, placeholders):
+                self._data.update(user_input)
+                return await self.async_step_output_power_curve()
             self._data.update(user_input)
-            return await self.async_step_output_power_curve()
 
         # Získať zoznam dostupných Modbus Node zariadení
         modbus_nodes = _get_modbus_node_entries(self.hass)
@@ -734,6 +780,7 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="modbus_device_settings",
             data_schema=data_schema,
             errors=errors,
+            description_placeholders=placeholders,
         )
 
     # ------------------------------------------------------------------
@@ -1544,28 +1591,37 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlowWithRelo
     # ------------------------------------------------------------------
     async def async_step_modbus_node_basic_settings(self, user_input=None):
         """Handle Modbus Node basic settings options step."""
-        if user_input is not None:
+        errors = {}
+        placeholders = {}
+
+        if user_input is not None and _validate_dac_type(self.hass, user_input.get(CONF_DAC_TYPE), errors):
             self._data.update(user_input)
             return await self.async_step_modbus_connection_type()
 
+        # dac.yaml sa pri otvorení nastavení Modbus Node vždy znova načíta
+        # (úspešné načítanie uvoľní zablokované špirály)
+        dac_default, dac_selector = await _async_dac_type_field(
+            self.hass,
+            self._data.get(CONF_DAC_TYPE, _current(self.config_entry, CONF_DAC_TYPE, DEFAULT_DAC_TYPE)),
+            errors,
+            placeholders,
+        )
         data_schema = vol.Schema(
             {
                 vol.Required(
                     CONF_MODBUS_DEVICE_ID,
                     default=self._data.get(CONF_MODBUS_DEVICE_ID, _current(self.config_entry, CONF_MODBUS_DEVICE_ID, DEFAULT_MODBUS_DEVICE_ID)),
                 ): NumberSelector(NumberSelectorConfig(min=MIN_MODBUS_DEVICE_ID, max=MAX_MODBUS_DEVICE_ID, step=1, mode=NumberSelectorMode.BOX)),
-                vol.Required(
-                    CONF_DAC_TYPE,
-                    default=self._data.get(CONF_DAC_TYPE, _current(self.config_entry, CONF_DAC_TYPE, DEFAULT_DAC_TYPE)),
-                ): SelectSelector(SelectSelectorConfig(
-                    options=DAC_TYPE_OPTIONS,
-                    mode=SelectSelectorMode.DROPDOWN,
-                    translation_key="dac_type",
-                )),
+                vol.Required(CONF_DAC_TYPE, default=dac_default): dac_selector,
             }
         )
 
-        return self.async_show_form(step_id="modbus_node_basic_settings", data_schema=data_schema)
+        return self.async_show_form(
+            step_id="modbus_node_basic_settings",
+            data_schema=data_schema,
+            errors=errors,
+            description_placeholders=placeholders,
+        )
 
     # ------------------------------------------------------------------
     # Krok 1 – Control Parameters (Heating Coil Options)
@@ -1941,10 +1997,13 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlowWithRelo
     async def async_step_modbus_device_settings(self, user_input=None):
         """Handle Modbus Device Settings step."""
         errors = {}
+        placeholders = {}
 
         if user_input is not None:
+            if _validate_dac_output_port(self.hass, user_input, errors, placeholders):
+                self._data.update(user_input)
+                return await self.async_step_output_power_curve()
             self._data.update(user_input)
-            return await self.async_step_output_power_curve()
 
         # Získať zoznam dostupných Modbus Node zariadení
         modbus_nodes = _get_modbus_node_entries(self.hass)
@@ -1984,6 +2043,7 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlowWithRelo
             step_id="modbus_device_settings",
             data_schema=data_schema,
             errors=errors,
+            description_placeholders=placeholders,
         )
 
     # ------------------------------------------------------------------

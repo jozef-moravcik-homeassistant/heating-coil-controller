@@ -251,7 +251,10 @@
       "no_modbus_nodes": "Im System wurden keine Modbus Nodes gefunden. Definieren Sie zuerst mindestens einen Modbus-Hub.",
       "no_serial_ports": "Keine freien seriellen Ports gefunden. Möglicherweise sind alle Ports bereits belegt.",
       "zero_power_point_too_high": "Der Nullleistungspunkt muss kleiner als der Maximalleistungspunkt sein.",
-      "no_modbus_node_entries": "Keine Modbus-Node-Geräte gefunden. Bitte erstellen Sie zuerst mindestens ein Modbus-Node-Gerät."
+      "no_modbus_node_entries": "Keine Modbus-Node-Geräte gefunden. Bitte erstellen Sie zuerst mindestens ein Modbus-Node-Gerät.",
+      "dac_yaml_invalid": "dac.yaml enthält Fehler (Heizstäbe mit nicht definiertem DAC sind gesperrt):\n{dac_errors}",
+      "dac_type_not_defined": "Der gewählte DAC-Typ ist in dac.yaml nicht definiert.",
+      "dac_output_port_out_of_range": "DAC '{dac_name}' hat nur {channels} Ausgänge – wählen Sie einen Ausgang von 1 bis {channels}."
     },
     "abort": {
       "already_configured": "Gerät ist bereits konfiguriert",
@@ -501,7 +504,10 @@
       "no_modbus_nodes": "Im System wurden keine Modbus Nodes gefunden. Definieren Sie zuerst mindestens einen Modbus-Hub.",
       "no_serial_ports": "Keine freien seriellen Ports gefunden. Möglicherweise sind alle Ports bereits belegt.",
       "zero_power_point_too_high": "Der Nullleistungspunkt muss kleiner als der Maximalleistungspunkt sein.",
-      "no_modbus_node_entries": "Keine Modbus-Node-Geräte gefunden. Bitte erstellen Sie zuerst mindestens ein Modbus-Node-Gerät."
+      "no_modbus_node_entries": "Keine Modbus-Node-Geräte gefunden. Bitte erstellen Sie zuerst mindestens ein Modbus-Node-Gerät.",
+      "dac_yaml_invalid": "dac.yaml enthält Fehler (Heizstäbe mit nicht definiertem DAC sind gesperrt):\n{dac_errors}",
+      "dac_type_not_defined": "Der gewählte DAC-Typ ist in dac.yaml nicht definiert.",
+      "dac_output_port_out_of_range": "DAC '{dac_name}' hat nur {channels} Ausgänge – wählen Sie einen Ausgang von 1 bis {channels}."
     },
     "abort": {
       "no_options_available": "Für diesen Gerätetyp sind noch keine Optionen verfügbar."
@@ -581,12 +587,6 @@
         "heating_coil": "Heizspirale"
       }
     },
-    "dac_type": {
-      "options": {
-        "amvol08": "AMVOL08 (8 x 0...10V)",
-        "daci4_i420": "DACI4_I4-20 (4 x 4...20mA)"
-      }
-    },
     "sensor_unit": {
       "options": {
         "W": "W",
@@ -659,6 +659,12 @@
           "off": "Normal"
         }
       }
+    }
+  },
+  "issues": {
+    "dac_yaml_invalid": {
+      "title": "Fehler in den DAC-Definitionen (dac.yaml)",
+      "description": "Die Datei {file} im Ordner der Integration Heating Coil Controller enthält Fehler. Heizstäbe, deren Modbus Node einen DAC ohne gültige Definition verwendet, sind gesperrt (in ihren DAC wird nichts geschrieben).\n\n{errors}\n\nKorrigieren Sie die Datei und starten Sie dann Home Assistant neu oder öffnen Sie die Einstellungen des Geräts Modbus Node – die Datei wird neu geladen und die gesperrten Heizstäbe werden freigegeben."
     }
   }
 }

@@ -251,7 +251,10 @@
       "no_modbus_nodes": "Nie znaleziono w systemie żadnych Modbus nodes. Najpierw zdefiniuj co najmniej jeden hub Modbus.",
       "no_serial_ports": "Nie znaleziono wolnych portów szeregowych. Możliwe, że wszystkie porty są już używane.",
       "zero_power_point_too_high": "Punkt zerowej mocy musi być mniejszy niż punkt maksymalnej mocy.",
-      "no_modbus_node_entries": "Nie znaleziono urządzeń węzła Modbus. Najpierw utwórz co najmniej jedno urządzenie węzła Modbus."
+      "no_modbus_node_entries": "Nie znaleziono urządzeń węzła Modbus. Najpierw utwórz co najmniej jedno urządzenie węzła Modbus.",
+      "dac_yaml_invalid": "dac.yaml zawiera błędy (grzałki z niezdefiniowanym DAC są zablokowane):\n{dac_errors}",
+      "dac_type_not_defined": "Wybrany typ DAC nie jest zdefiniowany w dac.yaml.",
+      "dac_output_port_out_of_range": "DAC '{dac_name}' ma tylko {channels} wyjść – wybierz wyjście od 1 do {channels}."
     },
     "abort": {
       "already_configured": "Urządzenie jest już skonfigurowane",
@@ -501,7 +504,10 @@
       "no_modbus_nodes": "Nie znaleziono w systemie żadnych Modbus nodes. Najpierw zdefiniuj co najmniej jeden hub Modbus.",
       "no_serial_ports": "Nie znaleziono wolnych portów szeregowych. Możliwe, że wszystkie porty są już używane.",
       "zero_power_point_too_high": "Punkt zerowej mocy musi być mniejszy niż punkt maksymalnej mocy.",
-      "no_modbus_node_entries": "Nie znaleziono urządzeń węzła Modbus. Najpierw utwórz co najmniej jedno urządzenie węzła Modbus."
+      "no_modbus_node_entries": "Nie znaleziono urządzeń węzła Modbus. Najpierw utwórz co najmniej jedno urządzenie węzła Modbus.",
+      "dac_yaml_invalid": "dac.yaml zawiera błędy (grzałki z niezdefiniowanym DAC są zablokowane):\n{dac_errors}",
+      "dac_type_not_defined": "Wybrany typ DAC nie jest zdefiniowany w dac.yaml.",
+      "dac_output_port_out_of_range": "DAC '{dac_name}' ma tylko {channels} wyjść – wybierz wyjście od 1 do {channels}."
     },
     "abort": {
       "no_options_available": "Brak dostępnych opcji dla tego typu urządzenia."
@@ -581,12 +587,6 @@
         "heating_coil": "Grzałka"
       }
     },
-    "dac_type": {
-      "options": {
-        "amvol08": "AMVOL08 (8 x 0...10V)",
-        "daci4_i420": "DACI4_I4-20 (4 x 4...20mA)"
-      }
-    },
     "sensor_unit": {
       "options": {
         "W": "W",
@@ -659,6 +659,12 @@
           "off": "Normalnie"
         }
       }
+    }
+  },
+  "issues": {
+    "dac_yaml_invalid": {
+      "title": "Błąd w definicjach DAC (dac.yaml)",
+      "description": "Plik {file} w folderze integracji Heating Coil Controller zawiera błędy. Grzałki, których Modbus Node używa DAC bez prawidłowej definicji, są zablokowane (nic nie jest zapisywane do ich DAC).\n\n{errors}\n\nPopraw plik, a następnie uruchom ponownie Home Assistant lub otwórz ustawienia urządzenia Modbus Node – plik zostanie ponownie wczytany, a zablokowane grzałki zostaną zwolnione."
     }
   }
 }

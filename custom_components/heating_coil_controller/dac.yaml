@@ -1,0 +1,65 @@
+# =============================================================================
+# Heating Coil Controller – DAC converter definitions
+# =============================================================================
+#
+# Every DAC (digital-to-analog converter) listed here is offered in the
+# "DAC Type" selector of the Modbus Node settings. You can add your own DAC
+# at the END of this file.
+#
+# Your own DAC definitions are kept automatically when the integration is
+# updated (they are backed up by the integration and restored after update).
+# NOTE: changes made to the BUILT-IN definitions below are overwritten by an
+# update – to customise a built-in DAC, copy it and give it a new "name".
+#
+# Attributes:
+#   name              (required) unique ID – lower-case letters, digits and "_"
+#   friendly_name     (required) text shown in the "DAC Type" selector
+#   channels          (required) number of physical outputs of the DAC (1–32)
+#   output_type       (optional) informative text, e.g. "0...10V", "4...20mA"
+#   register          (required) Modbus register of OUTPUT No. 1
+#   register_step     (optional, default 1) register distance between outputs:
+#                     output N uses register + (N - 1) * register_step
+#   min_value         (required) register value for output = 0 (0 % power)
+#   max_value         (required) register value for full output (100 % power)
+#   multiple_register (optional, default false) the DAC supports Modbus
+#                     command 0x10 (Write Multiple Registers) – outputs on
+#                     adjacent registers are then written in one packet
+#
+# register, min_value and max_value: decimal (e.g. 10) or hexadecimal with the
+# "0x" prefix (e.g. 0x000A). Allowed range 0–65535 (16-bit register).
+#
+# Register value written to the DAC:
+#   value = min_value + power_% / 100 * (max_value - min_value)
+# =============================================================================
+
+# ---- Built-in DAC definitions (overwritten by integration updates) ----------
+
+- name: amvol08
+  friendly_name: "AMVOL08 (8ch. 0...10V)"
+  channels: 8
+  output_type: "0...10V"
+  register: 0x0000
+  min_value: 0
+  max_value: 1000
+  multiple_register: true
+
+- name: daci4_i420
+  friendly_name: "DAC4i4-20 (4ch. 4...20mA)"
+  channels: 4
+  output_type: "4...20mA"
+  register: 0x0000
+  min_value: 0
+  max_value: 4095
+  multiple_register: true
+
+- name: huikongdianzi_i_4_20
+  friendly_name: "DAC Huikongdianzi 4i4-20 (4ch. 4...20mA)"
+  channels: 4
+  output_type: "4...20mA"
+  register: 0x000A
+  min_value: 0
+  max_value: 16000
+  multiple_register: true
+
+# ---- Your own DAC definitions (add them below this line) --------------------
+

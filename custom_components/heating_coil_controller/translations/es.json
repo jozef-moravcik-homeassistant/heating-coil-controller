@@ -251,7 +251,10 @@
       "no_modbus_nodes": "No se encontraron Modbus nodes en el sistema. Defina primero al menos un hub Modbus.",
       "no_serial_ports": "No se encontraron puertos serie libres. Puede que todos los puertos ya estén en uso.",
       "zero_power_point_too_high": "El punto de potencia cero debe ser menor que el punto de potencia máxima.",
-      "no_modbus_node_entries": "No se encontraron dispositivos de nodo Modbus. Cree primero al menos un dispositivo de nodo Modbus."
+      "no_modbus_node_entries": "No se encontraron dispositivos de nodo Modbus. Cree primero al menos un dispositivo de nodo Modbus.",
+      "dac_yaml_invalid": "dac.yaml contiene errores (las resistencias con un DAC no definido están bloqueadas):\n{dac_errors}",
+      "dac_type_not_defined": "El tipo de DAC seleccionado no está definido en dac.yaml.",
+      "dac_output_port_out_of_range": "El DAC '{dac_name}' solo tiene {channels} salidas – elija una salida de 1 a {channels}."
     },
     "abort": {
       "already_configured": "El dispositivo ya está configurado",
@@ -501,7 +504,10 @@
       "no_modbus_nodes": "No se encontraron Modbus nodes en el sistema. Defina primero al menos un hub Modbus.",
       "no_serial_ports": "No se encontraron puertos serie libres. Puede que todos los puertos ya estén en uso.",
       "zero_power_point_too_high": "El punto de potencia cero debe ser menor que el punto de potencia máxima.",
-      "no_modbus_node_entries": "No se encontraron dispositivos de nodo Modbus. Cree primero al menos un dispositivo de nodo Modbus."
+      "no_modbus_node_entries": "No se encontraron dispositivos de nodo Modbus. Cree primero al menos un dispositivo de nodo Modbus.",
+      "dac_yaml_invalid": "dac.yaml contiene errores (las resistencias con un DAC no definido están bloqueadas):\n{dac_errors}",
+      "dac_type_not_defined": "El tipo de DAC seleccionado no está definido en dac.yaml.",
+      "dac_output_port_out_of_range": "El DAC '{dac_name}' solo tiene {channels} salidas – elija una salida de 1 a {channels}."
     },
     "abort": {
       "no_options_available": "Todavía no hay opciones disponibles para este tipo de dispositivo."
@@ -581,12 +587,6 @@
         "heating_coil": "Resistencia calefactora"
       }
     },
-    "dac_type": {
-      "options": {
-        "amvol08": "AMVOL08 (8 x 0...10V)",
-        "daci4_i420": "DACI4_I4-20 (4 x 4...20mA)"
-      }
-    },
     "sensor_unit": {
       "options": {
         "W": "W",
@@ -659,6 +659,12 @@
           "off": "Normal"
         }
       }
+    }
+  },
+  "issues": {
+    "dac_yaml_invalid": {
+      "title": "Error en las definiciones de DAC (dac.yaml)",
+      "description": "El archivo {file} en la carpeta de la integración Heating Coil Controller contiene errores. Las resistencias cuyo Modbus Node usa un DAC sin definición válida están bloqueadas (no se escribe nada en su DAC).\n\n{errors}\n\nCorrija el archivo y después reinicie Home Assistant o abra la configuración del dispositivo Modbus Node: el archivo se vuelve a cargar y las resistencias bloqueadas se liberan."
     }
   }
 }

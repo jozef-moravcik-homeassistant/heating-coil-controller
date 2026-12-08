@@ -106,36 +106,35 @@ def heating_coil_device_info(hass: HomeAssistant | None, entry_id: str, device_n
     Fyzická špirála je v registri zariadení prepojená (via_device) so svojím
     Modbus Node, cez ktorý komunikuje. Virtuálna špirála Modbus nepoužíva.
     """
-    info = DeviceInfo(
-        identifiers={(DOMAIN, entry_id)},
-        name=device_name,
-        manufacturer=MANUFACTURER,
-        model=MODEL,
-        sw_version=VERSION,
-        configuration_url=DOCUMENTATION_URL,
-    )
-    if hass is None:
-        return info
-
-    data = get_entry_data(hass, entry_id)
-    node_entry_id = data.get(CONF_MODBUS_NODE_ENTRY_ID)
-    if not node_entry_id or data.get(CONF_VIRTUAL_HEATING_COIL, False):
-        return info
-
-    if _DEVICE_INFO_HAS_VIA_DEVICE_ID:
-        # Novšie HA: odkaz cez ID zariadenia (via_device je zastarané, koniec v 2027.8).
-        # Zariadenie Modbus Node zaregistroval jeho vlastný config entry.
-        registry = dr.async_get(hass)
-        if hasattr(registry, "async_get_device_by_identifier"):
-            node_device = registry.async_get_device_by_identifier((DOMAIN, node_entry_id), node_entry_id)
-        else:
-            node_device = registry.async_get_device(identifiers={(DOMAIN, node_entry_id)})
-        if node_device is not None:
-            info["via_device_id"] = node_device.id
-    elif hass.config_entries.async_get_entry(node_entry_id) is not None:
-        # Staršie HA (DeviceInfo bez via_device_id): odkaz cez identifikátor
-        info["via_device"] = (DOMAIN, node_entry_id)
-    return info
+    # Všetky polia sa odovzdajú naraz pri vytvorení DeviceInfo – DeviceInfo je v novších
+    # HA dataclass a dodatočný zápis cez info["..."] je zastaraný (koniec v 2027.12).
+    # Vytvorenie s kľúčovými argumentmi funguje pre dataclass aj pre starší TypedDict.
+    kwargs: dict[str, Any] = {
+        "identifiers": {(DOMAIN, entry_id)},
+        "name": device_name,
+        "manufacturer": MANUFACTURER,
+        "model": MODEL,
+        "sw_version": VERSION,
+        "configuration_url": DOCUMENTATION_URL,
+    }
+    if hass is not None:
+        data = get_entry_data(hass, entry_id)
+        node_entry_id = data.get(CONF_MODBUS_NODE_ENTRY_ID)
+        if node_entry_id and not data.get(CONF_VIRTUAL_HEATING_COIL, False):
+            if _DEVICE_INFO_HAS_VIA_DEVICE_ID:
+                # Novšie HA: odkaz cez ID zariadenia (via_device je zastarané, koniec v 2027.8).
+                # Zariadenie Modbus Node zaregistroval jeho vlastný config entry.
+                registry = dr.async_get(hass)
+                if hasattr(registry, "async_get_device_by_identifier"):
+                    node_device = registry.async_get_device_by_identifier((DOMAIN, node_entry_id), node_entry_id)
+                else:
+                    node_device = registry.async_get_device(identifiers={(DOMAIN, node_entry_id)})
+                if node_device is not None:
+                    kwargs["via_device_id"] = node_device.id
+            elif hass.config_entries.async_get_entry(node_entry_id) is not None:
+                # Staršie HA (DeviceInfo bez via_device_id): odkaz cez identifikátor
+                kwargs["via_device"] = (DOMAIN, node_entry_id)
+    return DeviceInfo(**kwargs)
 
 
 # ---------------------------------------------------------------------------

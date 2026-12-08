@@ -251,7 +251,10 @@
       "no_modbus_nodes": "V systéme neboli nájdené žiadne Modbus nodes. Najprv definujte aspoň jeden Modbus hub.",
       "no_serial_ports": "Neboli nájdené žiadne voľné sériové porty. Všetky porty môžu byť už používané.",
       "zero_power_point_too_high": "Bod nulového výkonu musí byť menší ako Bod maximálneho výkonu.",
-      "no_modbus_node_entries": "Neexistuje žiadne zariadenie typu Modbus Node. Najprv vytvorte aspoň jedno zariadenie typu Modbus Node."
+      "no_modbus_node_entries": "Neexistuje žiadne zariadenie typu Modbus Node. Najprv vytvorte aspoň jedno zariadenie typu Modbus Node.",
+      "dac_yaml_invalid": "dac.yaml obsahuje chyby (špirály s nedefinovaným DAC sú zablokované):\n{dac_errors}",
+      "dac_type_not_defined": "Zvolený typ DAC nie je definovaný v dac.yaml.",
+      "dac_output_port_out_of_range": "DAC '{dac_name}' má len {channels} výstupov – zvoľte výstup 1 až {channels}."
     },
     "abort": {
       "already_configured": "Zariadenie je už nakonfigurované",
@@ -501,7 +504,10 @@
       "no_modbus_nodes": "V systéme neboli nájdené žiadne Modbus nodes. Najprv definujte aspoň jeden Modbus hub.",
       "no_serial_ports": "Neboli nájdené žiadne voľné sériové porty. Všetky porty môžu byť už používané.",
       "zero_power_point_too_high": "Bod nulového výkonu musí byť menší ako Bod maximálneho výkonu.",
-      "no_modbus_node_entries": "Neexistuje žiadne zariadenie typu Modbus Node. Najprv vytvorte aspoň jedno zariadenie typu Modbus Node."
+      "no_modbus_node_entries": "Neexistuje žiadne zariadenie typu Modbus Node. Najprv vytvorte aspoň jedno zariadenie typu Modbus Node.",
+      "dac_yaml_invalid": "dac.yaml obsahuje chyby (špirály s nedefinovaným DAC sú zablokované):\n{dac_errors}",
+      "dac_type_not_defined": "Zvolený typ DAC nie je definovaný v dac.yaml.",
+      "dac_output_port_out_of_range": "DAC '{dac_name}' má len {channels} výstupov – zvoľte výstup 1 až {channels}."
     },
     "abort": {
       "no_options_available": "Pre tento typ zariadenia zatiaľ nie sú dostupné žiadne nastavenia."
@@ -581,12 +587,6 @@
         "heating_coil": "Heating Coil"
       }
     },
-    "dac_type": {
-      "options": {
-        "amvol08": "AMVOL08 (8 x 0...10V)",
-        "daci4_i420": "DACI4_I4-20 (4 x 4...20mA)"
-      }
-    },
     "sensor_unit": {
       "options": {
         "W": "W",
@@ -659,6 +659,12 @@
           "off": "Normálne"
         }
       }
+    }
+  },
+  "issues": {
+    "dac_yaml_invalid": {
+      "title": "Chyba v definíciách DAC (dac.yaml)",
+      "description": "Súbor {file} v priečinku integrácie Heating Coil Controller obsahuje chyby. Špirály, ktorých Modbus Node používa DAC bez platnej definície, sú zablokované (do ich DAC sa nezapisuje).\n\n{errors}\n\nOpravte súbor a potom reštartujte Home Assistant alebo otvorte nastavenia zariadenia Modbus Node – súbor sa znova načíta a zablokované špirály sa uvoľnia."
     }
   }
 }

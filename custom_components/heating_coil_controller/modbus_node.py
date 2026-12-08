@@ -16,6 +16,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 
 from .const import *
+from .dac_registry import DacDefinition, get_dac_definition
 
 try:
     from pymodbus import FramerType
@@ -36,6 +37,7 @@ MODBUS_SERVICE_WRITE_REGISTER = "write_register"
 
 MODBUS_CMD_READ_HOLDING = 3   # Read Holding Registers
 MODBUS_CMD_WRITE_SINGLE = 6   # Write Single Register
+MODBUS_CMD_WRITE_MULTIPLE = 16  # Write Multiple Registers (0x10)
 
 
 class ModbusNodeInstance:
@@ -80,12 +82,12 @@ class ModbusNodeInstance:
         host: str = ""
         rtu_conversion: bool = DEFAULT_MODBUS_RTU_CONVERSION   # TCP/UDP: RTU rámce (RTU over TCP/UDP)
         modbus_device_id: int = DEFAULT_MODBUS_DEVICE_ID
-        dac_type: str = DEFAULT_DAC_TYPE
+        dac_type: str = DEFAULT_DAC_TYPE   # name definície v dac.yaml
 
     @property
-    def dac_conversion_ratio(self) -> float:
-        """Vráti konverzný pomer pre aktuálny typ DAC."""
-        return DAC_CONVERSION_RATIOS.get(self.settings.dac_type, DEFAULT_DAC_CONVERSION_RATIO)
+    def dac_definition(self) -> DacDefinition | None:
+        """Definícia DAC z dac.yaml, alebo None ak chýba / je neplatná (špirály sú zablokované)."""
+        return get_dac_definition(self.hass, self.settings.dac_type)
 
     @property
     def communication_ok(self) -> bool:
@@ -114,16 +116,17 @@ class ModbusNodeInstance:
         device_id: int,
         command: int,
         address: int,
-        count: int,
+        count: int | list[int],
     ) -> dict:
         """
         Univerzálna metóda pre Modbus komunikáciu – thread-safe cez asyncio.Lock.
 
         Args:
             device_id: Modbus ID zariadenia (1 Byte)
-            command: Modbus funkčný kód (napr. 03=Read Holding, 06=Write Single)
-            address: Modbus adresa registra (2 Bytes)
-            count: Počet registrov alebo hodnota na zápis (2 Bytes)
+            command: Modbus funkčný kód (03=Read Holding, 06=Write Single, 16=Write Multiple)
+            address: Modbus adresa (prvého) registra (2 Bytes)
+            count: Počet registrov alebo hodnota na zápis (2 Bytes);
+                pri 16 (0x10) zoznam hodnôt pre registre address, address+1, ...
 
         Returns:
             dict: {'success': bool, 'data': Any, 'error': str}
@@ -143,7 +146,7 @@ class ModbusNodeInstance:
         device_id: int,
         command: int,
         address: int,
-        count: int,
+        count: int | list[int],
     ) -> dict:
         """Vnútorná implementácia Modbus komunikácie (bez locku).
 
@@ -247,7 +250,12 @@ class ModbusNodeInstance:
             self.error_code |= MODBUS_ERROR_PORT_OPEN
             return self._fail("Modbus integration not loaded")
 
-        if command != MODBUS_CMD_WRITE_SINGLE:
+        if command == MODBUS_CMD_WRITE_SINGLE:
+            value = int(count)
+        elif command == MODBUS_CMD_WRITE_MULTIPLE:
+            # Služba modbus.write_register so ZOZNAMOM hodnôt posiela 0x10 (Write Multiple Registers)
+            value = [int(v) for v in count]
+        else:
             # Verejné API core integrácie Modbus neposkytuje čítanie registrov
             self.error_code |= MODBUS_ERROR_UNKNOWN
             return self._fail(f"Command {command} is not supported over a shared Modbus hub")
@@ -260,7 +268,7 @@ class ModbusNodeInstance:
                     "hub": node_name,
                     "slave": device_id,
                     "address": address,
-                    "value": count,
+                    "value": value,
                 },
                 blocking=True,
             )
@@ -367,6 +375,15 @@ class ModbusNodeInstance:
                 response = await self.hass.async_add_executor_job(
                     self._call_client, "write_register", address, count, device_id
                 )
+            elif command == MODBUS_CMD_WRITE_MULTIPLE:
+                values = [int(v) for v in count]
+                LOGGER.debug(
+                    "ModbusNode [%s]: write registers (0x10) addr=%d values=%s dev=%d (attempt %d)",
+                    self._entry_id[:8], address, values, device_id, attempt,
+                )
+                response = await self.hass.async_add_executor_job(
+                    self._call_client, "write_registers", address, values, device_id
+                )
             else:
                 self.error_code |= MODBUS_ERROR_UNKNOWN
                 return self._fail(f"Unsupported command: {command}")
@@ -446,7 +463,7 @@ class ModbusNodeInstance:
         except Exception as err:  # noqa: BLE001 – flush je len poistka
             LOGGER.debug("ModbusNode [%s]: serial input flush failed: %s", self._entry_id[:8], err)
 
-    def _call_client(self, method_name: str, address: int, value: int, device_id: int):
+    def _call_client(self, method_name: str, address: int, value: int | list[int], device_id: int):
         """Call a sync pymodbus client method (runs in executor).
 
         manifest.json vyžaduje pymodbus >= 3.11.2, kde sa ID zariadenia odovzdáva

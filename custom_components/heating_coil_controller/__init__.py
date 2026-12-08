@@ -20,6 +20,7 @@ from homeassistant.helpers.event import async_call_later, async_track_time_inter
 from homeassistant.helpers.typing import ConfigType
 
 from .const import *
+from .dac_registry import async_load_dac_definitions
 from .heating_coil_controller import HeatingCoilControllerInstance
 from .helpers import HeatingCoilConfigEntry, get_all_entry_data, get_shared_data
 from .modbus_node import ModbusNodeInstance
@@ -87,12 +88,18 @@ def _log_modbus_settings(entry_id: str, settings) -> None:
         LOGGER.debug("  Timeout (timeout)                 : %s s", settings.timeout)
 
     LOGGER.debug("  Device ID (modbus_device_id)       : %s", settings.modbus_device_id)
+    LOGGER.debug("  DAC type (dac.yaml)               : %s", getattr(settings, "dac_type", ""))
     LOGGER.debug("=== KONIEC MODBUS NASTAVENÍ ===")
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register integration-level services (once, independent of config entries)."""
     hass.services.async_register(DOMAIN, SERVICE_TURN_OFF_ALL, turn_off_all_service)
     hass.services.async_register(DOMAIN, SERVICE_TURN_ON_ALL, turn_on_all_service)
+    # Definície DAC prevodníkov (dac.yaml) – pred nastavením zariadení
+    try:
+        await async_load_dac_definitions(hass)
+    except Exception:  # noqa: BLE001 – chyba dac.yaml nesmie zablokovať štart integrácie
+        LOGGER.exception("Unexpected error while loading %s", "dac.yaml")
     return True
 
 
@@ -160,7 +167,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HeatingCoilConfigEntry) 
                 _get(CONF_MODBUS_RTU_CONVERSION, DEFAULT_MODBUS_RTU_CONVERSION),
             ))
 
-        # Vytvorenie ModbusNodeInstance
+        # Vytvorenie ModbusNodeInstance (parametre DAC – adresa, rozsah, 0x10 – sú v dac.yaml)
         modbus_node_instance = ModbusNodeInstance(hass, entry.entry_id)
         modbus_node_instance.settings.modbus_connection_type = modbus_connection_type
         modbus_node_instance.settings.modbus_node_name = modbus_node_name

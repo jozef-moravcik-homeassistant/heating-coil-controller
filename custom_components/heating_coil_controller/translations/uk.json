@@ -251,7 +251,10 @@
       "no_modbus_nodes": "У системі не знайдено жодного Modbus node. Спершу визначте принаймні один Modbus-хаб.",
       "no_serial_ports": "Вільних послідовних портів не знайдено. Можливо, усі порти вже використовуються.",
       "zero_power_point_too_high": "Точка нульової потужності має бути меншою за точку максимальної потужності.",
-      "no_modbus_node_entries": "Пристроїв вузла Modbus не знайдено. Спочатку створіть принаймні один пристрій вузла Modbus."
+      "no_modbus_node_entries": "Пристроїв вузла Modbus не знайдено. Спочатку створіть принаймні один пристрій вузла Modbus.",
+      "dac_yaml_invalid": "dac.yaml містить помилки (ТЕНи з невизначеним DAC заблоковано):\n{dac_errors}",
+      "dac_type_not_defined": "Вибраний тип DAC не визначено в dac.yaml.",
+      "dac_output_port_out_of_range": "DAC '{dac_name}' має лише {channels} виходів – виберіть вихід від 1 до {channels}."
     },
     "abort": {
       "already_configured": "Пристрій уже налаштовано",
@@ -501,7 +504,10 @@
       "no_modbus_nodes": "У системі не знайдено жодного Modbus node. Спершу визначте принаймні один Modbus-хаб.",
       "no_serial_ports": "Вільних послідовних портів не знайдено. Можливо, усі порти вже використовуються.",
       "zero_power_point_too_high": "Точка нульової потужності має бути меншою за точку максимальної потужності.",
-      "no_modbus_node_entries": "Пристроїв вузла Modbus не знайдено. Спочатку створіть принаймні один пристрій вузла Modbus."
+      "no_modbus_node_entries": "Пристроїв вузла Modbus не знайдено. Спочатку створіть принаймні один пристрій вузла Modbus.",
+      "dac_yaml_invalid": "dac.yaml містить помилки (ТЕНи з невизначеним DAC заблоковано):\n{dac_errors}",
+      "dac_type_not_defined": "Вибраний тип DAC не визначено в dac.yaml.",
+      "dac_output_port_out_of_range": "DAC '{dac_name}' має лише {channels} виходів – виберіть вихід від 1 до {channels}."
     },
     "abort": {
       "no_options_available": "Для цього типу пристрою поки немає доступних параметрів."
@@ -581,12 +587,6 @@
         "heating_coil": "Нагрівальна спіраль"
       }
     },
-    "dac_type": {
-      "options": {
-        "amvol08": "AMVOL08 (8 x 0...10V)",
-        "daci4_i420": "DACI4_I4-20 (4 x 4...20mA)"
-      }
-    },
     "sensor_unit": {
       "options": {
         "W": "Вт",
@@ -659,6 +659,12 @@
           "off": "Норма"
         }
       }
+    }
+  },
+  "issues": {
+    "dac_yaml_invalid": {
+      "title": "Помилка у визначеннях DAC (dac.yaml)",
+      "description": "Файл {file} у папці інтеграції Heating Coil Controller містить помилки. ТЕНи, чий Modbus Node використовує DAC без дійсного визначення, заблоковано (у їхній DAC нічого не записується).\n\n{errors}\n\nВиправте файл, а потім перезапустіть Home Assistant або відкрийте налаштування пристрою Modbus Node – файл буде завантажено знову, а заблоковані ТЕНи буде розблоковано."
     }
   }
 }

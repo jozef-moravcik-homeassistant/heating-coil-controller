@@ -251,7 +251,10 @@
       "no_modbus_nodes": "Nu au fost găsite Modbus nodes în sistem. Definiți mai întâi cel puțin un hub Modbus.",
       "no_serial_ports": "Nu au fost găsite porturi seriale libere. Este posibil ca toate porturile să fie deja utilizate.",
       "zero_power_point_too_high": "Punctul de putere zero trebuie să fie mai mic decât punctul de putere maximă.",
-      "no_modbus_node_entries": "Nu au fost găsite dispozitive nod Modbus. Creați mai întâi cel puțin un dispozitiv nod Modbus."
+      "no_modbus_node_entries": "Nu au fost găsite dispozitive nod Modbus. Creați mai întâi cel puțin un dispozitiv nod Modbus.",
+      "dac_yaml_invalid": "dac.yaml conține erori (rezistențele cu un DAC nedefinit sunt blocate):\n{dac_errors}",
+      "dac_type_not_defined": "Tipul de DAC selectat nu este definit în dac.yaml.",
+      "dac_output_port_out_of_range": "DAC-ul '{dac_name}' are doar {channels} ieșiri – alegeți o ieșire de la 1 la {channels}."
     },
     "abort": {
       "already_configured": "Dispozitivul este deja configurat",
@@ -501,7 +504,10 @@
       "no_modbus_nodes": "Nu au fost găsite Modbus nodes în sistem. Definiți mai întâi cel puțin un hub Modbus.",
       "no_serial_ports": "Nu au fost găsite porturi seriale libere. Este posibil ca toate porturile să fie deja utilizate.",
       "zero_power_point_too_high": "Punctul de putere zero trebuie să fie mai mic decât punctul de putere maximă.",
-      "no_modbus_node_entries": "Nu au fost găsite dispozitive nod Modbus. Creați mai întâi cel puțin un dispozitiv nod Modbus."
+      "no_modbus_node_entries": "Nu au fost găsite dispozitive nod Modbus. Creați mai întâi cel puțin un dispozitiv nod Modbus.",
+      "dac_yaml_invalid": "dac.yaml conține erori (rezistențele cu un DAC nedefinit sunt blocate):\n{dac_errors}",
+      "dac_type_not_defined": "Tipul de DAC selectat nu este definit în dac.yaml.",
+      "dac_output_port_out_of_range": "DAC-ul '{dac_name}' are doar {channels} ieșiri – alegeți o ieșire de la 1 la {channels}."
     },
     "abort": {
       "no_options_available": "Nu există încă opțiuni disponibile pentru acest tip de dispozitiv."
@@ -581,12 +587,6 @@
         "heating_coil": "Spirală de încălzire"
       }
     },
-    "dac_type": {
-      "options": {
-        "amvol08": "AMVOL08 (8 x 0...10V)",
-        "daci4_i420": "DACI4_I4-20 (4 x 4...20mA)"
-      }
-    },
     "sensor_unit": {
       "options": {
         "W": "W",
@@ -659,6 +659,12 @@
           "off": "Normal"
         }
       }
+    }
+  },
+  "issues": {
+    "dac_yaml_invalid": {
+      "title": "Eroare în definițiile DAC (dac.yaml)",
+      "description": "Fișierul {file} din folderul integrării Heating Coil Controller conține erori. Rezistențele al căror Modbus Node folosește un DAC fără definiție validă sunt blocate (nu se scrie nimic în DAC-ul lor).\n\n{errors}\n\nCorectați fișierul, apoi reporniți Home Assistant sau deschideți setările dispozitivului Modbus Node – fișierul este reîncărcat, iar rezistențele blocate sunt deblocate."
     }
   }
 }

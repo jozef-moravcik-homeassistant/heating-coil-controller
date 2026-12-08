@@ -183,9 +183,13 @@ class NumberEntityDefinition(NumberEntity, RestoreEntity):
         LOGGER.debug("Number %s set to %s", self.entity_id, self._attr_native_value)
         # Synchronizácia max_power v rámci master skupiny
         if self._entity_id == ENTITY_MAX_POWER:
+            # Slave nastavovaný z mastera (_group_syncing) nespúšťa vlastný prepočet –
+            # spustí ho master po nastavení celej skupiny (jeden koordinovaný prepočet)
+            is_group_peer = self._group_syncing
             await self._sync_group_max_power(value)
             # V manuálnom móde aplikovať zmenu okamžite bez čakania na interval
-            await self._trigger_manual_mode_update()
+            if not is_group_peer:
+                await self._trigger_manual_mode_update()
 
     async def _sync_group_max_power(self, value: float) -> None:
         """Synchronizuje max_power z Master na Slave špirálky (jednosmerná synchronizácia).

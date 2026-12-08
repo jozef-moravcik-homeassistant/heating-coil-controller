@@ -251,7 +251,10 @@
       "no_modbus_nodes": "No Modbus nodes found in the system. Please define at least one Modbus hub first.",
       "no_serial_ports": "No free serial ports found. All ports may already be in use.",
       "zero_power_point_too_high": "Zero power point must be less than Maximum power point.",
-      "no_modbus_node_entries": "No Modbus Node devices found. Please create at least one Modbus Node device first."
+      "no_modbus_node_entries": "No Modbus Node devices found. Please create at least one Modbus Node device first.",
+      "dac_yaml_invalid": "dac.yaml contains errors (heating coils using an undefined DAC are blocked):\n{dac_errors}",
+      "dac_type_not_defined": "The selected DAC type is not defined in dac.yaml.",
+      "dac_output_port_out_of_range": "DAC '{dac_name}' has only {channels} outputs – choose an output from 1 to {channels}."
     },
     "abort": {
       "already_configured": "Device is already configured",
@@ -501,7 +504,10 @@
       "no_modbus_nodes": "No Modbus nodes found in the system. Please define at least one Modbus hub first.",
       "no_serial_ports": "No free serial ports found. All ports may already be in use.",
       "zero_power_point_too_high": "Zero power point must be less than Maximum power point.",
-      "no_modbus_node_entries": "No Modbus Node devices found. Please create at least one Modbus Node device first."
+      "no_modbus_node_entries": "No Modbus Node devices found. Please create at least one Modbus Node device first.",
+      "dac_yaml_invalid": "dac.yaml contains errors (heating coils using an undefined DAC are blocked):\n{dac_errors}",
+      "dac_type_not_defined": "The selected DAC type is not defined in dac.yaml.",
+      "dac_output_port_out_of_range": "DAC '{dac_name}' has only {channels} outputs – choose an output from 1 to {channels}."
     },
     "abort": {
       "no_options_available": "No options available for this device type yet."
@@ -581,12 +587,6 @@
         "heating_coil": "Heating Coil"
       }
     },
-    "dac_type": {
-      "options": {
-        "amvol08": "AMVOL08 (8 x 0...10V)",
-        "daci4_i420": "DACI4_I4-20 (4 x 4...20mA)"
-      }
-    },
     "sensor_unit": {
       "options": {
         "W": "W",
@@ -659,6 +659,12 @@
           "off": "Normal"
         }
       }
+    }
+  },
+  "issues": {
+    "dac_yaml_invalid": {
+      "title": "Error in DAC definitions (dac.yaml)",
+      "description": "The file {file} in the Heating Coil Controller integration folder contains errors. Heating coils whose Modbus Node uses a DAC without a valid definition are blocked (nothing is written to their DAC).\n\n{errors}\n\nFix the file and then restart Home Assistant or open the settings of the Modbus Node device – the file is loaded again and the blocked heating coils are released."
     }
   }
 }

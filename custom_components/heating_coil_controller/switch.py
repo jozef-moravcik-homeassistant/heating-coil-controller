@@ -151,9 +151,14 @@ class SwitchEntityDefinition(SwitchEntity, RestoreEntity):
         LOGGER.debug("Switch %s turned ON", self.entity_id)
         # Synchronizácia ON/OFF stavu v rámci master skupiny
         if self._entity_id == ENTITY_ENABLE:
+            # Slave zapínaný z mastera (_group_syncing) nespúšťa vlastný prepočet –
+            # spustí ho master po zapnutí celej skupiny naraz (jeden koordinovaný
+            # prepočet, inak by sa súčtový limit delil z polovičného stavu skupiny)
+            is_group_peer = self._group_syncing
             await self._sync_group_enable(True)
             # Zapnutie špirály preniesť na DAC okamžite bez čakania na interval
-            await self._trigger_immediate_update("enable ON")
+            if not is_group_peer:
+                await self._trigger_immediate_update("enable ON")
         if self._entity_id == ENTITY_AUTO_POWER_CONTROL:
             await self._sync_group_auto_power_control(True)
 
@@ -164,13 +169,19 @@ class SwitchEntityDefinition(SwitchEntity, RestoreEntity):
         LOGGER.debug("Switch %s turned OFF", self.entity_id)
         # Synchronizácia ON/OFF stavu v rámci master skupiny
         if self._entity_id == ENTITY_ENABLE:
+            is_group_peer = self._group_syncing
             await self._sync_group_enable(False)
             # Vypnutie špirály preniesť na DAC okamžite (DAC = 0) bez čakania na interval
-            await self._trigger_immediate_update("enable OFF")
+            # (slave vypínaný z mastera – prepočet spustí master pre celú skupinu naraz)
+            if not is_group_peer:
+                await self._trigger_immediate_update("enable OFF")
         if self._entity_id == ENTITY_AUTO_POWER_CONTROL:
+            is_group_peer = self._group_syncing
             await self._sync_group_auto_power_control(False)
             # Okamžite aplikovať výkon podľa max_power bez čakania na interval
-            await self._trigger_manual_mode_update()
+            # (slave nastavovaný z mastera – prepočet spustí master pre celú skupinu)
+            if not is_group_peer:
+                await self._trigger_manual_mode_update()
 
     async def _trigger_immediate_update(self, reason: str) -> None:
         """Okamžite prepočíta výkon tejto špirály a odošle DAC hodnotu.

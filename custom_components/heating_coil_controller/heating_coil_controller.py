@@ -21,6 +21,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.const import STATE_OFF, STATE_UNKNOWN, STATE_UNAVAILABLE
 from .const import *
 from .heating_coil_power_automation import HeatingCoilPowerAutomation
+from .modbus_node import MODBUS_CMD_WRITE_MULTIPLE, MODBUS_CMD_WRITE_SINGLE
 from .helpers import (
     get_all_entry_data,
     get_entry_data,
@@ -42,6 +43,11 @@ class HeatingCoilControllerInstance:
         self._power_automation = HeatingCoilPowerAutomation()
         self._ramp_cancel_callback = None  # Cancel handle pre naplánovaný ramp callback
         self._last_dac_count: int | None = None  # Posledná odoslaná DAC hodnota (pre deduplikáciu)
+        self._last_dac_value: float | None = None  # posledná úspešne zapísaná DAC hodnota (0-100 %), None = neznáma
+        self._pending_dac_value: float | None = None  # odložené ZVÝŠENIE DAC (odošle sa až po zníženiach ostatných)
+        self._pending_sensor_values: tuple[float, float] | None = None  # (%, kW) zobrazí sa až s odloženým zvýšením
+        self._last_automation_output: float | None = None  # výstup stratégie (pred total power limitom) z posledného plného cyklu
+        self._waiting_for_lock: bool = False  # top-level cyklus čaká na controller_lock
         self._warned_keys: set[str] = set()  # senzory/vstupy, ktorých výpadok už bol zalogovaný
         self._dac_problem: str | None = None  # posledný problém so zápisom do DAC (log len raz)
         self._last_dac_write_time: float = 0.0  # monotonic time of the last successful DAC write
@@ -319,7 +325,17 @@ class HeatingCoilControllerInstance:
 # ******************************************************************************************
 
     async def my_controller(self, _notify_others: bool = True):
-        """Main My Controller logic."""
+        """Main My Controller logic.
+
+        Hodnota pre DAC sa v cykle neodosiela hneď, ale uloží do _pending_dac_value.
+        Top-level cyklus (_notify_others=True) po prepočte všetkých špirál odošle všetky
+        čakajúce zápisy naraz (_commit_dac_writes): najprv zníženia, potom zvýšenia,
+        súvislé registre jedného DAC jedným paketom 0x10 (ak je povolený multiple_register).
+
+        Args:
+            _notify_others: True = top-level cyklus (plné vyhodnotenie stratégie, notifikácia
+                ostatných a odoslanie zápisov do DAC); False = prepočet na podnet inej špirály
+        """
         LOGGER.debug("=== MY CONTROLLER - START ===")
 
         if self._shutdown:
@@ -330,7 +346,10 @@ class HeatingCoilControllerInstance:
         # _is_running je True aj počas ČAKANIA na controller_lock – inak by sa pri pomalej
         # Modbus komunikácii každý periodický tick zaradil do fronty na lock a cykly by sa
         # hromadili (zmena výkonu by sa prejavila až po desiatkach sekúnd).
-        if self._is_running:
+        # Výnimka: notifikácia z inej špirály (ktorá drží controller_lock) sa vykoná aj vtedy,
+        # keď vlastný top-level cyklus tejto špirály len ČAKÁ na lock – inak by táto špirála
+        # neznížila výkon a súčtový limit by sa krátkodobo prekročil.
+        if self._is_running and (_notify_others or not self._waiting_for_lock):
             LOGGER.debug("Already running or waiting for controller lock, skipping this cycle")
             return
 
@@ -343,12 +362,15 @@ class HeatingCoilControllerInstance:
             shared = get_shared_data(self.hass)
             controller_lock = shared.get("controller_lock")
             if controller_lock is not None:
+                self._waiting_for_lock = True
                 try:
                     await controller_lock.acquire()
                 except BaseException:
                     # Zrušenie počas čakania na lock – lock nebol získaný
+                    self._waiting_for_lock = False
                     self._is_running = False
                     raise
+                self._waiting_for_lock = False
 
         if self._shutdown:
             LOGGER.debug("Controller shut down while waiting for lock, skipping cycle")
@@ -412,13 +434,24 @@ class HeatingCoilControllerInstance:
         # nemá čo prepočítavať. DAC=0 sa reálne odošle len raz: _send_dac_value preskočí
         # zápis, ak už bola 0 úspešne zapísaná (a znova ju pošle až po DAC_REFRESH_INTERVAL).
             if not self.enable:
+                was_enabled = self._was_enabled
                 self._requested_power_percent = 0.0
                 self._power_automation.sync_output(0.0)
-                self.sensor_states[ENTITY_OUTPUT_POWER_PERCENT] = 0.0
-                self.sensor_states[ENTITY_OUTPUT_POWER_KW] = 0.0
-                if not self.settings.virtual_heating_coil:
-                    await self._send_dac_value(0.0)
+                if self.settings.virtual_heating_coil:
+                    self.sensor_states[ENTITY_OUTPUT_POWER_PERCENT] = 0.0
+                    self.sensor_states[ENTITY_OUTPUT_POWER_KW] = 0.0
+                else:
+                    # DAC=0 je zníženie – odošle sa v prvej fáze _commit_dac_writes;
+                    # senzory ukážu 0 až v okamihu skutočného zápisu do DAC
+                    self._pending_dac_value = 0.0
+                    self._pending_sensor_values = (0.0, 0.0)
                 self._was_enabled = False
+                # Práve vypnutá špirála: uvoľnený výkon hneď a konzistentne prerozdeliť
+                # medzi ostatné špirály (nie postupne v ich nezávislých periodických cykloch)
+                if _notify_others and was_enabled:
+                    await self._notify_other_coils()
+                if _notify_others:
+                    await self._commit_dac_writes()
                 LOGGER.debug("Coil disabled, skipping algorithm")
                 return
 
@@ -865,10 +898,13 @@ class HeatingCoilControllerInstance:
 
             if master_instance is not None:
                 # SLAVE: prebrať výkon od mastera namiesto vlastnej stratégie
-                effective_max_power = min(master_instance._requested_power_percent, self.max_power)
+                # (požiadavka mastera sa počíta z jeho AKTUÁLNEHO stavu, nie z hodnoty
+                # uloženej pri jeho poslednom behu – tá môže byť zastaraná)
+                master_request = master_instance._current_request_percent()
+                effective_max_power = min(master_request, self.max_power)
                 LOGGER.debug(
                     "SLAVE mode: master_requested=%.1f%%, own_max_power=%.1f%%, effective_max_power=%.1f%%",
-                    master_instance._requested_power_percent, self.max_power, effective_max_power,
+                    master_request, self.max_power, effective_max_power,
                 )
             else:
                 # MASTER alebo nezávislá špirálka: vlastná automatizácia
@@ -881,6 +917,7 @@ class HeatingCoilControllerInstance:
                         automation_output = self._power_automation.power_automation(self.settings)
                     finally:
                         self.settings.power_control_strategy = _original_strategy
+                    self._last_automation_output = float(automation_output)
 
                     # Aktualizovať binary_sensor stavu "zamrznuté nabíjanie batérie"
                     # (Strategy 1) – len pri zmene, rovnaký vzor ako thermal protection.
@@ -891,8 +928,15 @@ class HeatingCoilControllerInstance:
                             async_dispatcher_send(self.hass, f"{DOMAIN}_feedback_update_{self._entry_id}")
                 else:
                     # Notifikácia z iného coilu – len prepočet výstupu z aktuálneho stavu
-                    # (stratégia sa nevyhodnocuje znova, aby sa zabránilo viacnásobným krokom)
-                    automation_output = self._power_automation._current_output
+                    # (stratégia sa nevyhodnocuje znova, aby sa zabránilo viacnásobným krokom).
+                    # Použije sa výstup stratégie z posledného plného cyklu (POŽIADAVKA pred
+                    # total power limitom) – NIE _current_output, ktorý je už orezaný limitom.
+                    # Inak by sa orezaný výkon tváril ako nová požiadavka, ostatné špirály by
+                    # si pridelili viac a súčtový limit by sa krátkodobo prekročil.
+                    if self._last_automation_output is not None:
+                        automation_output = self._last_automation_output
+                    else:
+                        automation_output = self._power_automation._current_output
                 # Power automation riadi výkon priamo, Max Power slúži len ako horný strop
                 effective_max_power = min(float(automation_output), self.max_power)
                 LOGGER.debug(
@@ -937,33 +981,20 @@ class HeatingCoilControllerInstance:
 
             # Vypočítať výkon v kW
             if self.settings.virtual_heating_coil:
-                # Virtuálna špirála: output_power_kw = súčet kW slave špirál
-                slave_instances = self._get_slave_instances()
-                output_power_kw = 0.0
-                for slave in slave_instances:
-                    slave_kw = slave.sensor_states.get(ENTITY_OUTPUT_POWER_KW)
-                    if slave_kw is not None:
-                        try:
-                            output_power_kw += float(slave_kw)
-                        except (ValueError, TypeError):
-                            pass
-                output_power_kw = round(output_power_kw, 1)
-                # Prepočet percent z kW
-                if self.settings.heating_coil_power > 0:
-                    output_power = round((output_power_kw / self.settings.heating_coil_power) * 100.0, 2)
-                    output_power = max(0.0, min(100.0, output_power))
-                else:
-                    output_power = 0.0
+                # Virtuálna špirála: výkon = súčet nezaokrúhlených výkonov slave špirál
+                output_power, output_power_kw, slave_count = self._get_slaves_actual_power()
                 LOGGER.debug(
-                    "Virtual coil: output_power_kw=%.1f kW (sum of %d slaves), output_power=%.1f%%",
-                    output_power_kw, len(slave_instances), output_power,
+                    "Virtual coil: output_power_kw=%.1f kW (sum of %d slaves), output_power=%.2f%%",
+                    output_power_kw, slave_count, output_power,
                 )
             else:
                 output_power_kw = round((output_power / 100.0) * self.settings.heating_coil_power, 1)
 
+            prev_sensor_percent = self.sensor_states.get(ENTITY_OUTPUT_POWER_PERCENT) or 0.0
+            prev_sensor_kw = self.sensor_states.get(ENTITY_OUTPUT_POWER_KW) or 0.0
             self.sensor_states[ENTITY_OUTPUT_POWER_PERCENT] = output_power
             self.sensor_states[ENTITY_OUTPUT_POWER_KW] = output_power_kw
-            
+
             LOGGER.debug("output_power = %s %%, output_power_kw = %s kW",
                         output_power, output_power_kw)            
 
@@ -981,35 +1012,32 @@ class HeatingCoilControllerInstance:
                 self.settings.zero_power_point, self.settings.maximum_power_point,
                 self.settings.gamma, dac_value,
             )
-            await self._send_dac_value(dac_value)
+            # Hodnota pre DAC sa len zaradí – odošle ju top-level cyklus v _commit_dac_writes
+            # (najprv zníženia, potom zvýšenia = ochrana proti prekročeniu súčtového limitu)
+            self._pending_dac_value = None
+            self._pending_sensor_values = None
+            if not self.settings.virtual_heating_coil:
+                self._pending_dac_value = dac_value
+                # Senzory majú ukazovať to, čo je reálne v DAC – nový výkon sa zobrazí
+                # až v okamihu skutočného zápisu (_send_dac_run / _commit_dac_writes)
+                self._pending_sensor_values = (output_power, output_power_kw)
+                self.sensor_states[ENTITY_OUTPUT_POWER_PERCENT] = prev_sensor_percent
+                self.sensor_states[ENTITY_OUTPUT_POWER_KW] = prev_sensor_kw
+                LOGGER.debug("DAC value %.2f queued for commit", dac_value)
 
             # Notifikovať ostatné coily aby prepočítali výkon (total power limit)
+            # a odoslať všetky čakajúce zápisy do DAC naraz
             if _notify_others:
                 await self._notify_other_coils()
+                await self._commit_dac_writes()
 
             # Virtuálna špirála: po prepočte Slave špirál znovu prečítať ich aktuálne hodnoty
             if self.settings.virtual_heating_coil:
-                slave_instances = self._get_slave_instances()
-                output_power_kw = 0.0
-                for slave in slave_instances:
-                    slave_kw = slave.sensor_states.get(ENTITY_OUTPUT_POWER_KW)
-                    if slave_kw is not None:
-                        try:
-                            output_power_kw += float(slave_kw)
-                        except (ValueError, TypeError):
-                            pass
-                output_power_kw = round(output_power_kw, 1)
-                if self.settings.heating_coil_power > 0:
-                    output_power = round((output_power_kw / self.settings.heating_coil_power) * 100.0, 2)
-                    output_power = max(0.0, min(100.0, output_power))
-                else:
-                    output_power = 0.0
+                output_power, output_power_kw, _ = self._get_slaves_actual_power()
                 self.sensor_states[ENTITY_OUTPUT_POWER_PERCENT] = output_power
                 self.sensor_states[ENTITY_OUTPUT_POWER_KW] = output_power_kw
                 # Synchronizovať internú rampu na skutočný výkon Slave špirál
                 # ALE len ak je pokles výrazný (napr. kvôli total power limitu).
-                # Malé rozdiely spôsobené zaokrúhlením kW na slave-och sa ignorujú,
-                # aby sa zabránilo stall-u (krok 1% sa stráca v zaokrúhlení).
                 current_internal = self._power_automation._current_output
                 if output_power < current_internal - 2.0:
                     self._power_automation.sync_output(output_power)
@@ -1017,7 +1045,10 @@ class HeatingCoilControllerInstance:
                         "Virtual coil sync DOWN (power limit): internal %.1f%% → actual %.1f%%",
                         current_internal, output_power,
                     )
-                self._requested_power_percent = output_power
+                # POZOR: _requested_power_percent sa tu NEPREPISUJE skutočným výkonom
+                # Slave špirál. Je to príkaz, z ktorého Slave špirály preberajú výkon –
+                # spätná väzba (najmä zaokrúhlená) by spôsobila oscilovanie príkazu medzi
+                # dvoma hodnotami a neustále zápisy do DAC.
                 LOGGER.debug(
                     "Virtual coil (after slave recalc): output_power_kw=%.1f kW, output_power=%.1f%%",
                     output_power_kw, output_power,
@@ -1035,6 +1066,13 @@ class HeatingCoilControllerInstance:
 
         finally:
 
+            # Poistka: ak cyklus skončil predčasne (výnimka), odoslať čakajúce zápisy
+            if _notify_others:
+                try:
+                    await self._commit_dac_writes()
+                except Exception as e:  # noqa: BLE001 – finally nesmie vyhodiť výnimku
+                    LOGGER.error("%s: error while committing DAC writes: %s", self.settings.device_name, e)
+
             # Aktualizácia sensorov tohto coilu cez dispatcher
             async_dispatcher_send(self.hass, f"{DOMAIN}_feedback_update_{self._entry_id}")
 
@@ -1044,7 +1082,9 @@ class HeatingCoilControllerInstance:
                 async_dispatcher_send(self.hass, f"{DOMAIN}_total_power_update")
 
             self._first_cycle_done = True
-            self._is_running = False
+            # Ak vlastný top-level cyklus ešte čaká na lock (toto bol notifikačný beh),
+            # _is_running musí zostať True
+            self._is_running = self._waiting_for_lock
 
             # Uvoľniť domain-level lock
             if controller_lock is not None and controller_lock.locked():
@@ -1239,6 +1279,36 @@ class HeatingCoilControllerInstance:
             self._is_running = False
             self._run_pending_immediate_update()
 
+    def _get_slaves_actual_power(self) -> tuple[float, float, int]:
+        """Skutočný výkon virtuálnej špirály = súčet výkonov jej Slave špirál.
+
+        Počíta sa z NEZAOKRÚHLENÝCH percent Slave špirál (percento × výkon špirály),
+        na 0,1 kW sa zaokrúhľuje až výsledok pre zobrazenie.
+
+        Returns:
+            (output_power [%], output_power_kw [kW, zaokrúhlené na 0,1], počet slave špirál)
+        """
+        slave_instances = self._get_slave_instances()
+        total_kw = 0.0
+        for slave in slave_instances:
+            slave_percent = slave.sensor_states.get(ENTITY_OUTPUT_POWER_PERCENT)
+            try:
+                if slave_percent is not None:
+                    total_kw += (float(slave_percent) / 100.0) * float(slave.settings.heating_coil_power)
+                else:
+                    slave_kw = slave.sensor_states.get(ENTITY_OUTPUT_POWER_KW)
+                    if slave_kw is not None:
+                        total_kw += float(slave_kw)
+            except (ValueError, TypeError):
+                pass
+
+        if self.settings.heating_coil_power > 0:
+            output_power = round((total_kw / self.settings.heating_coil_power) * 100.0, 2)
+            output_power = max(0.0, min(100.0, output_power))
+        else:
+            output_power = 0.0
+        return output_power, round(total_kw, 1), len(slave_instances)
+
     def _get_sensor_value(self, entity_id: str) -> float | str | None:
         """Načíta aktuálnu hodnotu senzora z HA states.
 
@@ -1300,64 +1370,222 @@ class HeatingCoilControllerInstance:
             return
 
         try:
-            entry_data = get_entry_data(self.hass, self._entry_id)
-            modbus_node_entry_id = entry_data.get(CONF_MODBUS_NODE_ENTRY_ID, "")
-
-            modbus_node = get_modbus_node_instance(self.hass, modbus_node_entry_id)
-            if modbus_node is None:
-                self._last_dac_count = None
-                self._report_dac_problem(
-                    "Cannot send DAC output: Modbus Node is not available (not loaded or removed)"
-                )
+            target = self._dac_target(dac_value)
+            if target is None:
                 return
+            modbus_node, address, count = target
 
-            device_id = modbus_node.settings.modbus_device_id
-            command = 6  # Write Single Register (0x06)
-            port_id = self.settings.dac_output_port_id
-            address = int(port_id) - 1  # Adresa 0-31
-            dac_ratio = modbus_node.dac_conversion_ratio
-            if not math.isfinite(dac_value):
-                LOGGER.error("Cannot send DAC output: invalid value %s", dac_value)
-                return
-            count = int(dac_value * dac_ratio)
-            # Clamp to the valid DAC range (0 – 100 %)
-            count = max(0, min(count, int(100 * dac_ratio)))
-
-            # Skip the write if the value did not change – but re-send periodically
-            # (the DAC may have been restarted or lost its value)
-            if (
-                count == self._last_dac_count
-                and (time.monotonic() - self._last_dac_write_time) < DAC_REFRESH_INTERVAL
-            ):
+            if self._dac_write_unneeded(count):
                 LOGGER.debug("DAC value unchanged (%d), skipping Modbus write", count)
                 return
 
+            device_id = modbus_node.settings.modbus_device_id
             LOGGER.debug(
-                "Sending DAC via ModbusNode [%s]: device_id=%d, command=0x%02x, "
-                "port_id=%d, address=%d, value=%d (dac_value=%.2f, ratio=%.2f)",
-                modbus_node_entry_id[:8], device_id, command, port_id, address, count, dac_value, dac_ratio,
+                "Sending DAC (0x06): device_id=%d, port_id=%d, address=%d, value=%d (dac_value=%.2f)",
+                device_id, self.settings.dac_output_port_id, address, count, dac_value,
             )
-
             result = await modbus_node.modbus_communication(
                 device_id=device_id,
-                command=command,
+                command=MODBUS_CMD_WRITE_SINGLE,
                 address=address,
                 count=count,
             )
-
-            if result['success']:
-                self._last_dac_count = count
-                self._last_dac_write_time = time.monotonic()
-                LOGGER.debug("DAC write successful (value=%d)", count)
-                self._report_dac_ok()
-            else:
-                # Unknown DAC state after a failed write – force a re-send in the next cycle
-                self._last_dac_count = None
-                self._report_dac_problem(f"DAC write failed: {result['error']}")
+            self._apply_dac_write_result(result, count, dac_value)
 
         except Exception as e:  # noqa: BLE001 – controller nesmie spadnúť kvôli zápisu
             self._last_dac_count = None
             self._report_dac_problem(f"Error sending DAC output: {e}")
+
+    def _dac_target(self, dac_value: float):
+        """Vypočíta cieľ zápisu do DAC: (modbus_node, adresa registra, digitálna hodnota).
+
+        Returns:
+            tuple alebo None, ak sa zapisovať nedá (chýba Modbus Node, neplatná hodnota).
+        """
+        entry_data = get_entry_data(self.hass, self._entry_id)
+        modbus_node = get_modbus_node_instance(self.hass, entry_data.get(CONF_MODBUS_NODE_ENTRY_ID, ""))
+        if modbus_node is None:
+            self._last_dac_count = None
+            self._report_dac_problem(
+                "Cannot send DAC output: Modbus Node is not available (not loaded or removed)"
+            )
+            return None
+        if not math.isfinite(dac_value):
+            LOGGER.error("Cannot send DAC output: invalid value %s", dac_value)
+            return None
+        definition = modbus_node.dac_definition
+        if definition is None:
+            # Špirála je zablokovaná, kým sa definícia DAC úspešne nenačíta (Repairs)
+            self._last_dac_count = None
+            self._report_dac_problem(
+                f"Heating coil blocked: DAC '{modbus_node.settings.dac_type}' is not defined "
+                f"in dac.yaml or its definition is invalid (see Settings → Repairs)"
+            )
+            return None
+        port_id = int(self.settings.dac_output_port_id)
+        if not 1 <= port_id <= definition.channels:
+            self._last_dac_count = None
+            self._report_dac_problem(
+                f"Heating coil blocked: DAC output {port_id} does not exist on "
+                f"'{definition.friendly_name}' ({definition.channels} outputs)"
+            )
+            return None
+        address = definition.address(port_id)
+        count = definition.register_value(dac_value)
+        return modbus_node, address, count
+
+    def _dac_write_unneeded(self, count: int) -> bool:
+        """True ak je hodnota v DAC už zapísaná (a ešte netreba periodický refresh –
+        DAC mohol byť reštartovaný alebo stratiť hodnotu)."""
+        return (
+            count == self._last_dac_count
+            and (time.monotonic() - self._last_dac_write_time) < DAC_REFRESH_INTERVAL
+        )
+
+    def _apply_dac_write_result(self, result: dict, count: int, dac_value: float) -> None:
+        """Spracuje výsledok zápisu do DAC (spoločné pre 0x06 aj 0x10)."""
+        if result['success']:
+            self._last_dac_count = count
+            self._last_dac_value = dac_value
+            self._last_dac_write_time = time.monotonic()
+            LOGGER.debug("%s: DAC write successful (value=%d)", self.settings.device_name, count)
+            self._report_dac_ok()
+        else:
+            # Unknown DAC state after a failed write – force a re-send in the next cycle
+            self._last_dac_count = None
+            self._report_dac_problem(f"DAC write failed: {result['error']}")
+
+    async def _commit_dac_writes(self) -> None:
+        """Odošle všetky čakajúce zápisy do DAC (všetkých špirál) naraz.
+
+        1. fáza – ZNÍŽENIA, 2. fáza – ZVÝŠENIA (ochrana proti prekročeniu súčtového limitu).
+        V rámci fázy sa zápisy zoskupia podľa Modbus Node. Ak má Modbus Node povolený
+        multiple_register, špirály s registrami bezprostredne za sebou (bez medzery) sa
+        zapíšu jedným paketom 0x10 – menšia záťaž zbernice a zmena v rovnakom okamihu.
+        Pri medzere (alebo multiple_register=False) sa zapisuje po jednom príkazom 0x06.
+        """
+        if self.hass is None:
+            return
+
+        coils = []
+        for entry_data in list(get_all_entry_data(self.hass).values()):
+            if not isinstance(entry_data, dict):
+                continue
+            if entry_data.get(CONF_DEVICE_TYPE) != DEVICE_TYPE_HEATING_COIL:
+                continue
+            inst = entry_data.get("instance")
+            if inst is not None and inst._pending_dac_value is not None:
+                coils.append(inst)
+        if not coils:
+            return
+
+        decreases, increases = [], []
+        for coil in coils:
+            dac_value = coil._pending_dac_value
+            sensors = coil._pending_sensor_values
+            coil._pending_dac_value = None
+            coil._pending_sensor_values = None
+            try:
+                target = coil._dac_target(dac_value)
+            except Exception as e:  # noqa: BLE001
+                coil._last_dac_count = None
+                coil._report_dac_problem(f"Error preparing DAC output: {e}")
+                target = None
+            if target is None:
+                coil._apply_pending_sensors(sensors)
+                continue
+            node, address, count = target
+            if coil._dac_write_unneeded(count):
+                coil._apply_pending_sensors(sensors)
+                continue
+            item = {"coil": coil, "node": node, "address": address, "count": count,
+                    "dac_value": dac_value, "sensors": sensors}
+            # Smer sa určuje podľa VÝKONU (%), nie podľa hodnoty registra – pri obrátenom DAC
+            # (min_value > max_value) nižšia hodnota registra znamená vyšší výkon.
+            # Neznámy stav DAC (po štarte / chybe) sa berie ako zvýšenie – okrem výkonu 0.
+            last_value = coil._last_dac_value if coil._last_dac_count is not None else None
+            if dac_value <= 0.0 or (last_value is not None and dac_value <= last_value):
+                decreases.append(item)
+            else:
+                increases.append(item)
+
+        for phase in (decreases, increases):
+            for run in self._group_dac_writes(phase):
+                await self._send_dac_run(run)
+
+    @staticmethod
+    def _group_dac_writes(items: list[dict]) -> list[list[dict]]:
+        """Zoskupí zápisy jednej fázy do „behov“ – súvislých registrov na tom istom DAC.
+
+        Ak DAC (dac.yaml) nepodporuje 0x10 (multiple_register) alebo register_step ≠ 1,
+        je každý zápis samostatný beh (0x06).
+        """
+        by_node: dict[int, list[dict]] = {}
+        for item in items:
+            by_node.setdefault(id(item["node"]), []).append(item)
+
+        runs: list[list[dict]] = []
+        for node_items in by_node.values():
+            node_items.sort(key=lambda i: i["address"])
+            definition = node_items[0]["node"].dac_definition
+            if definition is None or not definition.supports_multiple_write:
+                runs.extend([i] for i in node_items)
+                continue
+            current: list[dict] = []
+            for item in node_items:
+                if current and item["address"] == current[-1]["address"] + 1:
+                    current.append(item)
+                else:
+                    if current:
+                        runs.append(current)
+                    current = [item]
+            if current:
+                runs.append(current)
+        return runs
+
+    async def _send_dac_run(self, run: list[dict]) -> None:
+        """Odošle jeden beh: 1 register = 0x06, viac súvislých registrov = jeden paket 0x10."""
+        node = run[0]["node"]
+        device_id = node.settings.modbus_device_id
+        address = run[0]["address"]
+        try:
+            if len(run) == 1:
+                LOGGER.debug(
+                    "Sending DAC (0x06) for %s: device_id=%d, address=%d, value=%d",
+                    run[0]["coil"].settings.device_name, device_id, address, run[0]["count"],
+                )
+                result = await node.modbus_communication(
+                    device_id=device_id, command=MODBUS_CMD_WRITE_SINGLE,
+                    address=address, count=run[0]["count"],
+                )
+            else:
+                values = [i["count"] for i in run]
+                LOGGER.debug(
+                    "Sending DAC (0x10) for %s: device_id=%d, address=%d, values=%s",
+                    ", ".join(i["coil"].settings.device_name for i in run), device_id, address, values,
+                )
+                result = await node.modbus_communication(
+                    device_id=device_id, command=MODBUS_CMD_WRITE_MULTIPLE,
+                    address=address, count=values,
+                )
+        except Exception as e:  # noqa: BLE001 – controller nesmie spadnúť kvôli zápisu
+            result = {'success': False, 'data': None, 'error': str(e)}
+
+        for item in run:
+            coil = item["coil"]
+            coil._apply_dac_write_result(result, item["count"], item["dac_value"])
+            coil._apply_pending_sensors(item["sensors"])
+
+    def _apply_pending_sensors(self, sensors: tuple[float, float] | None) -> None:
+        """Zobrazí odložené (vyššie) hodnoty senzorov – až keď sú reálne zapísané v DAC."""
+        if sensors is None:
+            return
+        self.sensor_states[ENTITY_OUTPUT_POWER_PERCENT] = sensors[0]
+        self.sensor_states[ENTITY_OUTPUT_POWER_KW] = sensors[1]
+        if self.hass is not None and self._entry_id is not None:
+            async_dispatcher_send(self.hass, f"{DOMAIN}_feedback_update_{self._entry_id}")
+            async_dispatcher_send(self.hass, f"{DOMAIN}_total_power_update")
+
 
     def _warn_once(self, key: str, message: str, *args) -> None:
         """Zaloguje problém so vstupom (napr. nedostupný senzor) len PRVÝKRÁT.
@@ -1501,13 +1729,42 @@ class HeatingCoilControllerInstance:
     def _read_coil_requested_power(self, coil_instance) -> float:
         """Načíta POŽADOVANÝ výkon iného coilu (po power_automation, pred total power limitom).
 
-        Číta uloženú hodnotu _requested_power_percent, ktorá obsahuje
-        výkon po aplikácii power_automation ale pred total power limitom.
-
         Returns:
             Požadovaný výkon v percentách (0-100). 0 ak je coil vypnutý.
         """
-        return coil_instance._requested_power_percent
+        return coil_instance._current_request_percent()
+
+    def _current_request_percent(self) -> float:
+        """AKTUÁLNA požiadavka na výkon (pred total power limitom) z aktuálneho stavu.
+
+        Na rozdiel od _requested_power_percent (uloženého pri poslednom behu cyklu)
+        sa počíta naživo: zapnutie/vypnutie, Max Power a požiadavka mastera sa
+        prejavia okamžite, aj keď cyklus tejto špirály ešte nebežal. Inak by iná
+        špirála pri delení súčtového limitu počítala so zastaraným stavom a pridelila
+        by si viac, než smie (krátkodobé prekročenie limitu).
+        """
+        if self.hass is None or self._entry_id is None:
+            return self._requested_power_percent
+        entry_data = get_entry_data(self.hass, self._entry_id)
+        sw_enable = entry_data.get("switches", {}).get(ENTITY_ENABLE)
+        nb_max_power = entry_data.get("numbers", {}).get(ENTITY_MAX_POWER)
+        if sw_enable is None or nb_max_power is None or nb_max_power.native_value is None:
+            return self._requested_power_percent
+        if not sw_enable.is_on:
+            return 0.0
+        try:
+            max_power = float(nb_max_power.native_value)
+        except (ValueError, TypeError):
+            return self._requested_power_percent
+
+        master_instance = self._get_master_instance()
+        if master_instance is not None:
+            request = min(master_instance._current_request_percent(), max_power)
+        elif self._last_automation_output is not None:
+            request = min(self._last_automation_output, max_power)
+        else:
+            return self._requested_power_percent
+        return max(0.0, min(100.0, request))
 
     def apply_total_power_limit(self, output_power: float) -> float:
         """Obmedzí output_power tohto coilu tak, aby súčtový výkon všetkých
@@ -1617,7 +1874,7 @@ class HeatingCoilControllerInstance:
                     limited_output_power = 0.0
                 limited_output_power = max(0.0, min(100.0, limited_output_power))
 
-                LOGGER.info(
+                LOGGER.debug(
                     "Total power LIMIT: requested=%.2f kW > limit=%.2f kW, "
                     "this coil: %.1f%% → %.1f%% (%.2f kW → %.2f kW)",
                     total_requested_kw, total_power_limit,
@@ -1729,9 +1986,14 @@ class HeatingCoilControllerInstance:
         súčtový limit výkonu medzi všetky coily.
 
         Používa _notify_others=False aby sa zabránilo nekonečnej slučke.
+
+        Prepočet prebehne v dvoch prechodoch (druhý už z aktuálnych požiadaviek všetkých
+        špirál = konečný výsledok). Do DAC sa tu nič neodosiela – zápisy sa len zaradia
+        a odošle ich volajúci top-level cyklus v _commit_dac_writes.
         """
         domain_data = get_all_entry_data(self.hass)
 
+        others = []
         for entry_id, entry_data in list(domain_data.items()):
             if entry_id == self._entry_id:
                 continue
@@ -1739,9 +2001,12 @@ class HeatingCoilControllerInstance:
                 continue
             if entry_data.get(CONF_DEVICE_TYPE) != DEVICE_TYPE_HEATING_COIL:
                 continue
-
             coil_instance = entry_data.get("instance")
             if coil_instance is not None:
+                others.append((entry_id, coil_instance))
+
+        for _pass in (1, 2):
+            for entry_id, coil_instance in others:
                 try:
                     await coil_instance.my_controller(_notify_others=False)
                 except Exception as e:

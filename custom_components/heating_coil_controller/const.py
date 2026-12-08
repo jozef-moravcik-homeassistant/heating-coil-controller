@@ -228,21 +228,9 @@ DAC_OUTPUT_TYPE_OPTIONS = [
 ]
 DEFAULT_DAC_OUTPUT_TYPE = DAC_OUTPUT_TYPE_0_10V
 
+# Typ DAC = "name" definície v dac.yaml (definície DAC prevodníkov – pozri dac_registry.py)
 CONF_DAC_TYPE = "dac_type"
-DAC_TYPE_AMVOL08       = "amvol08"
-DAC_TYPE_DACI4_I420    = "daci4_i420"
-DAC_TYPE_OPTIONS = [
-    DAC_TYPE_AMVOL08,
-    DAC_TYPE_DACI4_I420,
-]
-DEFAULT_DAC_TYPE = DAC_TYPE_AMVOL08
-
-# DAC konverzné pomery (digitálna hodnota = analógová hodnota * pomer)
-DAC_CONVERSION_RATIOS = {
-    DAC_TYPE_AMVOL08:    10.00,   # AMVOL08 (8 x 0...10V)
-    DAC_TYPE_DACI4_I420: 40.95,   # DACI4_I4-20 (4 x 4...20mA)
-}
-DEFAULT_DAC_CONVERSION_RATIO = 10.00
+DEFAULT_DAC_TYPE = "amvol08"
 
 ##############################################################################################################################
 # Modbus Node error codes (bitové príznaky) ##################################################################################
