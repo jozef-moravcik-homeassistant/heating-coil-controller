@@ -84,9 +84,9 @@
         "title": "Úprava křivky výstupního výkonu",
         "description": "Nastavte parametry křivky výstupního výkonu",
         "data": {
-          "zero_power_point": "Bod nulového výkonu [%]",
-          "maximum_power_point": "Bod maximálního výkonu [%]",
-          "gamma": "Gamma [%]"
+          "zero_power_point": "Bod nulového výkonu (%)",
+          "maximum_power_point": "Bod maximálního výkonu (%)",
+          "gamma": "Gamma (%)"
         }
       },
       "solar_sensor_details": {
@@ -95,10 +95,10 @@
           "solar_sensor_entity": "Vyberte čidlo slunečního záření",
           "solar_sensor_unit": "Jednotka čidla",
           "maximum_solar_radiation_value": "Maximální hodnota slunečního záření",
-          "solar_sensor_attenuation": "Útlum výkonu čidlem slunečního záření [%]",
-          "solar_sensor_ramp_up_power_step": "Krok zvyšování výkonu [%]",
+          "solar_sensor_attenuation": "Útlum výkonu čidlem slunečního záření (%)",
+          "solar_sensor_ramp_up_power_step": "Krok zvyšování výkonu (%)",
           "solar_sensor_ramp_up_power_cycle": "Cyklus zvyšování výkonu [s]",
-          "solar_sensor_ramp_down_power_step": "Krok snižování výkonu [%]",
+          "solar_sensor_ramp_down_power_step": "Krok snižování výkonu (%)",
           "solar_sensor_ramp_down_power_cycle": "Cyklus snižování výkonu [s]"
         }
       },
@@ -108,10 +108,10 @@
           "pv_power_entity": "Vyberte čidlo aktuálního fotovoltaického výkonu",
           "pv_power_unit": "Jednotka čidla",
           "pv_power_max_power": "Maximální fotovoltaický výkon",
-          "pv_power_ratio": "Poměr výkonu FV k výstupnímu výkonu [%]",
-          "pv_power_ramp_up_power_step": "Krok zvyšování výkonu [%]",
+          "pv_power_ratio": "Poměr výkonu FV k výstupnímu výkonu (%)",
+          "pv_power_ramp_up_power_step": "Krok zvyšování výkonu (%)",
           "pv_power_ramp_up_power_cycle": "Cyklus zvyšování výkonu [s]",
-          "pv_power_ramp_down_power_step": "Krok snižování výkonu [%]",
+          "pv_power_ramp_down_power_step": "Krok snižování výkonu (%)",
           "pv_power_ramp_down_power_cycle": "Cyklus snižování výkonu [s]"
         }
       },
@@ -123,9 +123,9 @@
           "power_grid_dead_zone_w": "Šířka necitlivého pásma [W]",
           "power_grid_offset_w": "Offset [W]",
           "power_grid_offset_export_limit_w": "Offset pro limit exportu [W]",
-          "power_grid_ramp_up_power_step": "Krok zvyšování výkonu [%]",
+          "power_grid_ramp_up_power_step": "Krok zvyšování výkonu (%)",
           "power_grid_ramp_up_power_cycle": "Cyklus zvyšování výkonu [s]",
-          "power_grid_ramp_down_power_step": "Krok snižování výkonu [%]",
+          "power_grid_ramp_down_power_step": "Krok snižování výkonu (%)",
           "power_grid_ramp_down_power_cycle": "Cyklus snižování výkonu [s]"
         }
       },
@@ -136,9 +136,9 @@
           "battery_power_unit": "Jednotka čidla",
           "battery_power_dead_zone_w": "Šířka necitlivého pásma [W]",
           "battery_power_offset_w": "Offset [W]",
-          "battery_power_ramp_up_power_step": "Krok zvyšování výkonu [%]",
+          "battery_power_ramp_up_power_step": "Krok zvyšování výkonu (%)",
           "battery_power_ramp_up_power_cycle": "Cyklus zvyšování výkonu [s]",
-          "battery_power_ramp_down_power_step": "Krok snižování výkonu [%]",
+          "battery_power_ramp_down_power_step": "Krok snižování výkonu (%)",
           "battery_power_ramp_down_power_cycle": "Cyklus snižování výkonu [s]"
         }
       },
@@ -190,16 +190,16 @@
           "strategy_1_solar_sensor_entity": "Vyberte čidlo slunečního záření",
           "strategy_1_solar_sensor_unit": "Jednotka čidla",
           "strategy_1_maximum_solar_radiation_value": "Maximální hodnota slunečního záření",
-          "strategy_1_solar_sensor_attenuation": "Útlum výkonu čidlem slunečního záření [%]"
+          "strategy_1_solar_sensor_attenuation": "Útlum výkonu čidlem slunečního záření (%)"
         }
       },
       "strategy_1_settings_part_2": {
         "title": "STRATEGIE 1 – část 2",
         "data": {
-          "strategy_1_ramp_up_fast_power_step": "Rychlý krok zvyšování výkonu [%]",
-          "strategy_1_ramp_up_slow_power_step": "Pomalý krok zvyšování výkonu [%]",
-          "strategy_1_ramp_down_fast_power_step": "Rychlý krok snižování výkonu [%]",
-          "strategy_1_ramp_down_slow_power_step": "Pomalý krok snižování výkonu [%]",
+          "strategy_1_ramp_up_fast_power_step": "Rychlý krok zvyšování výkonu (%)",
+          "strategy_1_ramp_up_slow_power_step": "Pomalý krok zvyšování výkonu (%)",
+          "strategy_1_ramp_down_fast_power_step": "Rychlý krok snižování výkonu (%)",
+          "strategy_1_ramp_down_slow_power_step": "Pomalý krok snižování výkonu (%)",
           "strategy_1_power_grid_ramp_up_fast_threshold": "Práh změny výkonu sítě pro rychlé zvyšování [W]",
           "strategy_1_power_grid_ramp_down_fast_threshold": "Práh změny výkonu sítě pro rychlé snižování [W]",
           "strategy_1_battery_ramp_up_fast_threshold": "Práh změny výkonu baterie pro rychlé zvyšování [W]",
@@ -228,7 +228,7 @@
           "strategy_2_solar_sensor_entity": "Entita čidla slunečního záření",
           "strategy_2_solar_sensor_unit": "Jednotka čidla",
           "strategy_2_maximum_solar_radiation_value": "Maximální hodnota slunečního záření",
-          "strategy_2_solar_sensor_attenuation": "Útlum výkonu solárního čidla [%]"
+          "strategy_2_solar_sensor_attenuation": "Útlum výkonu solárního čidla (%)"
         }
       },
       "strategy_2_settings_part_2": {
@@ -238,10 +238,10 @@
           "strategy_2_power_grid_ramp_up_fast_threshold": "Práh výkonu sítě pro rychlé zvyšování [W]",
           "strategy_2_power_grid_ramp_down_fast_threshold": "Práh výkonu sítě pro rychlé snižování [W]",
           "strategy_2_solar_sensor_ramp_down_fast_threshold": "Práh solárního čidla pro rychlé snižování [W]",
-          "strategy_2_ramp_up_fast_power_step": "Rychlý krok zvyšování výkonu [%]",
-          "strategy_2_ramp_up_slow_power_step": "Pomalý krok zvyšování výkonu [%]",
-          "strategy_2_ramp_down_fast_power_step": "Rychlý krok snižování výkonu [%]",
-          "strategy_2_ramp_down_slow_power_step": "Pomalý krok snižování výkonu [%]"
+          "strategy_2_ramp_up_fast_power_step": "Rychlý krok zvyšování výkonu (%)",
+          "strategy_2_ramp_up_slow_power_step": "Pomalý krok zvyšování výkonu (%)",
+          "strategy_2_ramp_down_fast_power_step": "Rychlý krok snižování výkonu (%)",
+          "strategy_2_ramp_down_slow_power_step": "Pomalý krok snižování výkonu (%)"
         }
       }
     },
@@ -254,7 +254,7 @@
       "no_modbus_node_entries": "Nebyla nalezena žádná zařízení uzlu Modbus. Nejprve vytvořte alespoň jedno zařízení uzlu Modbus.",
       "dac_yaml_invalid": "dac.yaml obsahuje chyby (spirály s nedefinovaným DAC jsou zablokovány):\n{dac_errors}",
       "dac_type_not_defined": "Zvolený typ DAC není definován v dac.yaml.",
-      "dac_output_port_out_of_range": "DAC '{dac_name}' má jen {channels} výstupů – zvolte výstup 1 až {channels}."
+      "dac_output_port_out_of_range": "DAC {dac_name} má jen {channels} výstupů – zvolte výstup 1 až {channels}."
     },
     "abort": {
       "already_configured": "Zařízení je již nakonfigurováno",
@@ -339,9 +339,9 @@
         "title": "Úprava křivky výstupního výkonu",
         "description": "Nastavte parametry křivky výstupního výkonu",
         "data": {
-          "zero_power_point": "Bod nulového výkonu [%]",
-          "maximum_power_point": "Bod maximálního výkonu [%]",
-          "gamma": "Gamma [%]"
+          "zero_power_point": "Bod nulového výkonu (%)",
+          "maximum_power_point": "Bod maximálního výkonu (%)",
+          "gamma": "Gamma (%)"
         }
       },
       "solar_sensor_details": {
@@ -350,10 +350,10 @@
           "solar_sensor_entity": "Vyberte čidlo slunečního záření",
           "solar_sensor_unit": "Jednotka čidla",
           "maximum_solar_radiation_value": "Maximální hodnota slunečního záření",
-          "solar_sensor_attenuation": "Útlum výkonu čidlem slunečního záření [%]",
-          "solar_sensor_ramp_up_power_step": "Krok zvyšování výkonu [%]",
+          "solar_sensor_attenuation": "Útlum výkonu čidlem slunečního záření (%)",
+          "solar_sensor_ramp_up_power_step": "Krok zvyšování výkonu (%)",
           "solar_sensor_ramp_up_power_cycle": "Cyklus zvyšování výkonu [s]",
-          "solar_sensor_ramp_down_power_step": "Krok snižování výkonu [%]",
+          "solar_sensor_ramp_down_power_step": "Krok snižování výkonu (%)",
           "solar_sensor_ramp_down_power_cycle": "Cyklus snižování výkonu [s]"
         }
       },
@@ -363,10 +363,10 @@
           "pv_power_entity": "Vyberte čidlo aktuálního fotovoltaického výkonu",
           "pv_power_unit": "Jednotka čidla",
           "pv_power_max_power": "Maximální fotovoltaický výkon",
-          "pv_power_ratio": "Poměr výkonu FV k výstupnímu výkonu [%]",
-          "pv_power_ramp_up_power_step": "Krok zvyšování výkonu [%]",
+          "pv_power_ratio": "Poměr výkonu FV k výstupnímu výkonu (%)",
+          "pv_power_ramp_up_power_step": "Krok zvyšování výkonu (%)",
           "pv_power_ramp_up_power_cycle": "Cyklus zvyšování výkonu [s]",
-          "pv_power_ramp_down_power_step": "Krok snižování výkonu [%]",
+          "pv_power_ramp_down_power_step": "Krok snižování výkonu (%)",
           "pv_power_ramp_down_power_cycle": "Cyklus snižování výkonu [s]"
         }
       },
@@ -378,9 +378,9 @@
           "power_grid_dead_zone_w": "Šířka necitlivého pásma [W]",
           "power_grid_offset_w": "Offset [W]",
           "power_grid_offset_export_limit_w": "Offset pro limit exportu [W]",
-          "power_grid_ramp_up_power_step": "Krok zvyšování výkonu [%]",
+          "power_grid_ramp_up_power_step": "Krok zvyšování výkonu (%)",
           "power_grid_ramp_up_power_cycle": "Cyklus zvyšování výkonu [s]",
-          "power_grid_ramp_down_power_step": "Krok snižování výkonu [%]",
+          "power_grid_ramp_down_power_step": "Krok snižování výkonu (%)",
           "power_grid_ramp_down_power_cycle": "Cyklus snižování výkonu [s]"
         }
       },
@@ -391,9 +391,9 @@
           "battery_power_unit": "Jednotka čidla",
           "battery_power_dead_zone_w": "Šířka necitlivého pásma [W]",
           "battery_power_offset_w": "Offset [W]",
-          "battery_power_ramp_up_power_step": "Krok zvyšování výkonu [%]",
+          "battery_power_ramp_up_power_step": "Krok zvyšování výkonu (%)",
           "battery_power_ramp_up_power_cycle": "Cyklus zvyšování výkonu [s]",
-          "battery_power_ramp_down_power_step": "Krok snižování výkonu [%]",
+          "battery_power_ramp_down_power_step": "Krok snižování výkonu (%)",
           "battery_power_ramp_down_power_cycle": "Cyklus snižování výkonu [s]"
         }
       },
@@ -445,16 +445,16 @@
           "strategy_1_solar_sensor_entity": "Vyberte čidlo slunečního záření",
           "strategy_1_solar_sensor_unit": "Jednotka čidla",
           "strategy_1_maximum_solar_radiation_value": "Maximální hodnota slunečního záření",
-          "strategy_1_solar_sensor_attenuation": "Útlum výkonu čidlem slunečního záření [%]"
+          "strategy_1_solar_sensor_attenuation": "Útlum výkonu čidlem slunečního záření (%)"
         }
       },
       "strategy_1_settings_part_2": {
         "title": "STRATEGIE 1 – část 2",
         "data": {
-          "strategy_1_ramp_up_fast_power_step": "Rychlý krok zvyšování výkonu [%]",
-          "strategy_1_ramp_up_slow_power_step": "Pomalý krok zvyšování výkonu [%]",
-          "strategy_1_ramp_down_fast_power_step": "Rychlý krok snižování výkonu [%]",
-          "strategy_1_ramp_down_slow_power_step": "Pomalý krok snižování výkonu [%]",
+          "strategy_1_ramp_up_fast_power_step": "Rychlý krok zvyšování výkonu (%)",
+          "strategy_1_ramp_up_slow_power_step": "Pomalý krok zvyšování výkonu (%)",
+          "strategy_1_ramp_down_fast_power_step": "Rychlý krok snižování výkonu (%)",
+          "strategy_1_ramp_down_slow_power_step": "Pomalý krok snižování výkonu (%)",
           "strategy_1_power_grid_ramp_up_fast_threshold": "Práh změny výkonu sítě pro rychlé zvyšování [W]",
           "strategy_1_power_grid_ramp_down_fast_threshold": "Práh změny výkonu sítě pro rychlé snižování [W]",
           "strategy_1_battery_ramp_up_fast_threshold": "Práh změny výkonu baterie pro rychlé zvyšování [W]",
@@ -483,7 +483,7 @@
           "strategy_2_solar_sensor_entity": "Entita čidla slunečního záření",
           "strategy_2_solar_sensor_unit": "Jednotka čidla",
           "strategy_2_maximum_solar_radiation_value": "Maximální hodnota slunečního záření",
-          "strategy_2_solar_sensor_attenuation": "Útlum výkonu solárního čidla [%]"
+          "strategy_2_solar_sensor_attenuation": "Útlum výkonu solárního čidla (%)"
         }
       },
       "strategy_2_settings_part_2": {
@@ -493,10 +493,10 @@
           "strategy_2_power_grid_ramp_up_fast_threshold": "Práh výkonu sítě pro rychlé zvyšování [W]",
           "strategy_2_power_grid_ramp_down_fast_threshold": "Práh výkonu sítě pro rychlé snižování [W]",
           "strategy_2_solar_sensor_ramp_down_fast_threshold": "Práh solárního čidla pro rychlé snižování [W]",
-          "strategy_2_ramp_up_fast_power_step": "Rychlý krok zvyšování výkonu [%]",
-          "strategy_2_ramp_up_slow_power_step": "Pomalý krok zvyšování výkonu [%]",
-          "strategy_2_ramp_down_fast_power_step": "Rychlý krok snižování výkonu [%]",
-          "strategy_2_ramp_down_slow_power_step": "Pomalý krok snižování výkonu [%]"
+          "strategy_2_ramp_up_fast_power_step": "Rychlý krok zvyšování výkonu (%)",
+          "strategy_2_ramp_up_slow_power_step": "Pomalý krok zvyšování výkonu (%)",
+          "strategy_2_ramp_down_fast_power_step": "Rychlý krok snižování výkonu (%)",
+          "strategy_2_ramp_down_slow_power_step": "Pomalý krok snižování výkonu (%)"
         }
       }
     },
@@ -507,7 +507,7 @@
       "no_modbus_node_entries": "Nebyla nalezena žádná zařízení uzlu Modbus. Nejprve vytvořte alespoň jedno zařízení uzlu Modbus.",
       "dac_yaml_invalid": "dac.yaml obsahuje chyby (spirály s nedefinovaným DAC jsou zablokovány):\n{dac_errors}",
       "dac_type_not_defined": "Zvolený typ DAC není definován v dac.yaml.",
-      "dac_output_port_out_of_range": "DAC '{dac_name}' má jen {channels} výstupů – zvolte výstup 1 až {channels}."
+      "dac_output_port_out_of_range": "DAC {dac_name} má jen {channels} výstupů – zvolte výstup 1 až {channels}."
     },
     "abort": {
       "no_options_available": "Pro tento typ zařízení zatím nejsou k dispozici žádné možnosti."
@@ -565,32 +565,11 @@
         "2": "2"
       }
     },
-    "modbus_parity": {
-      "options": {
-        "N": "Žádná",
-        "E": "Sudá (Even)",
-        "O": "Lichá (Odd)",
-        "M": "Mark"
-      }
-    },
-    "dac_output_type": {
-      "options": {
-        "0_10V": "0...10 V",
-        "0_20mA": "0...20 mA",
-        "4_20mA": "4...20 mA"
-      }
-    },
     "device_type": {
       "options": {
         "general": "Obecné",
         "modbus_node": "Uzel Modbus",
         "heating_coil": "Topná spirála"
-      }
-    },
-    "sensor_unit": {
-      "options": {
-        "W": "W",
-        "kW": "kW"
       }
     },
     "power_control_strategy": {
@@ -614,7 +593,7 @@
         "name": "Kód chyby"
       },
       "output_power_percent": {
-        "name": "Výstupní výkon [%]"
+        "name": "Výstupní výkon (%)"
       },
       "output_power_kw": {
         "name": "Výstupní výkon [kW]"

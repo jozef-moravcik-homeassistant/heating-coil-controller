@@ -84,9 +84,9 @@
         "title": "Ajuste de la curva de potencia de salida",
         "description": "Establezca los parámetros de la curva de potencia de salida",
         "data": {
-          "zero_power_point": "Punto de potencia cero [%]",
-          "maximum_power_point": "Punto de potencia máxima [%]",
-          "gamma": "Gamma [%]"
+          "zero_power_point": "Punto de potencia cero (%)",
+          "maximum_power_point": "Punto de potencia máxima (%)",
+          "gamma": "Gamma (%)"
         }
       },
       "solar_sensor_details": {
@@ -95,10 +95,10 @@
           "solar_sensor_entity": "Seleccione el sensor de radiación solar",
           "solar_sensor_unit": "Unidad del sensor",
           "maximum_solar_radiation_value": "Valor máximo de radiación solar",
-          "solar_sensor_attenuation": "Atenuación de potencia por el sensor de radiación solar [%]",
-          "solar_sensor_ramp_up_power_step": "Paso de aumento de potencia [%]",
+          "solar_sensor_attenuation": "Atenuación de potencia por el sensor de radiación solar (%)",
+          "solar_sensor_ramp_up_power_step": "Paso de aumento de potencia (%)",
           "solar_sensor_ramp_up_power_cycle": "Ciclo de aumento de potencia [s]",
-          "solar_sensor_ramp_down_power_step": "Paso de reducción de potencia [%]",
+          "solar_sensor_ramp_down_power_step": "Paso de reducción de potencia (%)",
           "solar_sensor_ramp_down_power_cycle": "Ciclo de reducción de potencia [s]"
         }
       },
@@ -108,10 +108,10 @@
           "pv_power_entity": "Seleccione el sensor de potencia fotovoltaica actual",
           "pv_power_unit": "Unidad del sensor",
           "pv_power_max_power": "Potencia fotovoltaica máxima",
-          "pv_power_ratio": "Relación entre la potencia FV y la potencia de salida [%]",
-          "pv_power_ramp_up_power_step": "Paso de aumento de potencia [%]",
+          "pv_power_ratio": "Relación entre la potencia FV y la potencia de salida (%)",
+          "pv_power_ramp_up_power_step": "Paso de aumento de potencia (%)",
           "pv_power_ramp_up_power_cycle": "Ciclo de aumento de potencia [s]",
-          "pv_power_ramp_down_power_step": "Paso de reducción de potencia [%]",
+          "pv_power_ramp_down_power_step": "Paso de reducción de potencia (%)",
           "pv_power_ramp_down_power_cycle": "Ciclo de reducción de potencia [s]"
         }
       },
@@ -123,9 +123,9 @@
           "power_grid_dead_zone_w": "Ancho de la zona muerta [W]",
           "power_grid_offset_w": "Offset [W]",
           "power_grid_offset_export_limit_w": "Offset para el límite de exportación [W]",
-          "power_grid_ramp_up_power_step": "Paso de aumento de potencia [%]",
+          "power_grid_ramp_up_power_step": "Paso de aumento de potencia (%)",
           "power_grid_ramp_up_power_cycle": "Ciclo de aumento de potencia [s]",
-          "power_grid_ramp_down_power_step": "Paso de reducción de potencia [%]",
+          "power_grid_ramp_down_power_step": "Paso de reducción de potencia (%)",
           "power_grid_ramp_down_power_cycle": "Ciclo de reducción de potencia [s]"
         }
       },
@@ -136,9 +136,9 @@
           "battery_power_unit": "Unidad del sensor",
           "battery_power_dead_zone_w": "Ancho de la zona muerta [W]",
           "battery_power_offset_w": "Offset [W]",
-          "battery_power_ramp_up_power_step": "Paso de aumento de potencia [%]",
+          "battery_power_ramp_up_power_step": "Paso de aumento de potencia (%)",
           "battery_power_ramp_up_power_cycle": "Ciclo de aumento de potencia [s]",
-          "battery_power_ramp_down_power_step": "Paso de reducción de potencia [%]",
+          "battery_power_ramp_down_power_step": "Paso de reducción de potencia (%)",
           "battery_power_ramp_down_power_cycle": "Ciclo de reducción de potencia [s]"
         }
       },
@@ -190,16 +190,16 @@
           "strategy_1_solar_sensor_entity": "Seleccione el sensor de radiación solar",
           "strategy_1_solar_sensor_unit": "Unidad del sensor",
           "strategy_1_maximum_solar_radiation_value": "Valor máximo de radiación solar",
-          "strategy_1_solar_sensor_attenuation": "Atenuación de potencia por el sensor de radiación solar [%]"
+          "strategy_1_solar_sensor_attenuation": "Atenuación de potencia por el sensor de radiación solar (%)"
         }
       },
       "strategy_1_settings_part_2": {
         "title": "ESTRATEGIA 1 – parte 2",
         "data": {
-          "strategy_1_ramp_up_fast_power_step": "Paso rápido de aumento de potencia [%]",
-          "strategy_1_ramp_up_slow_power_step": "Paso lento de aumento de potencia [%]",
-          "strategy_1_ramp_down_fast_power_step": "Paso rápido de reducción de potencia [%]",
-          "strategy_1_ramp_down_slow_power_step": "Paso lento de reducción de potencia [%]",
+          "strategy_1_ramp_up_fast_power_step": "Paso rápido de aumento de potencia (%)",
+          "strategy_1_ramp_up_slow_power_step": "Paso lento de aumento de potencia (%)",
+          "strategy_1_ramp_down_fast_power_step": "Paso rápido de reducción de potencia (%)",
+          "strategy_1_ramp_down_slow_power_step": "Paso lento de reducción de potencia (%)",
           "strategy_1_power_grid_ramp_up_fast_threshold": "Umbral de cambio de potencia de la red para aumento rápido [W]",
           "strategy_1_power_grid_ramp_down_fast_threshold": "Umbral de cambio de potencia de la red para reducción rápida [W]",
           "strategy_1_battery_ramp_up_fast_threshold": "Umbral de cambio de potencia de la batería para aumento rápido [W]",
@@ -228,7 +228,7 @@
           "strategy_2_solar_sensor_entity": "Entidad del sensor de radiación solar",
           "strategy_2_solar_sensor_unit": "Unidad del sensor",
           "strategy_2_maximum_solar_radiation_value": "Valor máximo de radiación solar",
-          "strategy_2_solar_sensor_attenuation": "Atenuación de potencia del sensor solar [%]"
+          "strategy_2_solar_sensor_attenuation": "Atenuación de potencia del sensor solar (%)"
         }
       },
       "strategy_2_settings_part_2": {
@@ -238,10 +238,10 @@
           "strategy_2_power_grid_ramp_up_fast_threshold": "Umbral de potencia de la red para aumento rápido [W]",
           "strategy_2_power_grid_ramp_down_fast_threshold": "Umbral de potencia de la red para reducción rápida [W]",
           "strategy_2_solar_sensor_ramp_down_fast_threshold": "Umbral del sensor solar para reducción rápida [W]",
-          "strategy_2_ramp_up_fast_power_step": "Paso rápido de aumento de potencia [%]",
-          "strategy_2_ramp_up_slow_power_step": "Paso lento de aumento de potencia [%]",
-          "strategy_2_ramp_down_fast_power_step": "Paso rápido de reducción de potencia [%]",
-          "strategy_2_ramp_down_slow_power_step": "Paso lento de reducción de potencia [%]"
+          "strategy_2_ramp_up_fast_power_step": "Paso rápido de aumento de potencia (%)",
+          "strategy_2_ramp_up_slow_power_step": "Paso lento de aumento de potencia (%)",
+          "strategy_2_ramp_down_fast_power_step": "Paso rápido de reducción de potencia (%)",
+          "strategy_2_ramp_down_slow_power_step": "Paso lento de reducción de potencia (%)"
         }
       }
     },
@@ -254,7 +254,7 @@
       "no_modbus_node_entries": "No se encontraron dispositivos de nodo Modbus. Cree primero al menos un dispositivo de nodo Modbus.",
       "dac_yaml_invalid": "dac.yaml contiene errores (las resistencias con un DAC no definido están bloqueadas):\n{dac_errors}",
       "dac_type_not_defined": "El tipo de DAC seleccionado no está definido en dac.yaml.",
-      "dac_output_port_out_of_range": "El DAC '{dac_name}' solo tiene {channels} salidas – elija una salida de 1 a {channels}."
+      "dac_output_port_out_of_range": "El DAC {dac_name} solo tiene {channels} salidas – elija una salida de 1 a {channels}."
     },
     "abort": {
       "already_configured": "El dispositivo ya está configurado",
@@ -339,9 +339,9 @@
         "title": "Ajuste de la curva de potencia de salida",
         "description": "Establezca los parámetros de la curva de potencia de salida",
         "data": {
-          "zero_power_point": "Punto de potencia cero [%]",
-          "maximum_power_point": "Punto de potencia máxima [%]",
-          "gamma": "Gamma [%]"
+          "zero_power_point": "Punto de potencia cero (%)",
+          "maximum_power_point": "Punto de potencia máxima (%)",
+          "gamma": "Gamma (%)"
         }
       },
       "solar_sensor_details": {
@@ -350,10 +350,10 @@
           "solar_sensor_entity": "Seleccione el sensor de radiación solar",
           "solar_sensor_unit": "Unidad del sensor",
           "maximum_solar_radiation_value": "Valor máximo de radiación solar",
-          "solar_sensor_attenuation": "Atenuación de potencia por el sensor de radiación solar [%]",
-          "solar_sensor_ramp_up_power_step": "Paso de aumento de potencia [%]",
+          "solar_sensor_attenuation": "Atenuación de potencia por el sensor de radiación solar (%)",
+          "solar_sensor_ramp_up_power_step": "Paso de aumento de potencia (%)",
           "solar_sensor_ramp_up_power_cycle": "Ciclo de aumento de potencia [s]",
-          "solar_sensor_ramp_down_power_step": "Paso de reducción de potencia [%]",
+          "solar_sensor_ramp_down_power_step": "Paso de reducción de potencia (%)",
           "solar_sensor_ramp_down_power_cycle": "Ciclo de reducción de potencia [s]"
         }
       },
@@ -363,10 +363,10 @@
           "pv_power_entity": "Seleccione el sensor de potencia fotovoltaica actual",
           "pv_power_unit": "Unidad del sensor",
           "pv_power_max_power": "Potencia fotovoltaica máxima",
-          "pv_power_ratio": "Relación entre la potencia FV y la potencia de salida [%]",
-          "pv_power_ramp_up_power_step": "Paso de aumento de potencia [%]",
+          "pv_power_ratio": "Relación entre la potencia FV y la potencia de salida (%)",
+          "pv_power_ramp_up_power_step": "Paso de aumento de potencia (%)",
           "pv_power_ramp_up_power_cycle": "Ciclo de aumento de potencia [s]",
-          "pv_power_ramp_down_power_step": "Paso de reducción de potencia [%]",
+          "pv_power_ramp_down_power_step": "Paso de reducción de potencia (%)",
           "pv_power_ramp_down_power_cycle": "Ciclo de reducción de potencia [s]"
         }
       },
@@ -378,9 +378,9 @@
           "power_grid_dead_zone_w": "Ancho de la zona muerta [W]",
           "power_grid_offset_w": "Offset [W]",
           "power_grid_offset_export_limit_w": "Offset para el límite de exportación [W]",
-          "power_grid_ramp_up_power_step": "Paso de aumento de potencia [%]",
+          "power_grid_ramp_up_power_step": "Paso de aumento de potencia (%)",
           "power_grid_ramp_up_power_cycle": "Ciclo de aumento de potencia [s]",
-          "power_grid_ramp_down_power_step": "Paso de reducción de potencia [%]",
+          "power_grid_ramp_down_power_step": "Paso de reducción de potencia (%)",
           "power_grid_ramp_down_power_cycle": "Ciclo de reducción de potencia [s]"
         }
       },
@@ -391,9 +391,9 @@
           "battery_power_unit": "Unidad del sensor",
           "battery_power_dead_zone_w": "Ancho de la zona muerta [W]",
           "battery_power_offset_w": "Offset [W]",
-          "battery_power_ramp_up_power_step": "Paso de aumento de potencia [%]",
+          "battery_power_ramp_up_power_step": "Paso de aumento de potencia (%)",
           "battery_power_ramp_up_power_cycle": "Ciclo de aumento de potencia [s]",
-          "battery_power_ramp_down_power_step": "Paso de reducción de potencia [%]",
+          "battery_power_ramp_down_power_step": "Paso de reducción de potencia (%)",
           "battery_power_ramp_down_power_cycle": "Ciclo de reducción de potencia [s]"
         }
       },
@@ -445,16 +445,16 @@
           "strategy_1_solar_sensor_entity": "Seleccione el sensor de radiación solar",
           "strategy_1_solar_sensor_unit": "Unidad del sensor",
           "strategy_1_maximum_solar_radiation_value": "Valor máximo de radiación solar",
-          "strategy_1_solar_sensor_attenuation": "Atenuación de potencia por el sensor de radiación solar [%]"
+          "strategy_1_solar_sensor_attenuation": "Atenuación de potencia por el sensor de radiación solar (%)"
         }
       },
       "strategy_1_settings_part_2": {
         "title": "ESTRATEGIA 1 – parte 2",
         "data": {
-          "strategy_1_ramp_up_fast_power_step": "Paso rápido de aumento de potencia [%]",
-          "strategy_1_ramp_up_slow_power_step": "Paso lento de aumento de potencia [%]",
-          "strategy_1_ramp_down_fast_power_step": "Paso rápido de reducción de potencia [%]",
-          "strategy_1_ramp_down_slow_power_step": "Paso lento de reducción de potencia [%]",
+          "strategy_1_ramp_up_fast_power_step": "Paso rápido de aumento de potencia (%)",
+          "strategy_1_ramp_up_slow_power_step": "Paso lento de aumento de potencia (%)",
+          "strategy_1_ramp_down_fast_power_step": "Paso rápido de reducción de potencia (%)",
+          "strategy_1_ramp_down_slow_power_step": "Paso lento de reducción de potencia (%)",
           "strategy_1_power_grid_ramp_up_fast_threshold": "Umbral de cambio de potencia de la red para aumento rápido [W]",
           "strategy_1_power_grid_ramp_down_fast_threshold": "Umbral de cambio de potencia de la red para reducción rápida [W]",
           "strategy_1_battery_ramp_up_fast_threshold": "Umbral de cambio de potencia de la batería para aumento rápido [W]",
@@ -483,7 +483,7 @@
           "strategy_2_solar_sensor_entity": "Entidad del sensor de radiación solar",
           "strategy_2_solar_sensor_unit": "Unidad del sensor",
           "strategy_2_maximum_solar_radiation_value": "Valor máximo de radiación solar",
-          "strategy_2_solar_sensor_attenuation": "Atenuación de potencia del sensor solar [%]"
+          "strategy_2_solar_sensor_attenuation": "Atenuación de potencia del sensor solar (%)"
         }
       },
       "strategy_2_settings_part_2": {
@@ -493,10 +493,10 @@
           "strategy_2_power_grid_ramp_up_fast_threshold": "Umbral de potencia de la red para aumento rápido [W]",
           "strategy_2_power_grid_ramp_down_fast_threshold": "Umbral de potencia de la red para reducción rápida [W]",
           "strategy_2_solar_sensor_ramp_down_fast_threshold": "Umbral del sensor solar para reducción rápida [W]",
-          "strategy_2_ramp_up_fast_power_step": "Paso rápido de aumento de potencia [%]",
-          "strategy_2_ramp_up_slow_power_step": "Paso lento de aumento de potencia [%]",
-          "strategy_2_ramp_down_fast_power_step": "Paso rápido de reducción de potencia [%]",
-          "strategy_2_ramp_down_slow_power_step": "Paso lento de reducción de potencia [%]"
+          "strategy_2_ramp_up_fast_power_step": "Paso rápido de aumento de potencia (%)",
+          "strategy_2_ramp_up_slow_power_step": "Paso lento de aumento de potencia (%)",
+          "strategy_2_ramp_down_fast_power_step": "Paso rápido de reducción de potencia (%)",
+          "strategy_2_ramp_down_slow_power_step": "Paso lento de reducción de potencia (%)"
         }
       }
     },
@@ -507,7 +507,7 @@
       "no_modbus_node_entries": "No se encontraron dispositivos de nodo Modbus. Cree primero al menos un dispositivo de nodo Modbus.",
       "dac_yaml_invalid": "dac.yaml contiene errores (las resistencias con un DAC no definido están bloqueadas):\n{dac_errors}",
       "dac_type_not_defined": "El tipo de DAC seleccionado no está definido en dac.yaml.",
-      "dac_output_port_out_of_range": "El DAC '{dac_name}' solo tiene {channels} salidas – elija una salida de 1 a {channels}."
+      "dac_output_port_out_of_range": "El DAC {dac_name} solo tiene {channels} salidas – elija una salida de 1 a {channels}."
     },
     "abort": {
       "no_options_available": "Todavía no hay opciones disponibles para este tipo de dispositivo."
@@ -565,32 +565,11 @@
         "2": "2"
       }
     },
-    "modbus_parity": {
-      "options": {
-        "N": "Ninguna",
-        "E": "Par (Even)",
-        "O": "Impar (Odd)",
-        "M": "Mark"
-      }
-    },
-    "dac_output_type": {
-      "options": {
-        "0_10V": "0...10 V",
-        "0_20mA": "0...20 mA",
-        "4_20mA": "4...20 mA"
-      }
-    },
     "device_type": {
       "options": {
         "general": "General",
         "modbus_node": "Nodo Modbus",
         "heating_coil": "Resistencia calefactora"
-      }
-    },
-    "sensor_unit": {
-      "options": {
-        "W": "W",
-        "kW": "kW"
       }
     },
     "power_control_strategy": {
@@ -614,7 +593,7 @@
         "name": "Código de error"
       },
       "output_power_percent": {
-        "name": "Potencia de salida [%]"
+        "name": "Potencia de salida (%)"
       },
       "output_power_kw": {
         "name": "Potencia de salida [kW]"

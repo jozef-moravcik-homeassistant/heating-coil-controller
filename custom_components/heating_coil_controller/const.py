@@ -208,6 +208,14 @@ MODBUS_BYTESIZE_OPTIONS  = [5, 6, 7, 8]
 MODBUS_STOPBITS_OPTIONS  = [1, 2]
 # N = None, E = Even, O = Odd, M = Mark
 MODBUS_PARITY_OPTIONS    = ["N", "E", "O", "M"]
+# Popisky parity priamo v selektore (kľúče prekladov musia byť malými písmenami,
+# uložené hodnoty N/E/O/M sa meniť nesmú)
+MODBUS_PARITY_SELECTOR_OPTIONS = [
+    {"value": "N", "label": "N – None"},
+    {"value": "E", "label": "E – Even"},
+    {"value": "O", "label": "O – Odd"},
+    {"value": "M", "label": "M – Mark"},
+]
 
 ##############################################################################################################################
 # DAC output configuration ###################################################################################################

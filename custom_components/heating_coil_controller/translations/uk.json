@@ -84,9 +84,9 @@
         "title": "Налаштування кривої вихідної потужності",
         "description": "Задайте параметри кривої вихідної потужності",
         "data": {
-          "zero_power_point": "Точка нульової потужності [%]",
-          "maximum_power_point": "Точка максимальної потужності [%]",
-          "gamma": "Гамма [%]"
+          "zero_power_point": "Точка нульової потужності (%)",
+          "maximum_power_point": "Точка максимальної потужності (%)",
+          "gamma": "Гамма (%)"
         }
       },
       "solar_sensor_details": {
@@ -95,10 +95,10 @@
           "solar_sensor_entity": "Виберіть датчик сонячної радіації",
           "solar_sensor_unit": "Одиниця датчика",
           "maximum_solar_radiation_value": "Максимальне значення сонячної радіації",
-          "solar_sensor_attenuation": "Послаблення потужності датчиком сонячної радіації [%]",
-          "solar_sensor_ramp_up_power_step": "Крок збільшення потужності [%]",
+          "solar_sensor_attenuation": "Послаблення потужності датчиком сонячної радіації (%)",
+          "solar_sensor_ramp_up_power_step": "Крок збільшення потужності (%)",
           "solar_sensor_ramp_up_power_cycle": "Цикл збільшення потужності [с]",
-          "solar_sensor_ramp_down_power_step": "Крок зменшення потужності [%]",
+          "solar_sensor_ramp_down_power_step": "Крок зменшення потужності (%)",
           "solar_sensor_ramp_down_power_cycle": "Цикл зменшення потужності [с]"
         }
       },
@@ -108,10 +108,10 @@
           "pv_power_entity": "Виберіть датчик поточної фотоелектричної потужності",
           "pv_power_unit": "Одиниця датчика",
           "pv_power_max_power": "Максимальна фотоелектрична потужність",
-          "pv_power_ratio": "Співвідношення потужності ФЕ до вихідної потужності [%]",
-          "pv_power_ramp_up_power_step": "Крок збільшення потужності [%]",
+          "pv_power_ratio": "Співвідношення потужності ФЕ до вихідної потужності (%)",
+          "pv_power_ramp_up_power_step": "Крок збільшення потужності (%)",
           "pv_power_ramp_up_power_cycle": "Цикл збільшення потужності [с]",
-          "pv_power_ramp_down_power_step": "Крок зменшення потужності [%]",
+          "pv_power_ramp_down_power_step": "Крок зменшення потужності (%)",
           "pv_power_ramp_down_power_cycle": "Цикл зменшення потужності [с]"
         }
       },
@@ -123,9 +123,9 @@
           "power_grid_dead_zone_w": "Ширина мертвої зони [Вт]",
           "power_grid_offset_w": "Зміщення [Вт]",
           "power_grid_offset_export_limit_w": "Зміщення для ліміту експорту [Вт]",
-          "power_grid_ramp_up_power_step": "Крок збільшення потужності [%]",
+          "power_grid_ramp_up_power_step": "Крок збільшення потужності (%)",
           "power_grid_ramp_up_power_cycle": "Цикл збільшення потужності [с]",
-          "power_grid_ramp_down_power_step": "Крок зменшення потужності [%]",
+          "power_grid_ramp_down_power_step": "Крок зменшення потужності (%)",
           "power_grid_ramp_down_power_cycle": "Цикл зменшення потужності [с]"
         }
       },
@@ -136,9 +136,9 @@
           "battery_power_unit": "Одиниця датчика",
           "battery_power_dead_zone_w": "Ширина мертвої зони [Вт]",
           "battery_power_offset_w": "Зміщення [Вт]",
-          "battery_power_ramp_up_power_step": "Крок збільшення потужності [%]",
+          "battery_power_ramp_up_power_step": "Крок збільшення потужності (%)",
           "battery_power_ramp_up_power_cycle": "Цикл збільшення потужності [с]",
-          "battery_power_ramp_down_power_step": "Крок зменшення потужності [%]",
+          "battery_power_ramp_down_power_step": "Крок зменшення потужності (%)",
           "battery_power_ramp_down_power_cycle": "Цикл зменшення потужності [с]"
         }
       },
@@ -190,16 +190,16 @@
           "strategy_1_solar_sensor_entity": "Виберіть датчик сонячної радіації",
           "strategy_1_solar_sensor_unit": "Одиниця датчика",
           "strategy_1_maximum_solar_radiation_value": "Максимальне значення сонячної радіації",
-          "strategy_1_solar_sensor_attenuation": "Послаблення потужності датчиком сонячної радіації [%]"
+          "strategy_1_solar_sensor_attenuation": "Послаблення потужності датчиком сонячної радіації (%)"
         }
       },
       "strategy_1_settings_part_2": {
         "title": "СТРАТЕГІЯ 1 – частина 2",
         "data": {
-          "strategy_1_ramp_up_fast_power_step": "Швидкий крок збільшення потужності [%]",
-          "strategy_1_ramp_up_slow_power_step": "Повільний крок збільшення потужності [%]",
-          "strategy_1_ramp_down_fast_power_step": "Швидкий крок зменшення потужності [%]",
-          "strategy_1_ramp_down_slow_power_step": "Повільний крок зменшення потужності [%]",
+          "strategy_1_ramp_up_fast_power_step": "Швидкий крок збільшення потужності (%)",
+          "strategy_1_ramp_up_slow_power_step": "Повільний крок збільшення потужності (%)",
+          "strategy_1_ramp_down_fast_power_step": "Швидкий крок зменшення потужності (%)",
+          "strategy_1_ramp_down_slow_power_step": "Повільний крок зменшення потужності (%)",
           "strategy_1_power_grid_ramp_up_fast_threshold": "Поріг зміни потужності мережі для швидкого збільшення [Вт]",
           "strategy_1_power_grid_ramp_down_fast_threshold": "Поріг зміни потужності мережі для швидкого зменшення [Вт]",
           "strategy_1_battery_ramp_up_fast_threshold": "Поріг зміни потужності батареї для швидкого збільшення [Вт]",
@@ -228,7 +228,7 @@
           "strategy_2_solar_sensor_entity": "Сутність датчика сонячної радіації",
           "strategy_2_solar_sensor_unit": "Одиниця датчика",
           "strategy_2_maximum_solar_radiation_value": "Максимальне значення сонячної радіації",
-          "strategy_2_solar_sensor_attenuation": "Послаблення потужності сонячного датчика [%]"
+          "strategy_2_solar_sensor_attenuation": "Послаблення потужності сонячного датчика (%)"
         }
       },
       "strategy_2_settings_part_2": {
@@ -238,10 +238,10 @@
           "strategy_2_power_grid_ramp_up_fast_threshold": "Поріг потужності мережі для швидкого збільшення [Вт]",
           "strategy_2_power_grid_ramp_down_fast_threshold": "Поріг потужності мережі для швидкого зменшення [Вт]",
           "strategy_2_solar_sensor_ramp_down_fast_threshold": "Поріг сонячного датчика для швидкого зменшення [Вт]",
-          "strategy_2_ramp_up_fast_power_step": "Швидкий крок збільшення потужності [%]",
-          "strategy_2_ramp_up_slow_power_step": "Повільний крок збільшення потужності [%]",
-          "strategy_2_ramp_down_fast_power_step": "Швидкий крок зменшення потужності [%]",
-          "strategy_2_ramp_down_slow_power_step": "Повільний крок зменшення потужності [%]"
+          "strategy_2_ramp_up_fast_power_step": "Швидкий крок збільшення потужності (%)",
+          "strategy_2_ramp_up_slow_power_step": "Повільний крок збільшення потужності (%)",
+          "strategy_2_ramp_down_fast_power_step": "Швидкий крок зменшення потужності (%)",
+          "strategy_2_ramp_down_slow_power_step": "Повільний крок зменшення потужності (%)"
         }
       }
     },
@@ -254,7 +254,7 @@
       "no_modbus_node_entries": "Пристроїв вузла Modbus не знайдено. Спочатку створіть принаймні один пристрій вузла Modbus.",
       "dac_yaml_invalid": "dac.yaml містить помилки (ТЕНи з невизначеним DAC заблоковано):\n{dac_errors}",
       "dac_type_not_defined": "Вибраний тип DAC не визначено в dac.yaml.",
-      "dac_output_port_out_of_range": "DAC '{dac_name}' має лише {channels} виходів – виберіть вихід від 1 до {channels}."
+      "dac_output_port_out_of_range": "DAC {dac_name} має лише {channels} виходів – виберіть вихід від 1 до {channels}."
     },
     "abort": {
       "already_configured": "Пристрій уже налаштовано",
@@ -339,9 +339,9 @@
         "title": "Налаштування кривої вихідної потужності",
         "description": "Задайте параметри кривої вихідної потужності",
         "data": {
-          "zero_power_point": "Точка нульової потужності [%]",
-          "maximum_power_point": "Точка максимальної потужності [%]",
-          "gamma": "Гамма [%]"
+          "zero_power_point": "Точка нульової потужності (%)",
+          "maximum_power_point": "Точка максимальної потужності (%)",
+          "gamma": "Гамма (%)"
         }
       },
       "solar_sensor_details": {
@@ -350,10 +350,10 @@
           "solar_sensor_entity": "Виберіть датчик сонячної радіації",
           "solar_sensor_unit": "Одиниця датчика",
           "maximum_solar_radiation_value": "Максимальне значення сонячної радіації",
-          "solar_sensor_attenuation": "Послаблення потужності датчиком сонячної радіації [%]",
-          "solar_sensor_ramp_up_power_step": "Крок збільшення потужності [%]",
+          "solar_sensor_attenuation": "Послаблення потужності датчиком сонячної радіації (%)",
+          "solar_sensor_ramp_up_power_step": "Крок збільшення потужності (%)",
           "solar_sensor_ramp_up_power_cycle": "Цикл збільшення потужності [с]",
-          "solar_sensor_ramp_down_power_step": "Крок зменшення потужності [%]",
+          "solar_sensor_ramp_down_power_step": "Крок зменшення потужності (%)",
           "solar_sensor_ramp_down_power_cycle": "Цикл зменшення потужності [с]"
         }
       },
@@ -363,10 +363,10 @@
           "pv_power_entity": "Виберіть датчик поточної фотоелектричної потужності",
           "pv_power_unit": "Одиниця датчика",
           "pv_power_max_power": "Максимальна фотоелектрична потужність",
-          "pv_power_ratio": "Співвідношення потужності ФЕ до вихідної потужності [%]",
-          "pv_power_ramp_up_power_step": "Крок збільшення потужності [%]",
+          "pv_power_ratio": "Співвідношення потужності ФЕ до вихідної потужності (%)",
+          "pv_power_ramp_up_power_step": "Крок збільшення потужності (%)",
           "pv_power_ramp_up_power_cycle": "Цикл збільшення потужності [с]",
-          "pv_power_ramp_down_power_step": "Крок зменшення потужності [%]",
+          "pv_power_ramp_down_power_step": "Крок зменшення потужності (%)",
           "pv_power_ramp_down_power_cycle": "Цикл зменшення потужності [с]"
         }
       },
@@ -378,9 +378,9 @@
           "power_grid_dead_zone_w": "Ширина мертвої зони [Вт]",
           "power_grid_offset_w": "Зміщення [Вт]",
           "power_grid_offset_export_limit_w": "Зміщення для ліміту експорту [Вт]",
-          "power_grid_ramp_up_power_step": "Крок збільшення потужності [%]",
+          "power_grid_ramp_up_power_step": "Крок збільшення потужності (%)",
           "power_grid_ramp_up_power_cycle": "Цикл збільшення потужності [с]",
-          "power_grid_ramp_down_power_step": "Крок зменшення потужності [%]",
+          "power_grid_ramp_down_power_step": "Крок зменшення потужності (%)",
           "power_grid_ramp_down_power_cycle": "Цикл зменшення потужності [с]"
         }
       },
@@ -391,9 +391,9 @@
           "battery_power_unit": "Одиниця датчика",
           "battery_power_dead_zone_w": "Ширина мертвої зони [Вт]",
           "battery_power_offset_w": "Зміщення [Вт]",
-          "battery_power_ramp_up_power_step": "Крок збільшення потужності [%]",
+          "battery_power_ramp_up_power_step": "Крок збільшення потужності (%)",
           "battery_power_ramp_up_power_cycle": "Цикл збільшення потужності [с]",
-          "battery_power_ramp_down_power_step": "Крок зменшення потужності [%]",
+          "battery_power_ramp_down_power_step": "Крок зменшення потужності (%)",
           "battery_power_ramp_down_power_cycle": "Цикл зменшення потужності [с]"
         }
       },
@@ -445,16 +445,16 @@
           "strategy_1_solar_sensor_entity": "Виберіть датчик сонячної радіації",
           "strategy_1_solar_sensor_unit": "Одиниця датчика",
           "strategy_1_maximum_solar_radiation_value": "Максимальне значення сонячної радіації",
-          "strategy_1_solar_sensor_attenuation": "Послаблення потужності датчиком сонячної радіації [%]"
+          "strategy_1_solar_sensor_attenuation": "Послаблення потужності датчиком сонячної радіації (%)"
         }
       },
       "strategy_1_settings_part_2": {
         "title": "СТРАТЕГІЯ 1 – частина 2",
         "data": {
-          "strategy_1_ramp_up_fast_power_step": "Швидкий крок збільшення потужності [%]",
-          "strategy_1_ramp_up_slow_power_step": "Повільний крок збільшення потужності [%]",
-          "strategy_1_ramp_down_fast_power_step": "Швидкий крок зменшення потужності [%]",
-          "strategy_1_ramp_down_slow_power_step": "Повільний крок зменшення потужності [%]",
+          "strategy_1_ramp_up_fast_power_step": "Швидкий крок збільшення потужності (%)",
+          "strategy_1_ramp_up_slow_power_step": "Повільний крок збільшення потужності (%)",
+          "strategy_1_ramp_down_fast_power_step": "Швидкий крок зменшення потужності (%)",
+          "strategy_1_ramp_down_slow_power_step": "Повільний крок зменшення потужності (%)",
           "strategy_1_power_grid_ramp_up_fast_threshold": "Поріг зміни потужності мережі для швидкого збільшення [Вт]",
           "strategy_1_power_grid_ramp_down_fast_threshold": "Поріг зміни потужності мережі для швидкого зменшення [Вт]",
           "strategy_1_battery_ramp_up_fast_threshold": "Поріг зміни потужності батареї для швидкого збільшення [Вт]",
@@ -483,7 +483,7 @@
           "strategy_2_solar_sensor_entity": "Сутність датчика сонячної радіації",
           "strategy_2_solar_sensor_unit": "Одиниця датчика",
           "strategy_2_maximum_solar_radiation_value": "Максимальне значення сонячної радіації",
-          "strategy_2_solar_sensor_attenuation": "Послаблення потужності сонячного датчика [%]"
+          "strategy_2_solar_sensor_attenuation": "Послаблення потужності сонячного датчика (%)"
         }
       },
       "strategy_2_settings_part_2": {
@@ -493,10 +493,10 @@
           "strategy_2_power_grid_ramp_up_fast_threshold": "Поріг потужності мережі для швидкого збільшення [Вт]",
           "strategy_2_power_grid_ramp_down_fast_threshold": "Поріг потужності мережі для швидкого зменшення [Вт]",
           "strategy_2_solar_sensor_ramp_down_fast_threshold": "Поріг сонячного датчика для швидкого зменшення [Вт]",
-          "strategy_2_ramp_up_fast_power_step": "Швидкий крок збільшення потужності [%]",
-          "strategy_2_ramp_up_slow_power_step": "Повільний крок збільшення потужності [%]",
-          "strategy_2_ramp_down_fast_power_step": "Швидкий крок зменшення потужності [%]",
-          "strategy_2_ramp_down_slow_power_step": "Повільний крок зменшення потужності [%]"
+          "strategy_2_ramp_up_fast_power_step": "Швидкий крок збільшення потужності (%)",
+          "strategy_2_ramp_up_slow_power_step": "Повільний крок збільшення потужності (%)",
+          "strategy_2_ramp_down_fast_power_step": "Швидкий крок зменшення потужності (%)",
+          "strategy_2_ramp_down_slow_power_step": "Повільний крок зменшення потужності (%)"
         }
       }
     },
@@ -507,7 +507,7 @@
       "no_modbus_node_entries": "Пристроїв вузла Modbus не знайдено. Спочатку створіть принаймні один пристрій вузла Modbus.",
       "dac_yaml_invalid": "dac.yaml містить помилки (ТЕНи з невизначеним DAC заблоковано):\n{dac_errors}",
       "dac_type_not_defined": "Вибраний тип DAC не визначено в dac.yaml.",
-      "dac_output_port_out_of_range": "DAC '{dac_name}' має лише {channels} виходів – виберіть вихід від 1 до {channels}."
+      "dac_output_port_out_of_range": "DAC {dac_name} має лише {channels} виходів – виберіть вихід від 1 до {channels}."
     },
     "abort": {
       "no_options_available": "Для цього типу пристрою поки немає доступних параметрів."
@@ -565,32 +565,11 @@
         "2": "2"
       }
     },
-    "modbus_parity": {
-      "options": {
-        "N": "Немає",
-        "E": "Парна (Even)",
-        "O": "Непарна (Odd)",
-        "M": "Mark"
-      }
-    },
-    "dac_output_type": {
-      "options": {
-        "0_10V": "0...10 В",
-        "0_20mA": "0...20 мА",
-        "4_20mA": "4...20 мА"
-      }
-    },
     "device_type": {
       "options": {
         "general": "Загальний",
         "modbus_node": "Вузол Modbus",
         "heating_coil": "Нагрівальна спіраль"
-      }
-    },
-    "sensor_unit": {
-      "options": {
-        "W": "Вт",
-        "kW": "кВт"
       }
     },
     "power_control_strategy": {
@@ -614,7 +593,7 @@
         "name": "Код помилки"
       },
       "output_power_percent": {
-        "name": "Вихідна потужність [%]"
+        "name": "Вихідна потужність (%)"
       },
       "output_power_kw": {
         "name": "Вихідна потужність [кВт]"

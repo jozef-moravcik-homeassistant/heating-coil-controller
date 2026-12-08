@@ -84,9 +84,9 @@
         "title": "Dostosowanie krzywej mocy wyjściowej",
         "description": "Ustaw parametry krzywej mocy wyjściowej",
         "data": {
-          "zero_power_point": "Punkt zerowej mocy [%]",
-          "maximum_power_point": "Punkt maksymalnej mocy [%]",
-          "gamma": "Gamma [%]"
+          "zero_power_point": "Punkt zerowej mocy (%)",
+          "maximum_power_point": "Punkt maksymalnej mocy (%)",
+          "gamma": "Gamma (%)"
         }
       },
       "solar_sensor_details": {
@@ -95,10 +95,10 @@
           "solar_sensor_entity": "Wybierz czujnik promieniowania słonecznego",
           "solar_sensor_unit": "Jednostka czujnika",
           "maximum_solar_radiation_value": "Maksymalna wartość promieniowania słonecznego",
-          "solar_sensor_attenuation": "Tłumienie mocy przez czujnik promieniowania słonecznego [%]",
-          "solar_sensor_ramp_up_power_step": "Krok zwiększania mocy [%]",
+          "solar_sensor_attenuation": "Tłumienie mocy przez czujnik promieniowania słonecznego (%)",
+          "solar_sensor_ramp_up_power_step": "Krok zwiększania mocy (%)",
           "solar_sensor_ramp_up_power_cycle": "Cykl zwiększania mocy [s]",
-          "solar_sensor_ramp_down_power_step": "Krok zmniejszania mocy [%]",
+          "solar_sensor_ramp_down_power_step": "Krok zmniejszania mocy (%)",
           "solar_sensor_ramp_down_power_cycle": "Cykl zmniejszania mocy [s]"
         }
       },
@@ -108,10 +108,10 @@
           "pv_power_entity": "Wybierz czujnik aktualnej mocy fotowoltaicznej",
           "pv_power_unit": "Jednostka czujnika",
           "pv_power_max_power": "Maksymalna moc fotowoltaiczna",
-          "pv_power_ratio": "Stosunek mocy PV do mocy wyjściowej [%]",
-          "pv_power_ramp_up_power_step": "Krok zwiększania mocy [%]",
+          "pv_power_ratio": "Stosunek mocy PV do mocy wyjściowej (%)",
+          "pv_power_ramp_up_power_step": "Krok zwiększania mocy (%)",
           "pv_power_ramp_up_power_cycle": "Cykl zwiększania mocy [s]",
-          "pv_power_ramp_down_power_step": "Krok zmniejszania mocy [%]",
+          "pv_power_ramp_down_power_step": "Krok zmniejszania mocy (%)",
           "pv_power_ramp_down_power_cycle": "Cykl zmniejszania mocy [s]"
         }
       },
@@ -123,9 +123,9 @@
           "power_grid_dead_zone_w": "Szerokość strefy nieczułości [W]",
           "power_grid_offset_w": "Offset [W]",
           "power_grid_offset_export_limit_w": "Offset dla limitu eksportu [W]",
-          "power_grid_ramp_up_power_step": "Krok zwiększania mocy [%]",
+          "power_grid_ramp_up_power_step": "Krok zwiększania mocy (%)",
           "power_grid_ramp_up_power_cycle": "Cykl zwiększania mocy [s]",
-          "power_grid_ramp_down_power_step": "Krok zmniejszania mocy [%]",
+          "power_grid_ramp_down_power_step": "Krok zmniejszania mocy (%)",
           "power_grid_ramp_down_power_cycle": "Cykl zmniejszania mocy [s]"
         }
       },
@@ -136,9 +136,9 @@
           "battery_power_unit": "Jednostka czujnika",
           "battery_power_dead_zone_w": "Szerokość strefy nieczułości [W]",
           "battery_power_offset_w": "Offset [W]",
-          "battery_power_ramp_up_power_step": "Krok zwiększania mocy [%]",
+          "battery_power_ramp_up_power_step": "Krok zwiększania mocy (%)",
           "battery_power_ramp_up_power_cycle": "Cykl zwiększania mocy [s]",
-          "battery_power_ramp_down_power_step": "Krok zmniejszania mocy [%]",
+          "battery_power_ramp_down_power_step": "Krok zmniejszania mocy (%)",
           "battery_power_ramp_down_power_cycle": "Cykl zmniejszania mocy [s]"
         }
       },
@@ -190,16 +190,16 @@
           "strategy_1_solar_sensor_entity": "Wybierz czujnik promieniowania słonecznego",
           "strategy_1_solar_sensor_unit": "Jednostka czujnika",
           "strategy_1_maximum_solar_radiation_value": "Maksymalna wartość promieniowania słonecznego",
-          "strategy_1_solar_sensor_attenuation": "Tłumienie mocy przez czujnik promieniowania słonecznego [%]"
+          "strategy_1_solar_sensor_attenuation": "Tłumienie mocy przez czujnik promieniowania słonecznego (%)"
         }
       },
       "strategy_1_settings_part_2": {
         "title": "STRATEGIA 1 – część 2",
         "data": {
-          "strategy_1_ramp_up_fast_power_step": "Szybki krok zwiększania mocy [%]",
-          "strategy_1_ramp_up_slow_power_step": "Wolny krok zwiększania mocy [%]",
-          "strategy_1_ramp_down_fast_power_step": "Szybki krok zmniejszania mocy [%]",
-          "strategy_1_ramp_down_slow_power_step": "Wolny krok zmniejszania mocy [%]",
+          "strategy_1_ramp_up_fast_power_step": "Szybki krok zwiększania mocy (%)",
+          "strategy_1_ramp_up_slow_power_step": "Wolny krok zwiększania mocy (%)",
+          "strategy_1_ramp_down_fast_power_step": "Szybki krok zmniejszania mocy (%)",
+          "strategy_1_ramp_down_slow_power_step": "Wolny krok zmniejszania mocy (%)",
           "strategy_1_power_grid_ramp_up_fast_threshold": "Próg zmiany mocy sieci dla szybkiego zwiększania [W]",
           "strategy_1_power_grid_ramp_down_fast_threshold": "Próg zmiany mocy sieci dla szybkiego zmniejszania [W]",
           "strategy_1_battery_ramp_up_fast_threshold": "Próg zmiany mocy baterii dla szybkiego zwiększania [W]",
@@ -228,7 +228,7 @@
           "strategy_2_solar_sensor_entity": "Encja czujnika promieniowania słonecznego",
           "strategy_2_solar_sensor_unit": "Jednostka czujnika",
           "strategy_2_maximum_solar_radiation_value": "Maksymalna wartość promieniowania słonecznego",
-          "strategy_2_solar_sensor_attenuation": "Tłumienie mocy czujnika słonecznego [%]"
+          "strategy_2_solar_sensor_attenuation": "Tłumienie mocy czujnika słonecznego (%)"
         }
       },
       "strategy_2_settings_part_2": {
@@ -238,10 +238,10 @@
           "strategy_2_power_grid_ramp_up_fast_threshold": "Próg mocy sieci dla szybkiego zwiększania [W]",
           "strategy_2_power_grid_ramp_down_fast_threshold": "Próg mocy sieci dla szybkiego zmniejszania [W]",
           "strategy_2_solar_sensor_ramp_down_fast_threshold": "Próg czujnika słonecznego dla szybkiego zmniejszania [W]",
-          "strategy_2_ramp_up_fast_power_step": "Szybki krok zwiększania mocy [%]",
-          "strategy_2_ramp_up_slow_power_step": "Wolny krok zwiększania mocy [%]",
-          "strategy_2_ramp_down_fast_power_step": "Szybki krok zmniejszania mocy [%]",
-          "strategy_2_ramp_down_slow_power_step": "Wolny krok zmniejszania mocy [%]"
+          "strategy_2_ramp_up_fast_power_step": "Szybki krok zwiększania mocy (%)",
+          "strategy_2_ramp_up_slow_power_step": "Wolny krok zwiększania mocy (%)",
+          "strategy_2_ramp_down_fast_power_step": "Szybki krok zmniejszania mocy (%)",
+          "strategy_2_ramp_down_slow_power_step": "Wolny krok zmniejszania mocy (%)"
         }
       }
     },
@@ -254,7 +254,7 @@
       "no_modbus_node_entries": "Nie znaleziono urządzeń węzła Modbus. Najpierw utwórz co najmniej jedno urządzenie węzła Modbus.",
       "dac_yaml_invalid": "dac.yaml zawiera błędy (grzałki z niezdefiniowanym DAC są zablokowane):\n{dac_errors}",
       "dac_type_not_defined": "Wybrany typ DAC nie jest zdefiniowany w dac.yaml.",
-      "dac_output_port_out_of_range": "DAC '{dac_name}' ma tylko {channels} wyjść – wybierz wyjście od 1 do {channels}."
+      "dac_output_port_out_of_range": "DAC {dac_name} ma tylko {channels} wyjść – wybierz wyjście od 1 do {channels}."
     },
     "abort": {
       "already_configured": "Urządzenie jest już skonfigurowane",
@@ -339,9 +339,9 @@
         "title": "Dostosowanie krzywej mocy wyjściowej",
         "description": "Ustaw parametry krzywej mocy wyjściowej",
         "data": {
-          "zero_power_point": "Punkt zerowej mocy [%]",
-          "maximum_power_point": "Punkt maksymalnej mocy [%]",
-          "gamma": "Gamma [%]"
+          "zero_power_point": "Punkt zerowej mocy (%)",
+          "maximum_power_point": "Punkt maksymalnej mocy (%)",
+          "gamma": "Gamma (%)"
         }
       },
       "solar_sensor_details": {
@@ -350,10 +350,10 @@
           "solar_sensor_entity": "Wybierz czujnik promieniowania słonecznego",
           "solar_sensor_unit": "Jednostka czujnika",
           "maximum_solar_radiation_value": "Maksymalna wartość promieniowania słonecznego",
-          "solar_sensor_attenuation": "Tłumienie mocy przez czujnik promieniowania słonecznego [%]",
-          "solar_sensor_ramp_up_power_step": "Krok zwiększania mocy [%]",
+          "solar_sensor_attenuation": "Tłumienie mocy przez czujnik promieniowania słonecznego (%)",
+          "solar_sensor_ramp_up_power_step": "Krok zwiększania mocy (%)",
           "solar_sensor_ramp_up_power_cycle": "Cykl zwiększania mocy [s]",
-          "solar_sensor_ramp_down_power_step": "Krok zmniejszania mocy [%]",
+          "solar_sensor_ramp_down_power_step": "Krok zmniejszania mocy (%)",
           "solar_sensor_ramp_down_power_cycle": "Cykl zmniejszania mocy [s]"
         }
       },
@@ -363,10 +363,10 @@
           "pv_power_entity": "Wybierz czujnik aktualnej mocy fotowoltaicznej",
           "pv_power_unit": "Jednostka czujnika",
           "pv_power_max_power": "Maksymalna moc fotowoltaiczna",
-          "pv_power_ratio": "Stosunek mocy PV do mocy wyjściowej [%]",
-          "pv_power_ramp_up_power_step": "Krok zwiększania mocy [%]",
+          "pv_power_ratio": "Stosunek mocy PV do mocy wyjściowej (%)",
+          "pv_power_ramp_up_power_step": "Krok zwiększania mocy (%)",
           "pv_power_ramp_up_power_cycle": "Cykl zwiększania mocy [s]",
-          "pv_power_ramp_down_power_step": "Krok zmniejszania mocy [%]",
+          "pv_power_ramp_down_power_step": "Krok zmniejszania mocy (%)",
           "pv_power_ramp_down_power_cycle": "Cykl zmniejszania mocy [s]"
         }
       },
@@ -378,9 +378,9 @@
           "power_grid_dead_zone_w": "Szerokość strefy nieczułości [W]",
           "power_grid_offset_w": "Offset [W]",
           "power_grid_offset_export_limit_w": "Offset dla limitu eksportu [W]",
-          "power_grid_ramp_up_power_step": "Krok zwiększania mocy [%]",
+          "power_grid_ramp_up_power_step": "Krok zwiększania mocy (%)",
           "power_grid_ramp_up_power_cycle": "Cykl zwiększania mocy [s]",
-          "power_grid_ramp_down_power_step": "Krok zmniejszania mocy [%]",
+          "power_grid_ramp_down_power_step": "Krok zmniejszania mocy (%)",
           "power_grid_ramp_down_power_cycle": "Cykl zmniejszania mocy [s]"
         }
       },
@@ -391,9 +391,9 @@
           "battery_power_unit": "Jednostka czujnika",
           "battery_power_dead_zone_w": "Szerokość strefy nieczułości [W]",
           "battery_power_offset_w": "Offset [W]",
-          "battery_power_ramp_up_power_step": "Krok zwiększania mocy [%]",
+          "battery_power_ramp_up_power_step": "Krok zwiększania mocy (%)",
           "battery_power_ramp_up_power_cycle": "Cykl zwiększania mocy [s]",
-          "battery_power_ramp_down_power_step": "Krok zmniejszania mocy [%]",
+          "battery_power_ramp_down_power_step": "Krok zmniejszania mocy (%)",
           "battery_power_ramp_down_power_cycle": "Cykl zmniejszania mocy [s]"
         }
       },
@@ -445,16 +445,16 @@
           "strategy_1_solar_sensor_entity": "Wybierz czujnik promieniowania słonecznego",
           "strategy_1_solar_sensor_unit": "Jednostka czujnika",
           "strategy_1_maximum_solar_radiation_value": "Maksymalna wartość promieniowania słonecznego",
-          "strategy_1_solar_sensor_attenuation": "Tłumienie mocy przez czujnik promieniowania słonecznego [%]"
+          "strategy_1_solar_sensor_attenuation": "Tłumienie mocy przez czujnik promieniowania słonecznego (%)"
         }
       },
       "strategy_1_settings_part_2": {
         "title": "STRATEGIA 1 – część 2",
         "data": {
-          "strategy_1_ramp_up_fast_power_step": "Szybki krok zwiększania mocy [%]",
-          "strategy_1_ramp_up_slow_power_step": "Wolny krok zwiększania mocy [%]",
-          "strategy_1_ramp_down_fast_power_step": "Szybki krok zmniejszania mocy [%]",
-          "strategy_1_ramp_down_slow_power_step": "Wolny krok zmniejszania mocy [%]",
+          "strategy_1_ramp_up_fast_power_step": "Szybki krok zwiększania mocy (%)",
+          "strategy_1_ramp_up_slow_power_step": "Wolny krok zwiększania mocy (%)",
+          "strategy_1_ramp_down_fast_power_step": "Szybki krok zmniejszania mocy (%)",
+          "strategy_1_ramp_down_slow_power_step": "Wolny krok zmniejszania mocy (%)",
           "strategy_1_power_grid_ramp_up_fast_threshold": "Próg zmiany mocy sieci dla szybkiego zwiększania [W]",
           "strategy_1_power_grid_ramp_down_fast_threshold": "Próg zmiany mocy sieci dla szybkiego zmniejszania [W]",
           "strategy_1_battery_ramp_up_fast_threshold": "Próg zmiany mocy baterii dla szybkiego zwiększania [W]",
@@ -483,7 +483,7 @@
           "strategy_2_solar_sensor_entity": "Encja czujnika promieniowania słonecznego",
           "strategy_2_solar_sensor_unit": "Jednostka czujnika",
           "strategy_2_maximum_solar_radiation_value": "Maksymalna wartość promieniowania słonecznego",
-          "strategy_2_solar_sensor_attenuation": "Tłumienie mocy czujnika słonecznego [%]"
+          "strategy_2_solar_sensor_attenuation": "Tłumienie mocy czujnika słonecznego (%)"
         }
       },
       "strategy_2_settings_part_2": {
@@ -493,10 +493,10 @@
           "strategy_2_power_grid_ramp_up_fast_threshold": "Próg mocy sieci dla szybkiego zwiększania [W]",
           "strategy_2_power_grid_ramp_down_fast_threshold": "Próg mocy sieci dla szybkiego zmniejszania [W]",
           "strategy_2_solar_sensor_ramp_down_fast_threshold": "Próg czujnika słonecznego dla szybkiego zmniejszania [W]",
-          "strategy_2_ramp_up_fast_power_step": "Szybki krok zwiększania mocy [%]",
-          "strategy_2_ramp_up_slow_power_step": "Wolny krok zwiększania mocy [%]",
-          "strategy_2_ramp_down_fast_power_step": "Szybki krok zmniejszania mocy [%]",
-          "strategy_2_ramp_down_slow_power_step": "Wolny krok zmniejszania mocy [%]"
+          "strategy_2_ramp_up_fast_power_step": "Szybki krok zwiększania mocy (%)",
+          "strategy_2_ramp_up_slow_power_step": "Wolny krok zwiększania mocy (%)",
+          "strategy_2_ramp_down_fast_power_step": "Szybki krok zmniejszania mocy (%)",
+          "strategy_2_ramp_down_slow_power_step": "Wolny krok zmniejszania mocy (%)"
         }
       }
     },
@@ -507,7 +507,7 @@
       "no_modbus_node_entries": "Nie znaleziono urządzeń węzła Modbus. Najpierw utwórz co najmniej jedno urządzenie węzła Modbus.",
       "dac_yaml_invalid": "dac.yaml zawiera błędy (grzałki z niezdefiniowanym DAC są zablokowane):\n{dac_errors}",
       "dac_type_not_defined": "Wybrany typ DAC nie jest zdefiniowany w dac.yaml.",
-      "dac_output_port_out_of_range": "DAC '{dac_name}' ma tylko {channels} wyjść – wybierz wyjście od 1 do {channels}."
+      "dac_output_port_out_of_range": "DAC {dac_name} ma tylko {channels} wyjść – wybierz wyjście od 1 do {channels}."
     },
     "abort": {
       "no_options_available": "Brak dostępnych opcji dla tego typu urządzenia."
@@ -565,32 +565,11 @@
         "2": "2"
       }
     },
-    "modbus_parity": {
-      "options": {
-        "N": "Brak",
-        "E": "Parzysta (Even)",
-        "O": "Nieparzysta (Odd)",
-        "M": "Mark"
-      }
-    },
-    "dac_output_type": {
-      "options": {
-        "0_10V": "0...10 V",
-        "0_20mA": "0...20 mA",
-        "4_20mA": "4...20 mA"
-      }
-    },
     "device_type": {
       "options": {
         "general": "Ogólne",
         "modbus_node": "Węzeł Modbus",
         "heating_coil": "Grzałka"
-      }
-    },
-    "sensor_unit": {
-      "options": {
-        "W": "W",
-        "kW": "kW"
       }
     },
     "power_control_strategy": {
@@ -614,7 +593,7 @@
         "name": "Kod błędu"
       },
       "output_power_percent": {
-        "name": "Moc wyjściowa [%]"
+        "name": "Moc wyjściowa (%)"
       },
       "output_power_kw": {
         "name": "Moc wyjściowa [kW]"

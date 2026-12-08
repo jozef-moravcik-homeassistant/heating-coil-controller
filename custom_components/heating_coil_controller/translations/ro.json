@@ -84,9 +84,9 @@
         "title": "Ajustarea curbei puterii de ieșire",
         "description": "Setați parametrii curbei puterii de ieșire",
         "data": {
-          "zero_power_point": "Punctul de putere zero [%]",
-          "maximum_power_point": "Punctul de putere maximă [%]",
-          "gamma": "Gamma [%]"
+          "zero_power_point": "Punctul de putere zero (%)",
+          "maximum_power_point": "Punctul de putere maximă (%)",
+          "gamma": "Gamma (%)"
         }
       },
       "solar_sensor_details": {
@@ -95,10 +95,10 @@
           "solar_sensor_entity": "Selectați senzorul de radiație solară",
           "solar_sensor_unit": "Unitatea senzorului",
           "maximum_solar_radiation_value": "Valoarea maximă a radiației solare",
-          "solar_sensor_attenuation": "Atenuarea puterii de către senzorul de radiație solară [%]",
-          "solar_sensor_ramp_up_power_step": "Pas de creștere a puterii [%]",
+          "solar_sensor_attenuation": "Atenuarea puterii de către senzorul de radiație solară (%)",
+          "solar_sensor_ramp_up_power_step": "Pas de creștere a puterii (%)",
           "solar_sensor_ramp_up_power_cycle": "Ciclu de creștere a puterii [s]",
-          "solar_sensor_ramp_down_power_step": "Pas de scădere a puterii [%]",
+          "solar_sensor_ramp_down_power_step": "Pas de scădere a puterii (%)",
           "solar_sensor_ramp_down_power_cycle": "Ciclu de scădere a puterii [s]"
         }
       },
@@ -108,10 +108,10 @@
           "pv_power_entity": "Selectați senzorul puterii fotovoltaice curente",
           "pv_power_unit": "Unitatea senzorului",
           "pv_power_max_power": "Puterea fotovoltaică maximă",
-          "pv_power_ratio": "Raportul puterii FV față de puterea de ieșire [%]",
-          "pv_power_ramp_up_power_step": "Pas de creștere a puterii [%]",
+          "pv_power_ratio": "Raportul puterii FV față de puterea de ieșire (%)",
+          "pv_power_ramp_up_power_step": "Pas de creștere a puterii (%)",
           "pv_power_ramp_up_power_cycle": "Ciclu de creștere a puterii [s]",
-          "pv_power_ramp_down_power_step": "Pas de scădere a puterii [%]",
+          "pv_power_ramp_down_power_step": "Pas de scădere a puterii (%)",
           "pv_power_ramp_down_power_cycle": "Ciclu de scădere a puterii [s]"
         }
       },
@@ -123,9 +123,9 @@
           "power_grid_dead_zone_w": "Lățimea zonei moarte [W]",
           "power_grid_offset_w": "Decalaj [W]",
           "power_grid_offset_export_limit_w": "Decalaj pentru limita de export [W]",
-          "power_grid_ramp_up_power_step": "Pas de creștere a puterii [%]",
+          "power_grid_ramp_up_power_step": "Pas de creștere a puterii (%)",
           "power_grid_ramp_up_power_cycle": "Ciclu de creștere a puterii [s]",
-          "power_grid_ramp_down_power_step": "Pas de scădere a puterii [%]",
+          "power_grid_ramp_down_power_step": "Pas de scădere a puterii (%)",
           "power_grid_ramp_down_power_cycle": "Ciclu de scădere a puterii [s]"
         }
       },
@@ -136,9 +136,9 @@
           "battery_power_unit": "Unitatea senzorului",
           "battery_power_dead_zone_w": "Lățimea zonei moarte [W]",
           "battery_power_offset_w": "Decalaj [W]",
-          "battery_power_ramp_up_power_step": "Pas de creștere a puterii [%]",
+          "battery_power_ramp_up_power_step": "Pas de creștere a puterii (%)",
           "battery_power_ramp_up_power_cycle": "Ciclu de creștere a puterii [s]",
-          "battery_power_ramp_down_power_step": "Pas de scădere a puterii [%]",
+          "battery_power_ramp_down_power_step": "Pas de scădere a puterii (%)",
           "battery_power_ramp_down_power_cycle": "Ciclu de scădere a puterii [s]"
         }
       },
@@ -190,16 +190,16 @@
           "strategy_1_solar_sensor_entity": "Selectați senzorul de radiație solară",
           "strategy_1_solar_sensor_unit": "Unitatea senzorului",
           "strategy_1_maximum_solar_radiation_value": "Valoarea maximă a radiației solare",
-          "strategy_1_solar_sensor_attenuation": "Atenuarea puterii de către senzorul de radiație solară [%]"
+          "strategy_1_solar_sensor_attenuation": "Atenuarea puterii de către senzorul de radiație solară (%)"
         }
       },
       "strategy_1_settings_part_2": {
         "title": "STRATEGIA 1 – partea 2",
         "data": {
-          "strategy_1_ramp_up_fast_power_step": "Pas rapid de creștere a puterii [%]",
-          "strategy_1_ramp_up_slow_power_step": "Pas lent de creștere a puterii [%]",
-          "strategy_1_ramp_down_fast_power_step": "Pas rapid de scădere a puterii [%]",
-          "strategy_1_ramp_down_slow_power_step": "Pas lent de scădere a puterii [%]",
+          "strategy_1_ramp_up_fast_power_step": "Pas rapid de creștere a puterii (%)",
+          "strategy_1_ramp_up_slow_power_step": "Pas lent de creștere a puterii (%)",
+          "strategy_1_ramp_down_fast_power_step": "Pas rapid de scădere a puterii (%)",
+          "strategy_1_ramp_down_slow_power_step": "Pas lent de scădere a puterii (%)",
           "strategy_1_power_grid_ramp_up_fast_threshold": "Pragul variației puterii rețelei pentru creștere rapidă [W]",
           "strategy_1_power_grid_ramp_down_fast_threshold": "Pragul variației puterii rețelei pentru scădere rapidă [W]",
           "strategy_1_battery_ramp_up_fast_threshold": "Pragul variației puterii bateriei pentru creștere rapidă [W]",
@@ -228,7 +228,7 @@
           "strategy_2_solar_sensor_entity": "Entitatea senzorului de radiație solară",
           "strategy_2_solar_sensor_unit": "Unitatea senzorului",
           "strategy_2_maximum_solar_radiation_value": "Valoarea maximă a radiației solare",
-          "strategy_2_solar_sensor_attenuation": "Atenuarea puterii senzorului solar [%]"
+          "strategy_2_solar_sensor_attenuation": "Atenuarea puterii senzorului solar (%)"
         }
       },
       "strategy_2_settings_part_2": {
@@ -238,10 +238,10 @@
           "strategy_2_power_grid_ramp_up_fast_threshold": "Pragul puterii rețelei pentru creștere rapidă [W]",
           "strategy_2_power_grid_ramp_down_fast_threshold": "Pragul puterii rețelei pentru scădere rapidă [W]",
           "strategy_2_solar_sensor_ramp_down_fast_threshold": "Pragul senzorului solar pentru scădere rapidă [W]",
-          "strategy_2_ramp_up_fast_power_step": "Pas rapid de creștere a puterii [%]",
-          "strategy_2_ramp_up_slow_power_step": "Pas lent de creștere a puterii [%]",
-          "strategy_2_ramp_down_fast_power_step": "Pas rapid de scădere a puterii [%]",
-          "strategy_2_ramp_down_slow_power_step": "Pas lent de scădere a puterii [%]"
+          "strategy_2_ramp_up_fast_power_step": "Pas rapid de creștere a puterii (%)",
+          "strategy_2_ramp_up_slow_power_step": "Pas lent de creștere a puterii (%)",
+          "strategy_2_ramp_down_fast_power_step": "Pas rapid de scădere a puterii (%)",
+          "strategy_2_ramp_down_slow_power_step": "Pas lent de scădere a puterii (%)"
         }
       }
     },
@@ -254,7 +254,7 @@
       "no_modbus_node_entries": "Nu au fost găsite dispozitive nod Modbus. Creați mai întâi cel puțin un dispozitiv nod Modbus.",
       "dac_yaml_invalid": "dac.yaml conține erori (rezistențele cu un DAC nedefinit sunt blocate):\n{dac_errors}",
       "dac_type_not_defined": "Tipul de DAC selectat nu este definit în dac.yaml.",
-      "dac_output_port_out_of_range": "DAC-ul '{dac_name}' are doar {channels} ieșiri – alegeți o ieșire de la 1 la {channels}."
+      "dac_output_port_out_of_range": "DAC-ul {dac_name} are doar {channels} ieșiri – alegeți o ieșire de la 1 la {channels}."
     },
     "abort": {
       "already_configured": "Dispozitivul este deja configurat",
@@ -339,9 +339,9 @@
         "title": "Ajustarea curbei puterii de ieșire",
         "description": "Setați parametrii curbei puterii de ieșire",
         "data": {
-          "zero_power_point": "Punctul de putere zero [%]",
-          "maximum_power_point": "Punctul de putere maximă [%]",
-          "gamma": "Gamma [%]"
+          "zero_power_point": "Punctul de putere zero (%)",
+          "maximum_power_point": "Punctul de putere maximă (%)",
+          "gamma": "Gamma (%)"
         }
       },
       "solar_sensor_details": {
@@ -350,10 +350,10 @@
           "solar_sensor_entity": "Selectați senzorul de radiație solară",
           "solar_sensor_unit": "Unitatea senzorului",
           "maximum_solar_radiation_value": "Valoarea maximă a radiației solare",
-          "solar_sensor_attenuation": "Atenuarea puterii de către senzorul de radiație solară [%]",
-          "solar_sensor_ramp_up_power_step": "Pas de creștere a puterii [%]",
+          "solar_sensor_attenuation": "Atenuarea puterii de către senzorul de radiație solară (%)",
+          "solar_sensor_ramp_up_power_step": "Pas de creștere a puterii (%)",
           "solar_sensor_ramp_up_power_cycle": "Ciclu de creștere a puterii [s]",
-          "solar_sensor_ramp_down_power_step": "Pas de scădere a puterii [%]",
+          "solar_sensor_ramp_down_power_step": "Pas de scădere a puterii (%)",
           "solar_sensor_ramp_down_power_cycle": "Ciclu de scădere a puterii [s]"
         }
       },
@@ -363,10 +363,10 @@
           "pv_power_entity": "Selectați senzorul puterii fotovoltaice curente",
           "pv_power_unit": "Unitatea senzorului",
           "pv_power_max_power": "Puterea fotovoltaică maximă",
-          "pv_power_ratio": "Raportul puterii FV față de puterea de ieșire [%]",
-          "pv_power_ramp_up_power_step": "Pas de creștere a puterii [%]",
+          "pv_power_ratio": "Raportul puterii FV față de puterea de ieșire (%)",
+          "pv_power_ramp_up_power_step": "Pas de creștere a puterii (%)",
           "pv_power_ramp_up_power_cycle": "Ciclu de creștere a puterii [s]",
-          "pv_power_ramp_down_power_step": "Pas de scădere a puterii [%]",
+          "pv_power_ramp_down_power_step": "Pas de scădere a puterii (%)",
           "pv_power_ramp_down_power_cycle": "Ciclu de scădere a puterii [s]"
         }
       },
@@ -378,9 +378,9 @@
           "power_grid_dead_zone_w": "Lățimea zonei moarte [W]",
           "power_grid_offset_w": "Decalaj [W]",
           "power_grid_offset_export_limit_w": "Decalaj pentru limita de export [W]",
-          "power_grid_ramp_up_power_step": "Pas de creștere a puterii [%]",
+          "power_grid_ramp_up_power_step": "Pas de creștere a puterii (%)",
           "power_grid_ramp_up_power_cycle": "Ciclu de creștere a puterii [s]",
-          "power_grid_ramp_down_power_step": "Pas de scădere a puterii [%]",
+          "power_grid_ramp_down_power_step": "Pas de scădere a puterii (%)",
           "power_grid_ramp_down_power_cycle": "Ciclu de scădere a puterii [s]"
         }
       },
@@ -391,9 +391,9 @@
           "battery_power_unit": "Unitatea senzorului",
           "battery_power_dead_zone_w": "Lățimea zonei moarte [W]",
           "battery_power_offset_w": "Decalaj [W]",
-          "battery_power_ramp_up_power_step": "Pas de creștere a puterii [%]",
+          "battery_power_ramp_up_power_step": "Pas de creștere a puterii (%)",
           "battery_power_ramp_up_power_cycle": "Ciclu de creștere a puterii [s]",
-          "battery_power_ramp_down_power_step": "Pas de scădere a puterii [%]",
+          "battery_power_ramp_down_power_step": "Pas de scădere a puterii (%)",
           "battery_power_ramp_down_power_cycle": "Ciclu de scădere a puterii [s]"
         }
       },
@@ -445,16 +445,16 @@
           "strategy_1_solar_sensor_entity": "Selectați senzorul de radiație solară",
           "strategy_1_solar_sensor_unit": "Unitatea senzorului",
           "strategy_1_maximum_solar_radiation_value": "Valoarea maximă a radiației solare",
-          "strategy_1_solar_sensor_attenuation": "Atenuarea puterii de către senzorul de radiație solară [%]"
+          "strategy_1_solar_sensor_attenuation": "Atenuarea puterii de către senzorul de radiație solară (%)"
         }
       },
       "strategy_1_settings_part_2": {
         "title": "STRATEGIA 1 – partea 2",
         "data": {
-          "strategy_1_ramp_up_fast_power_step": "Pas rapid de creștere a puterii [%]",
-          "strategy_1_ramp_up_slow_power_step": "Pas lent de creștere a puterii [%]",
-          "strategy_1_ramp_down_fast_power_step": "Pas rapid de scădere a puterii [%]",
-          "strategy_1_ramp_down_slow_power_step": "Pas lent de scădere a puterii [%]",
+          "strategy_1_ramp_up_fast_power_step": "Pas rapid de creștere a puterii (%)",
+          "strategy_1_ramp_up_slow_power_step": "Pas lent de creștere a puterii (%)",
+          "strategy_1_ramp_down_fast_power_step": "Pas rapid de scădere a puterii (%)",
+          "strategy_1_ramp_down_slow_power_step": "Pas lent de scădere a puterii (%)",
           "strategy_1_power_grid_ramp_up_fast_threshold": "Pragul variației puterii rețelei pentru creștere rapidă [W]",
           "strategy_1_power_grid_ramp_down_fast_threshold": "Pragul variației puterii rețelei pentru scădere rapidă [W]",
           "strategy_1_battery_ramp_up_fast_threshold": "Pragul variației puterii bateriei pentru creștere rapidă [W]",
@@ -483,7 +483,7 @@
           "strategy_2_solar_sensor_entity": "Entitatea senzorului de radiație solară",
           "strategy_2_solar_sensor_unit": "Unitatea senzorului",
           "strategy_2_maximum_solar_radiation_value": "Valoarea maximă a radiației solare",
-          "strategy_2_solar_sensor_attenuation": "Atenuarea puterii senzorului solar [%]"
+          "strategy_2_solar_sensor_attenuation": "Atenuarea puterii senzorului solar (%)"
         }
       },
       "strategy_2_settings_part_2": {
@@ -493,10 +493,10 @@
           "strategy_2_power_grid_ramp_up_fast_threshold": "Pragul puterii rețelei pentru creștere rapidă [W]",
           "strategy_2_power_grid_ramp_down_fast_threshold": "Pragul puterii rețelei pentru scădere rapidă [W]",
           "strategy_2_solar_sensor_ramp_down_fast_threshold": "Pragul senzorului solar pentru scădere rapidă [W]",
-          "strategy_2_ramp_up_fast_power_step": "Pas rapid de creștere a puterii [%]",
-          "strategy_2_ramp_up_slow_power_step": "Pas lent de creștere a puterii [%]",
-          "strategy_2_ramp_down_fast_power_step": "Pas rapid de scădere a puterii [%]",
-          "strategy_2_ramp_down_slow_power_step": "Pas lent de scădere a puterii [%]"
+          "strategy_2_ramp_up_fast_power_step": "Pas rapid de creștere a puterii (%)",
+          "strategy_2_ramp_up_slow_power_step": "Pas lent de creștere a puterii (%)",
+          "strategy_2_ramp_down_fast_power_step": "Pas rapid de scădere a puterii (%)",
+          "strategy_2_ramp_down_slow_power_step": "Pas lent de scădere a puterii (%)"
         }
       }
     },
@@ -507,7 +507,7 @@
       "no_modbus_node_entries": "Nu au fost găsite dispozitive nod Modbus. Creați mai întâi cel puțin un dispozitiv nod Modbus.",
       "dac_yaml_invalid": "dac.yaml conține erori (rezistențele cu un DAC nedefinit sunt blocate):\n{dac_errors}",
       "dac_type_not_defined": "Tipul de DAC selectat nu este definit în dac.yaml.",
-      "dac_output_port_out_of_range": "DAC-ul '{dac_name}' are doar {channels} ieșiri – alegeți o ieșire de la 1 la {channels}."
+      "dac_output_port_out_of_range": "DAC-ul {dac_name} are doar {channels} ieșiri – alegeți o ieșire de la 1 la {channels}."
     },
     "abort": {
       "no_options_available": "Nu există încă opțiuni disponibile pentru acest tip de dispozitiv."
@@ -565,32 +565,11 @@
         "2": "2"
       }
     },
-    "modbus_parity": {
-      "options": {
-        "N": "Niciuna",
-        "E": "Pară (Even)",
-        "O": "Impară (Odd)",
-        "M": "Mark"
-      }
-    },
-    "dac_output_type": {
-      "options": {
-        "0_10V": "0...10 V",
-        "0_20mA": "0...20 mA",
-        "4_20mA": "4...20 mA"
-      }
-    },
     "device_type": {
       "options": {
         "general": "General",
         "modbus_node": "Nod Modbus",
         "heating_coil": "Spirală de încălzire"
-      }
-    },
-    "sensor_unit": {
-      "options": {
-        "W": "W",
-        "kW": "kW"
       }
     },
     "power_control_strategy": {
@@ -614,7 +593,7 @@
         "name": "Cod de eroare"
       },
       "output_power_percent": {
-        "name": "Putere de ieșire [%]"
+        "name": "Putere de ieșire (%)"
       },
       "output_power_kw": {
         "name": "Putere de ieșire [kW]"

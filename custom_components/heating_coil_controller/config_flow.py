@@ -576,9 +576,8 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     CONF_MODBUS_PARITY,
                     default=str(self._data.get("usb_" + CONF_MODBUS_PARITY, DEFAULT_MODBUS_PARITY)),
                 ): SelectSelector(SelectSelectorConfig(
-                    options=MODBUS_PARITY_OPTIONS,
+                    options=MODBUS_PARITY_SELECTOR_OPTIONS,
                     mode=SelectSelectorMode.DROPDOWN,
-                    translation_key="modbus_parity",
                 )),
                 vol.Required(
                     CONF_MODBUS_DELAY,
@@ -962,7 +961,6 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 ): SelectSelector(SelectSelectorConfig(
                     options=SENSOR_UNIT_OPTIONS,
                     mode=SelectSelectorMode.DROPDOWN,
-                    translation_key="sensor_unit",
                 )),
                 vol.Required(
                     CONF_MAXIMUM_SOLAR_RADIATION_VALUE,
@@ -1013,7 +1011,6 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 ): SelectSelector(SelectSelectorConfig(
                     options=SENSOR_UNIT_OPTIONS,
                     mode=SelectSelectorMode.DROPDOWN,
-                    translation_key="sensor_unit",
                 )),
                 vol.Required(
                     CONF_PV_POWER_MAX_POWER,
@@ -1064,7 +1061,6 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 ): SelectSelector(SelectSelectorConfig(
                     options=SENSOR_UNIT_OPTIONS,
                     mode=SelectSelectorMode.DROPDOWN,
-                    translation_key="sensor_unit",
                 )),
                 vol.Required(
                     CONF_POWER_GRID_DEAD_ZONE_W,
@@ -1119,7 +1115,6 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 ): SelectSelector(SelectSelectorConfig(
                     options=SENSOR_UNIT_OPTIONS,
                     mode=SelectSelectorMode.DROPDOWN,
-                    translation_key="sensor_unit",
                 )),
                 vol.Required(
                     CONF_BATTERY_POWER_DEAD_ZONE_W,
@@ -1171,7 +1166,6 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 ): SelectSelector(SelectSelectorConfig(
                     options=SENSOR_UNIT_OPTIONS,
                     mode=SelectSelectorMode.DROPDOWN,
-                    translation_key="sensor_unit",
                 )),
                 vol.Required(
                     CONF_STRATEGY_1_POWER_GRID_DEAD_ZONE_W,
@@ -1215,7 +1209,6 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 ): SelectSelector(SelectSelectorConfig(
                     options=SENSOR_UNIT_OPTIONS,
                     mode=SelectSelectorMode.DROPDOWN,
-                    translation_key="sensor_unit",
                 )),
                 vol.Required(
                     CONF_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_W,
@@ -1249,7 +1242,6 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 ): SelectSelector(SelectSelectorConfig(
                     options=SENSOR_UNIT_OPTIONS,
                     mode=SelectSelectorMode.DROPDOWN,
-                    translation_key="sensor_unit",
                 )),
                 vol.Required(
                     CONF_STRATEGY_1_MAXIMUM_SOLAR_RADIATION_VALUE,
@@ -1337,7 +1329,6 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 ): SelectSelector(SelectSelectorConfig(
                     options=SENSOR_UNIT_OPTIONS,
                     mode=SelectSelectorMode.DROPDOWN,
-                    translation_key="sensor_unit",
                 )),
                 vol.Required(
                     CONF_STRATEGY_2_POWER_GRID_DEAD_ZONE_W,
@@ -1361,7 +1352,6 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 ): SelectSelector(SelectSelectorConfig(
                     options=SENSOR_UNIT_OPTIONS,
                     mode=SelectSelectorMode.DROPDOWN,
-                    translation_key="sensor_unit",
                 )),
                 vol.Required(
                     CONF_STRATEGY_2_MAXIMUM_SOLAR_RADIATION_VALUE,
@@ -1838,9 +1828,8 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlowWithRelo
                     CONF_MODBUS_PARITY,
                     default=_current(self.config_entry, "usb_" + CONF_MODBUS_PARITY, DEFAULT_MODBUS_PARITY),
                 ): SelectSelector(SelectSelectorConfig(
-                    options=MODBUS_PARITY_OPTIONS,
+                    options=MODBUS_PARITY_SELECTOR_OPTIONS,
                     mode=SelectSelectorMode.DROPDOWN,
-                    translation_key="modbus_parity",
                 )),
                 vol.Required(
                     CONF_MODBUS_DELAY,
@@ -2239,7 +2228,6 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlowWithRelo
                 ): SelectSelector(SelectSelectorConfig(
                     options=SENSOR_UNIT_OPTIONS,
                     mode=SelectSelectorMode.DROPDOWN,
-                    translation_key="sensor_unit",
                 )),
                 vol.Required(
                     CONF_MAXIMUM_SOLAR_RADIATION_VALUE,
@@ -2290,7 +2278,6 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlowWithRelo
                 ): SelectSelector(SelectSelectorConfig(
                     options=SENSOR_UNIT_OPTIONS,
                     mode=SelectSelectorMode.DROPDOWN,
-                    translation_key="sensor_unit",
                 )),
                 vol.Required(
                     CONF_PV_POWER_MAX_POWER,
@@ -2341,7 +2328,6 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlowWithRelo
                 ): SelectSelector(SelectSelectorConfig(
                     options=SENSOR_UNIT_OPTIONS,
                     mode=SelectSelectorMode.DROPDOWN,
-                    translation_key="sensor_unit",
                 )),
                 vol.Required(
                     CONF_POWER_GRID_DEAD_ZONE_W,
@@ -2396,7 +2382,6 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlowWithRelo
                 ): SelectSelector(SelectSelectorConfig(
                     options=SENSOR_UNIT_OPTIONS,
                     mode=SelectSelectorMode.DROPDOWN,
-                    translation_key="sensor_unit",
                 )),
                 vol.Required(
                     CONF_BATTERY_POWER_DEAD_ZONE_W,
@@ -2448,7 +2433,6 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlowWithRelo
                 ): SelectSelector(SelectSelectorConfig(
                     options=SENSOR_UNIT_OPTIONS,
                     mode=SelectSelectorMode.DROPDOWN,
-                    translation_key="sensor_unit",
                 )),
                 vol.Required(
                     CONF_STRATEGY_1_POWER_GRID_DEAD_ZONE_W,
@@ -2492,7 +2476,6 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlowWithRelo
                 ): SelectSelector(SelectSelectorConfig(
                     options=SENSOR_UNIT_OPTIONS,
                     mode=SelectSelectorMode.DROPDOWN,
-                    translation_key="sensor_unit",
                 )),
                 vol.Required(
                     CONF_STRATEGY_1_BATTERY_POWER_DEAD_ZONE_W,
@@ -2526,7 +2509,6 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlowWithRelo
                 ): SelectSelector(SelectSelectorConfig(
                     options=SENSOR_UNIT_OPTIONS,
                     mode=SelectSelectorMode.DROPDOWN,
-                    translation_key="sensor_unit",
                 )),
                 vol.Required(
                     CONF_STRATEGY_1_MAXIMUM_SOLAR_RADIATION_VALUE,
@@ -2614,7 +2596,6 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlowWithRelo
                 ): SelectSelector(SelectSelectorConfig(
                     options=SENSOR_UNIT_OPTIONS,
                     mode=SelectSelectorMode.DROPDOWN,
-                    translation_key="sensor_unit",
                 )),
                 vol.Required(
                     CONF_STRATEGY_2_POWER_GRID_DEAD_ZONE_W,
@@ -2638,7 +2619,6 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlowWithRelo
                 ): SelectSelector(SelectSelectorConfig(
                     options=SENSOR_UNIT_OPTIONS,
                     mode=SelectSelectorMode.DROPDOWN,
-                    translation_key="sensor_unit",
                 )),
                 vol.Required(
                     CONF_STRATEGY_2_MAXIMUM_SOLAR_RADIATION_VALUE,
