@@ -5,7 +5,8 @@
     "modbus"
   ],
   "categories": [
-    "climate.thermostats_heating"
+  "climate.water_heaters",
+  "energy.solar_batteries"
   ],
   "codeowners": [
     "@jozef-moravcik-homeassistant"
