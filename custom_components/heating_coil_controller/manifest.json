@@ -4,6 +4,9 @@
   "after_dependencies": [
     "modbus"
   ],
+  "categories": [
+    "climate.thermostats_heating"
+  ],
   "codeowners": [
     "@jozef-moravcik-homeassistant"
   ],
