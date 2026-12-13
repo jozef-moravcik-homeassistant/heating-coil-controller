@@ -32,6 +32,71 @@ from .helpers import (
 
 LOGGER = logging.getLogger(__name__)
 
+
+# ---------------------------------------------------------------------------
+# Linearizačná krivka výkonu (SSR s fázovým riadením + špirála)
+# ---------------------------------------------------------------------------
+# Namerané na reálnej špirále 7300 W pri Gamma = 0 a lineárnom DAC:
+#   nastavený výkon (%) → reálny výkon (W)
+# Nelinearita vzniká hlavne v SSR (orezávanie polvĺn na 3 fázach).
+# Krivka sa invertuje (monotónna kubická interpolácia PCHIP / Fritsch-Carlson),
+# takže pri Gamma = 0 je reálny výkon úmerný požadovanému výkonu
+# (odchýlka voči nameraným bodom < 0,1 %, bez korekcie až 8,3 %).
+_LIN_MEASURED_SET_PERCENT = (0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100)
+_LIN_MEASURED_REAL_POWER_W = (0, 350, 880, 1610, 2580, 3600, 4660, 5380, 6050, 6700, 7300)
+
+
+def _pchip_slopes(xs: tuple[float, ...], ys: tuple[float, ...]) -> tuple[float, ...]:
+    """Derivácie v uzloch pre monotónnu kubickú interpoláciu (Fritsch-Carlson)."""
+    n = len(xs)
+    h = [xs[i + 1] - xs[i] for i in range(n - 1)]
+    d = [(ys[i + 1] - ys[i]) / h[i] for i in range(n - 1)]
+    m = [0.0] * n
+    for i in range(1, n - 1):
+        if d[i - 1] * d[i] > 0:
+            w1 = 2 * h[i] + h[i - 1]
+            w2 = h[i] + 2 * h[i - 1]
+            m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i])
+
+    def _end(h0: float, h1: float, d0: float, d1: float) -> float:
+        mm = ((2 * h0 + h1) * d0 - h0 * d1) / (h0 + h1)
+        if mm * d0 <= 0:
+            return 0.0
+        if d0 * d1 <= 0 and abs(mm) > abs(3 * d0):
+            return 3 * d0
+        return mm
+
+    m[0] = _end(h[0], h[1], d[0], d[1])
+    m[-1] = _end(h[-1], h[-2], d[-1], d[-2])
+    return tuple(m)
+
+
+# Inverzná krivka: požadovaný podiel reálneho výkonu (0..1) → riadiaca hodnota (0..1)
+_LIN_REAL: tuple[float, ...] = tuple(p / _LIN_MEASURED_REAL_POWER_W[-1] for p in _LIN_MEASURED_REAL_POWER_W)
+_LIN_SET: tuple[float, ...] = tuple(s / 100.0 for s in _LIN_MEASURED_SET_PERCENT)
+_LIN_SLOPES: tuple[float, ...] = _pchip_slopes(_LIN_REAL, _LIN_SET)
+
+
+def linearize_power_fraction(fraction: float) -> float:
+    """Prevedie požadovaný podiel reálneho výkonu (0..1) na riadiacu hodnotu (0..1)
+    podľa nameranej krivky SSR + špirály (monotónna, 0 → 0, 1 → 1)."""
+    v = max(0.0, min(1.0, fraction))
+    xs, ys, ms = _LIN_REAL, _LIN_SET, _LIN_SLOPES
+    i = 0
+    while i < len(xs) - 2 and v > xs[i + 1]:
+        i += 1
+    h = xs[i + 1] - xs[i]
+    s = (v - xs[i]) / h
+    s2, s3 = s * s, s * s * s
+    out = (
+        (2 * s3 - 3 * s2 + 1) * ys[i]
+        + (s3 - 2 * s2 + s) * h * ms[i]
+        + (-2 * s3 + 3 * s2) * ys[i + 1]
+        + (s3 - s2) * h * ms[i + 1]
+    )
+    return max(0.0, min(1.0, out))
+
+
 class HeatingCoilControllerInstance:
 
     def __init__(self) -> None:
@@ -1719,7 +1784,8 @@ class HeatingCoilControllerInstance:
            Minimum power point (špirála je reálne vypnutá, nie na štartovacom výkone)
         2. Výkon 1 % … 100 % sa normalizuje na 0..1 (1 % → 0, 100 % → 1);
            výkon medzi 0 a 1 % (napr. po delení súčtového limitu) sa berie ako 1 %
-        3. Aplikácia gamma krivky
+        3. Gamma (jemné doladenie používateľom) a linearizácia podľa nameranej
+           krivky SSR + špirály → pri Gamma = 0 je reálny výkon úmerný požadovanému
         4. Mapovanie na výstupný rozsah [minimum_power_point .. maximum_power_point]
            (1 % = Minimum power point = štartovací výkon, 100 % = Maximum power point)
 
@@ -1741,15 +1807,17 @@ class HeatingCoilControllerInstance:
         # 2. Normalizácia 1..100 % na 0..1
         t = max(0.0, min(1.0, (effective_input - 1.0) / 99.0))
 
-        # 3. Gamma krivka
+        # 3a. Gamma – doladenie požadovaného výkonu (0 = bez zmeny).
+        #     Kladná gamma zvyšuje výkon v strede rozsahu: pri t = 0.5 je výsledok
+        #     0.5 × (1 + gamma/100); záporná ho znižuje. Body 0 a 1 sa nemenia.
         if gamma != 0 and t > 0.0:
-            # Cieľová hodnota stredového bodu (pri t=0.5)
             target_mid = 0.50 * (1.0 + gamma / 100.0)
             target_mid = max(0.01, min(0.99, target_mid))
             gamma_exp = math.log(target_mid) / math.log(0.5)
-            curved_t = t ** gamma_exp
-        else:
-            curved_t = t
+            t = t ** gamma_exp
+
+        # 3b. Linearizácia – inverzia nameranej krivky SSR + špirály
+        curved_t = linearize_power_fraction(t)
 
         # 4. Mapovanie na výstupný rozsah
         output = minimum_power_point + curved_t * (maximum_power_point - minimum_power_point)

@@ -28,7 +28,7 @@ The output of the heating coil is adjusted via an RS485 (Modbus) DAC converter p
 - ⚖️ **Total Power Limit** – Protects the electrical installation from overload. The combined output power of all heating coils is capped at a maximum value specified in the configuration; if this limit is exceeded, the output power of each individual coil is reduced proportionally.
 - 🌡️ **Thermal Safety Cut-off** – thermal protection against overheating, including a safety mechanism for cases where the temperature sensor fails. If the set temperature is exceeded, the heating coil is switched off.
 - 🌙 **"Daytime Only" Mode** – an option to restrict the operation of the heating coil to the period between sunrise and sunset. This feature serves primarily as a safeguard during manual power control; it prevents the user from activating the heating coil at night—when the output from the photovoltaic (PV) system is zero—thereby avoiding battery depletion or unnecessary costs incurred by purchasing electricity from the grid.
-- 📈 **Output Power Curve** – configuration of the zero point, maximum value, and gamma correction to linearize the power controller.
+- 📈 **Output Power Curve** – configuration of the minimum point, maximum value, built-in linearization of the SSR power controller and gamma fine tuning.
 - 🩺 ***Diagnostics** – monitoring of Modbus error codes and the ability to download diagnostic data.
 
 ---
@@ -694,9 +694,19 @@ Power controllers are rarely linear, and many of them do not start at 0 V / 4 mA
 |-----------|-----|
 | **Minimum power point (%)** | DAC value at 1 % power - the starting power. Set it to the point where the controller just starts to heat (e.g. 10 % if the controller does nothing below 1 V). It is **not** used at 0 % power - then the output is always 0. |
 | **Maximum power point (%)** | DAC value at 100 % power. Set it to the point where the controller reaches full power (e.g. 90 % if it is fully open at 9 V). |
-| **Gamma (%)** | Shape of the curve (−50 ... +50). `0` = linear. Positive values raise the middle of the curve (at 50 % power the output is `50 % × (1 + gamma / 100)` of the range), negative values lower it. Use it to compensate a non-linear controller. |
+| **Gamma (%)** | Fine tuning of the linearization (−50 ... +50). `0` = built-in linearization (see below). Positive values give more power in the middle of the range (at 50 % power the requested power is raised to `50 % × (1 + gamma / 100)` before linearization), negative values give less. Use it if your SSR or coil behaves differently from the measured one. |
 
-Example: Minimum = 10, Maximum = 90, Gamma = 0 → 0 % power = 0 V, 1 % = 1.0 V, 50 % ≈ 5.0 V, 100 % = 9.0 V (with a 0-10 V output).
+#### Built-in linearization
+
+An SSR power controller that cuts the half-waves (phase-angle control) is not linear: the real power rises slowly at the start, faster in the middle and slowly again near full power. The integration contains a correction curve measured on a real 7300 W coil (3-phase SSR, linear DAC):
+
+| Set (%) | 0 | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 100 |
+|---------|---|----|----|----|----|----|----|----|----|----|-----|
+| Real power (W) | 0 | 350 | 880 | 1610 | 2580 | 3600 | 4660 | 5380 | 6050 | 6700 | 7300 |
+
+The curve is inverted (monotone cubic interpolation), so with **Gamma = 0** the real power is proportional to the requested power: without the correction the error was up to 8.3 % of the full power, with it less than 0.1 % (at the measured points). If your hardware differs, adjust it with Gamma.
+
+Example: Minimum = 10, Maximum = 90 → 0 % power = 0 V, 1 % = 1.0 V, 100 % = 9.0 V (with a 0-10 V output); the values in between follow the linearization curve.
 
 - When the requested power is **0 %** (e.g. no surplus, Safety Fuse, night in day-only mode), when the coil is switched **OFF** and in the safe state, the output is set to the **minimum of the DAC range** (0 V / lowest current), regardless of the Minimum power point - the coil is really off.
 - A power between 0 and 1 % (e.g. a small share of the total power limit) is sent as the Minimum power point.
