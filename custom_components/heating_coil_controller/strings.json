@@ -86,7 +86,7 @@
         "data": {
           "minimum_power_point": "Minimum power point (%)",
           "maximum_power_point": "Maximum power point (%)",
-          "ssr_correction": "SSR correction (%)"
+          "ssr_correction": "Linearity correction (%)"
         }
       },
       "solar_sensor_details": {
@@ -341,7 +341,7 @@
         "data": {
           "minimum_power_point": "Minimum power point (%)",
           "maximum_power_point": "Maximum power point (%)",
-          "ssr_correction": "SSR correction (%)"
+          "ssr_correction": "Linearity correction (%)"
         }
       },
       "solar_sensor_details": {

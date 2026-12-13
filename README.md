@@ -28,7 +28,7 @@ The output of the heating coil is adjusted via an RS485 (Modbus) DAC converter p
 - ⚖️ **Total Power Limit** – Protects the electrical installation from overload. The combined output power of all heating coils is capped at a maximum value specified in the configuration; if this limit is exceeded, the output power of each individual coil is reduced proportionally.
 - 🌡️ **Thermal Safety Cut-off** – thermal protection against overheating, including a safety mechanism for cases where the temperature sensor fails. If the set temperature is exceeded, the heating coil is switched off.
 - 🌙 **"Daytime Only" Mode** – an option to restrict the operation of the heating coil to the period between sunrise and sunset. This feature serves primarily as a safeguard during manual power control; it prevents the user from activating the heating coil at night—when the output from the photovoltaic (PV) system is zero—thereby avoiding battery depletion or unnecessary costs incurred by purchasing electricity from the grid.
-- 📈 **Output Power Curve** – configuration of the minimum point, maximum value, linearization of the SSR power controller (phase-angle control) with SSR correction fine tuning.
+- 📈 **Output Power Curve** – configuration of the minimum point, maximum value, linearization of the SSR power controller (phase-angle control) with Linearity correction fine tuning.
 - 🩺 ***Diagnostics** – monitoring of Modbus error codes and the ability to download diagnostic data.
 
 ---
@@ -306,7 +306,7 @@ The configuration of a Heating Coil consists of several steps. Virtual coils ski
 |-----------|---------|-------------|
 | **Minimum power point (%)** | 0 | Analog output at 1 % power (starting power). At 0 % power the output is always 0. |
 | **Maximum power point (%)** | 100 | Analog output at 100 % power |
-| **SSR correction (%)** | 0 | Fine tuning of the SSR linearization (-100 ... +100) |
+| **Linearity correction (%)** | 0 | Fine tuning of the SSR linearization (-100 ... +100) |
 
 **4. Safety Fuse** *(physical coils only)* - see [Safety Fuse](#safety-fuse)
 
@@ -379,7 +379,7 @@ value = min_value + power (%) / 100 × (max_value − min_value)
 
 `min_value` can also be higher than `max_value` (a DAC with an inverted output).
 
-> ℹ️ The **Output Power Curve** of a Heating Coil (minimum point, maximum point, SSR correction) is applied first and works with 0-100 % of the DAC range. `min_value` and `max_value` only describe the DAC hardware.
+> ℹ️ The **Output Power Curve** of a Heating Coil (minimum point, maximum point, Linearity correction) is applied first and works with 0-100 % of the DAC range. `min_value` and `max_value` only describe the DAC hardware.
 
 ### Writing several outputs in one packet
 
@@ -694,7 +694,7 @@ Power controllers are rarely linear, and many of them do not start at 0 V / 4 mA
 |-----------|-----|
 | **Minimum power point (%)** | DAC value at 1 % power - the starting power. Set it to the point where the controller just starts to heat (e.g. 10 % if the controller does nothing below 1 V). It is **not** used at 0 % power - then the output is always 0. |
 | **Maximum power point (%)** | DAC value at 100 % power. Set it to the point where the controller reaches full power (e.g. 90 % if it is fully open at 9 V). |
-| **SSR correction (%)** | Fine tuning of the SSR linearization (−100 ... +100). `0` = linear for a typical heating coil with an SSR power controller (see below). Higher values = stronger correction, lower values = weaker correction. |
+| **Linearity correction (%)** | Fine tuning of the SSR linearization (−100 ... +100). `0` = linear for a typical heating coil with an SSR power controller (see below). Higher values = stronger correction, lower values = weaker correction. |
 
 #### SSR linearization
 
@@ -710,9 +710,9 @@ An SSR power controller with phase-angle control cuts the half-waves. With a res
 
 For the requested power `t` the integration finds the control value `s` for which `P(s) = t` (Newton's method), so the real power is linear to the requested power. `P(0) = 0`, `P(0.5) = 0.5` and `P(1) = 1` for any `a`, and the curve is always rising.
 
-The correction strength is `a = (35 + SSR correction) / 100`, limited to −1 … 1. The internal offset 35 is the value measured on typical coils (7.3 kW and 9 kW, 3-phase SSR), so **SSR correction = 0** already gives a linear output for them. If a coil needs a stronger correction, e.g. `a = 0.50`, set SSR correction = +15; for `a = 0.25` set −10. Values above +65 have no further effect.
+The correction strength is `a = (35 + Linearity correction) / 100`, limited to −1 … 1. The internal offset 35 is the value measured on typical coils (7.3 kW and 9 kW, 3-phase SSR), so **Linearity correction = 0** already gives a linear output for them. If a coil needs a stronger correction, e.g. `a = 0.50`, set Linearity correction = +15; for `a = 0.25` set −10. Values above +65 have no further effect.
 
-How to tune it: request 25 % power and measure the real power. If it is lower than 25 % of the nominal power, increase the SSR correction; if it is higher, decrease it.
+How to tune it: request 25 % power and measure the real power. If it is lower than 25 % of the nominal power, increase the Linearity correction; if it is higher, decrease it.
 
 Example: Minimum = 10, Maximum = 90 → 0 % power = 0 V, 1 % = 1.0 V, 100 % = 9.0 V (with a 0-10 V output); the values in between follow the SSR linearization.
 

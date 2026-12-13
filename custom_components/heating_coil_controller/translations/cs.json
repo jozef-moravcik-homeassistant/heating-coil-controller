@@ -86,7 +86,7 @@
         "data": {
           "minimum_power_point": "Bod minimálního výkonu (%)",
           "maximum_power_point": "Bod maximálního výkonu (%)",
-          "ssr_correction": "Korekce SSR (%)"
+          "ssr_correction": "Korekce linearity (%)"
         }
       },
       "solar_sensor_details": {
@@ -341,7 +341,7 @@
         "data": {
           "minimum_power_point": "Bod minimálního výkonu (%)",
           "maximum_power_point": "Bod maximálního výkonu (%)",
-          "ssr_correction": "Korekce SSR (%)"
+          "ssr_correction": "Korekce linearity (%)"
         }
       },
       "solar_sensor_details": {

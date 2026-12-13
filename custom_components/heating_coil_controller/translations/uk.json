@@ -86,7 +86,7 @@
         "data": {
           "minimum_power_point": "Точка мінімальної потужності (%)",
           "maximum_power_point": "Точка максимальної потужності (%)",
-          "ssr_correction": "Корекція SSR (%)"
+          "ssr_correction": "Корекція лінійності (%)"
         }
       },
       "solar_sensor_details": {
@@ -341,7 +341,7 @@
         "data": {
           "minimum_power_point": "Точка мінімальної потужності (%)",
           "maximum_power_point": "Точка максимальної потужності (%)",
-          "ssr_correction": "Корекція SSR (%)"
+          "ssr_correction": "Корекція лінійності (%)"
         }
       },
       "solar_sensor_details": {

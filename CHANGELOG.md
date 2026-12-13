@@ -10,7 +10,7 @@
 - **Zero power point** renamed to **Minimum power point (%)** – the stored value is taken over automatically after the update
 - At **0 % power** the DAC output is now always **0** (the coil is really off), regardless of the Minimum power point. Power 1 % = Minimum power point (starting power), 100 % = Maximum power point
 - Grid export status (STRATEGY 1 and 2) and battery charging enablement state (STRATEGY 1): a `sensor` or a `binary_sensor` can be selected (charging state also an `input_boolean`); the state `on`, `1` or `true` (any letter case) means ON
-- **Gamma** replaced by **SSR correction (%)** (−100 … +100, default 0): linearization of the SSR phase-angle control `P(s) = s − a·sin(2πs)/2π`, independent of the coil power. With 0 the output is already linear for a typical coil (internal offset measured on 7.3 kW and 9 kW coils); the parameter only fine-tunes it. The old Gamma value is not taken over (different meaning) – the SSR correction starts at 0
+- **Gamma** replaced by **Linearity correction (%)** (−100 … +100, default 0): linearization of the SSR phase-angle control `P(s) = s − a·sin(2πs)/2π`, independent of the coil power. With 0 the output is already linear for a typical coil (internal offset measured on 7.3 kW and 9 kW coils); the parameter only fine-tunes it. The old Gamma value is not taken over (different meaning) – the Linearity correction starts at 0
 - A coil held at 0 % by the Safety Fuse or by day-only mode at night no longer reserves part of the total power limit
 
 ### Fixed
