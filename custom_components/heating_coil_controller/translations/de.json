@@ -86,7 +86,7 @@
         "data": {
           "minimum_power_point": "Minimalleistungspunkt (%)",
           "maximum_power_point": "Maximalleistungspunkt (%)",
-          "gamma": "Gamma (%)"
+          "ssr_correction": "SSR-Korrektur (%)"
         }
       },
       "solar_sensor_details": {
@@ -341,7 +341,7 @@
         "data": {
           "minimum_power_point": "Minimalleistungspunkt (%)",
           "maximum_power_point": "Maximalleistungspunkt (%)",
-          "gamma": "Gamma (%)"
+          "ssr_correction": "SSR-Korrektur (%)"
         }
       },
       "solar_sensor_details": {

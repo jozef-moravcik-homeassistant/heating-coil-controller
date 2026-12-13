@@ -809,9 +809,9 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     default=self._data.get(CONF_MAXIMUM_POWER_POINT, DEFAULT_MAXIMUM_POWER_POINT),
                 ): NumberSelector(NumberSelectorConfig(min=MIN_POWER_POINT, max=MAX_POWER_POINT, step=1, mode=NumberSelectorMode.BOX)),
                 vol.Required(
-                    CONF_GAMMA,
-                    default=self._data.get(CONF_GAMMA, DEFAULT_GAMMA),
-                ): NumberSelector(NumberSelectorConfig(min=MIN_GAMMA, max=MAX_GAMMA, step=1, mode=NumberSelectorMode.BOX)),
+                    CONF_SSR_CORRECTION,
+                    default=self._data.get(CONF_SSR_CORRECTION, DEFAULT_SSR_CORRECTION),
+                ): NumberSelector(NumberSelectorConfig(min=MIN_SSR_CORRECTION, max=MAX_SSR_CORRECTION, step=1, mode=NumberSelectorMode.BOX)),
             }
         )
 
@@ -2062,9 +2062,9 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlowWithRelo
                     default=self._data.get(CONF_MAXIMUM_POWER_POINT, _current(self.config_entry, CONF_MAXIMUM_POWER_POINT, DEFAULT_MAXIMUM_POWER_POINT)),
                 ): NumberSelector(NumberSelectorConfig(min=MIN_POWER_POINT, max=MAX_POWER_POINT, step=1, mode=NumberSelectorMode.BOX)),
                 vol.Required(
-                    CONF_GAMMA,
-                    default=self._data.get(CONF_GAMMA, _current(self.config_entry, CONF_GAMMA, DEFAULT_GAMMA)),
-                ): NumberSelector(NumberSelectorConfig(min=MIN_GAMMA, max=MAX_GAMMA, step=1, mode=NumberSelectorMode.BOX)),
+                    CONF_SSR_CORRECTION,
+                    default=self._data.get(CONF_SSR_CORRECTION, _current(self.config_entry, CONF_SSR_CORRECTION, DEFAULT_SSR_CORRECTION)),
+                ): NumberSelector(NumberSelectorConfig(min=MIN_SSR_CORRECTION, max=MAX_SSR_CORRECTION, step=1, mode=NumberSelectorMode.BOX)),
             }
         )
 

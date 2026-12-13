@@ -254,16 +254,20 @@ MODBUS_ERROR_UNKNOWN        = 128   # bit7: neznáma chyba
 CONF_MINIMUM_POWER_POINT = "minimum_power_point"
 CONF_LEGACY_ZERO_POWER_POINT = "zero_power_point"   # pôvodný názov (do 1.0.1) – migruje sa pri štarte
 CONF_MAXIMUM_POWER_POINT = "maximum_power_point"
-CONF_GAMMA               = "gamma"
+CONF_SSR_CORRECTION      = "ssr_correction"
+CONF_LEGACY_GAMMA        = "gamma"          # nahradené SSR korekciou (do 1.0.2 gamma) – pri štarte sa odstráni
 
 DEFAULT_MINIMUM_POWER_POINT = 0
 DEFAULT_MAXIMUM_POWER_POINT = 100
-DEFAULT_GAMMA               = 0
+DEFAULT_SSR_CORRECTION      = 0
 
 MIN_POWER_POINT = 0
 MAX_POWER_POINT = 100
-MIN_GAMMA       = -50
-MAX_GAMMA       = 50
+MIN_SSR_CORRECTION = -100
+MAX_SSR_CORRECTION = 100
+# Interný offset SSR korekcie: skutočná sila korekcie fázového riadenia = SSR_CORRECTION_BASE + nastavená hodnota.
+# Pri nastavení 0 je výkon lineárny pre typickú špirálu so 3-fázovým SSR (namerané na 7,3 kW a 9 kW špirále).
+SSR_CORRECTION_BASE = 35
 
 ##############################################################################################################################
 # Basic settings – Heating coil power ########################################################################################

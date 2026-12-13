@@ -34,67 +34,51 @@ LOGGER = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------
-# Linearizačná krivka výkonu (SSR s fázovým riadením + špirála)
+# Linearizácia výkonu SSR s fázovým riadením
 # ---------------------------------------------------------------------------
-# Namerané na reálnej špirále 7300 W pri Gamma = 0 a lineárnom DAC:
-#   nastavený výkon (%) → reálny výkon (W)
-# Nelinearita vzniká hlavne v SSR (orezávanie polvĺn na 3 fázach).
-# Krivka sa invertuje (monotónna kubická interpolácia PCHIP / Fritsch-Carlson),
-# takže pri Gamma = 0 je reálny výkon úmerný požadovanému výkonu
-# (odchýlka voči nameraným bodom < 0,1 %, bez korekcie až 8,3 %).
-_LIN_MEASURED_SET_PERCENT = (0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100)
-_LIN_MEASURED_REAL_POWER_W = (0, 350, 880, 1610, 2580, 3600, 4660, 5380, 6050, 6700, 7300)
+# SSR orezáva polvlny; na odporovej záťaži je výkon úmerný ploche pod sin².
+# Model reálneho výkonu P pri riadiacej hodnote s (obe 0..1):
+#
+#     P(s) = s − a · sin(2πs) / (2π)
+#
+#   a = 0 → lineárny regulátor, a = 1 → ideálne fázové riadenie (lineárne v uhle).
+#   P(0)=0, P(0.5)=0.5, P(1)=1 pre ľubovoľné a; pre −1 ≤ a ≤ 1 je P monotónna
+#   (P'(s) = 1 − a·cos(2πs) ≥ 0). Nezávisí od výkonu špirály.
+#
+# Pre požadovaný výkon t sa hľadá s, pre ktoré P(s) = t (Newtonova metóda),
+# takže reálny výkon je lineárny voči požadovanému.
+# a = (SSR_CORRECTION_BASE + nastavená SSR korekcia) / 100, obmedzené na −1..1.
 
 
-def _pchip_slopes(xs: tuple[float, ...], ys: tuple[float, ...]) -> tuple[float, ...]:
-    """Derivácie v uzloch pre monotónnu kubickú interpoláciu (Fritsch-Carlson)."""
-    n = len(xs)
-    h = [xs[i + 1] - xs[i] for i in range(n - 1)]
-    d = [(ys[i + 1] - ys[i]) / h[i] for i in range(n - 1)]
-    m = [0.0] * n
-    for i in range(1, n - 1):
-        if d[i - 1] * d[i] > 0:
-            w1 = 2 * h[i] + h[i - 1]
-            w2 = h[i] + 2 * h[i - 1]
-            m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i])
-
-    def _end(h0: float, h1: float, d0: float, d1: float) -> float:
-        mm = ((2 * h0 + h1) * d0 - h0 * d1) / (h0 + h1)
-        if mm * d0 <= 0:
-            return 0.0
-        if d0 * d1 <= 0 and abs(mm) > abs(3 * d0):
-            return 3 * d0
-        return mm
-
-    m[0] = _end(h[0], h[1], d[0], d[1])
-    m[-1] = _end(h[-1], h[-2], d[-1], d[-2])
-    return tuple(m)
+def ssr_correction_strength(ssr_correction: float) -> float:
+    """Sila korekcie a (−1..1) z nastavenej SSR korekcie (%) vrátane interného offsetu."""
+    return max(-1.0, min(1.0, (SSR_CORRECTION_BASE + float(ssr_correction)) / 100.0))
 
 
-# Inverzná krivka: požadovaný podiel reálneho výkonu (0..1) → riadiaca hodnota (0..1)
-_LIN_REAL: tuple[float, ...] = tuple(p / _LIN_MEASURED_REAL_POWER_W[-1] for p in _LIN_MEASURED_REAL_POWER_W)
-_LIN_SET: tuple[float, ...] = tuple(s / 100.0 for s in _LIN_MEASURED_SET_PERCENT)
-_LIN_SLOPES: tuple[float, ...] = _pchip_slopes(_LIN_REAL, _LIN_SET)
-
-
-def linearize_power_fraction(fraction: float) -> float:
-    """Prevedie požadovaný podiel reálneho výkonu (0..1) na riadiacu hodnotu (0..1)
-    podľa nameranej krivky SSR + špirály (monotónna, 0 → 0, 1 → 1)."""
-    v = max(0.0, min(1.0, fraction))
-    xs, ys, ms = _LIN_REAL, _LIN_SET, _LIN_SLOPES
-    i = 0
-    while i < len(xs) - 2 and v > xs[i + 1]:
-        i += 1
-    h = xs[i + 1] - xs[i]
-    s = (v - xs[i]) / h
-    s2, s3 = s * s, s * s * s
-    out = (
-        (2 * s3 - 3 * s2 + 1) * ys[i]
-        + (s3 - 2 * s2 + s) * h * ms[i]
-        + (-2 * s3 + 3 * s2) * ys[i + 1]
-        + (s3 - s2) * h * ms[i + 1]
-    )
-    return max(0.0, min(1.0, out))
+def linearize_power_fraction(fraction: float, strength: float) -> float:
+    """Riadiaca hodnota s (0..1), pri ktorej je reálny výkon P(s) = fraction."""
+    t = max(0.0, min(1.0, fraction))
+    a = max(-1.0, min(1.0, strength))
+    if a == 0.0 or t in (0.0, 1.0):
+        return t
+    two_pi = 2.0 * math.pi
+    lo, hi = 0.0, 1.0
+    s = t
+    for _ in range(30):
+        f = s - a * math.sin(two_pi * s) / two_pi - t
+        if abs(f) < 1e-9:
+            break
+        # udržiavanie intervalu (P je rastúca) – záloha pre Newtona pri a ≈ ±1
+        if f > 0.0:
+            hi = s
+        else:
+            lo = s
+        df = 1.0 - a * math.cos(two_pi * s)
+        s_new = s - f / df if df > 1e-6 else (lo + hi) / 2.0
+        if not lo < s_new < hi:
+            s_new = (lo + hi) / 2.0
+        s = s_new
+    return max(0.0, min(1.0, s))
 
 
 class HeatingCoilControllerInstance:
@@ -241,7 +225,7 @@ class HeatingCoilControllerInstance:
         dac_output_type: str = DEFAULT_DAC_OUTPUT_TYPE                 # Typ analógového výstupu
         minimum_power_point: int = DEFAULT_MINIMUM_POWER_POINT         # Bod minimálneho (štartovacieho) výkonu pri 1 % [%]
         maximum_power_point: int = DEFAULT_MAXIMUM_POWER_POINT         # Bod maximálneho výkonu [%]
-        gamma: int = DEFAULT_GAMMA                                   # Gamma [%]
+        ssr_correction: int = DEFAULT_SSR_CORRECTION                   # SSR korekcia [%] (0 = typická špirála)
         heating_coil_power: float = DEFAULT_HEATING_COIL_POWER         # Výkon špirály [kW]
         heating_coil_total_power: float = DEFAULT_HEATING_COIL_TOTAL_POWER  # Súčtový limit výkonu [kW] – zdieľaný
         # Power control strategy
@@ -1074,13 +1058,13 @@ class HeatingCoilControllerInstance:
                 enable=self.enable,
                 minimum_power_point=self.settings.minimum_power_point,
                 maximum_power_point=self.settings.maximum_power_point,
-                gamma=self.settings.gamma,
+                ssr_correction=self.settings.ssr_correction,
             )
             LOGGER.debug(
-                "Power curve: enable=%s, output_power=%.1f, min=%d, max=%d, gamma=%d → DAC=%.2f",
+                "Power curve: enable=%s, output_power=%.1f, min=%d, max=%d, ssr_corr=%d → DAC=%.2f",
                 self.enable, output_power,
                 self.settings.minimum_power_point, self.settings.maximum_power_point,
-                self.settings.gamma, dac_value,
+                self.settings.ssr_correction, dac_value,
             )
             # Hodnota pre DAC sa len zaradí – odošle ju top-level cyklus v _commit_dac_writes
             # (najprv zníženia, potom zvýšenia = ochrana proti prekročeniu súčtového limitu)
@@ -1328,7 +1312,7 @@ class HeatingCoilControllerInstance:
                     enable=self.enable,
                     minimum_power_point=self.settings.minimum_power_point,
                     maximum_power_point=self.settings.maximum_power_point,
-                    gamma=self.settings.gamma,
+                    ssr_correction=self.settings.ssr_correction,
                 )
                 await self._send_dac_value(dac_value)
 
@@ -1775,7 +1759,7 @@ class HeatingCoilControllerInstance:
         enable: bool,
         minimum_power_point: int,
         maximum_power_point: int,
-        gamma: int,
+        ssr_correction: int,
     ) -> float:
         """Vypočíta hodnotu DAC výstupu na základe power curve nastavení.
 
@@ -1784,8 +1768,8 @@ class HeatingCoilControllerInstance:
            Minimum power point (špirála je reálne vypnutá, nie na štartovacom výkone)
         2. Výkon 1 % … 100 % sa normalizuje na 0..1 (1 % → 0, 100 % → 1);
            výkon medzi 0 a 1 % (napr. po delení súčtového limitu) sa berie ako 1 %
-        3. Gamma (jemné doladenie používateľom) a linearizácia podľa nameranej
-           krivky SSR + špirály → pri Gamma = 0 je reálny výkon úmerný požadovanému
+        3. Linearizácia SSR s fázovým riadením (inverzia P(s) = s − a·sin(2πs)/2π);
+           pri SSR korekcii 0 je reálny výkon lineárny pre typickú špirálu
         4. Mapovanie na výstupný rozsah [minimum_power_point .. maximum_power_point]
            (1 % = Minimum power point = štartovací výkon, 100 % = Maximum power point)
 
@@ -1794,7 +1778,8 @@ class HeatingCoilControllerInstance:
             enable: stav entity Enable (True/False)
             minimum_power_point: konfig. parameter – DAC hodnota pri 1 % výkonu
             maximum_power_point: konfig. parameter – DAC hodnota pri 100 % výkonu
-            gamma: konfig. parameter -50..+50 – tvar krivky
+            ssr_correction: konfig. parameter -100..+100 – doladenie linearizácie SSR
+                (0 = typická špirála, + = silnejšia korekcia, − = slabšia)
 
         Returns:
             DAC výstupná hodnota (0-100 %)
@@ -1807,17 +1792,8 @@ class HeatingCoilControllerInstance:
         # 2. Normalizácia 1..100 % na 0..1
         t = max(0.0, min(1.0, (effective_input - 1.0) / 99.0))
 
-        # 3a. Gamma – doladenie požadovaného výkonu (0 = bez zmeny).
-        #     Kladná gamma zvyšuje výkon v strede rozsahu: pri t = 0.5 je výsledok
-        #     0.5 × (1 + gamma/100); záporná ho znižuje. Body 0 a 1 sa nemenia.
-        if gamma != 0 and t > 0.0:
-            target_mid = 0.50 * (1.0 + gamma / 100.0)
-            target_mid = max(0.01, min(0.99, target_mid))
-            gamma_exp = math.log(target_mid) / math.log(0.5)
-            t = t ** gamma_exp
-
-        # 3b. Linearizácia – inverzia nameranej krivky SSR + špirály
-        curved_t = linearize_power_fraction(t)
+        # 3. Linearizácia SSR
+        curved_t = linearize_power_fraction(t, ssr_correction_strength(ssr_correction))
 
         # 4. Mapovanie na výstupný rozsah
         output = minimum_power_point + curved_t * (maximum_power_point - minimum_power_point)

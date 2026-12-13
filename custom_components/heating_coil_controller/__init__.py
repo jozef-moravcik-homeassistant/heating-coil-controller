@@ -108,6 +108,11 @@ _RENAMED_CONFIG_KEYS = {
     CONF_LEGACY_ZERO_POWER_POINT: CONF_MINIMUM_POWER_POINT,   # "Zero power point" → "Minimum power point"
 }
 
+# Odstránené kľúče – hodnota sa nepreberá (iný význam), použije sa predvolená hodnota nového parametra
+_REMOVED_CONFIG_KEYS = (
+    CONF_LEGACY_GAMMA,   # "Gamma" nahradená parametrom "SSR correction"
+)
+
 
 def _async_migrate_renamed_keys(hass: HomeAssistant, entry: HeatingCoilConfigEntry) -> None:
     """Prepíše premenované kľúče v data aj options config entry (hodnota sa zachová)."""
@@ -119,6 +124,11 @@ def _async_migrate_renamed_keys(hass: HomeAssistant, entry: HeatingCoilConfigEnt
             if old_key in store:
                 value = store.pop(old_key)
                 store.setdefault(new_key, value)
+                changed = True
+    for old_key in _REMOVED_CONFIG_KEYS:
+        for store in (data, options):
+            if old_key in store:
+                store.pop(old_key)
                 changed = True
     if changed:
         LOGGER.info("%s: renamed configuration keys migrated (%s)", entry.title, ", ".join(_RENAMED_CONFIG_KEYS))
@@ -271,7 +281,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HeatingCoilConfigEntry) 
     dac_output_type             = _get(CONF_DAC_OUTPUT_TYPE, DEFAULT_DAC_OUTPUT_TYPE)
     minimum_power_point            = int(_get(CONF_MINIMUM_POWER_POINT, DEFAULT_MINIMUM_POWER_POINT))
     maximum_power_point         = int(_get(CONF_MAXIMUM_POWER_POINT, DEFAULT_MAXIMUM_POWER_POINT))
-    gamma                        = int(_get(CONF_GAMMA, DEFAULT_GAMMA))
+    ssr_correction                        = int(_get(CONF_SSR_CORRECTION, DEFAULT_SSR_CORRECTION))
     # Power control strategy
     power_control_strategy       = _get(CONF_POWER_CONTROL_STRATEGY, DEFAULT_POWER_CONTROL_STRATEGY)
     # Master heating coil
@@ -420,7 +430,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HeatingCoilConfigEntry) 
     instance.settings.dac_output_type              = dac_output_type
     instance.settings.minimum_power_point             = minimum_power_point
     instance.settings.maximum_power_point          = maximum_power_point
-    instance.settings.gamma                         = gamma
+    instance.settings.ssr_correction                         = ssr_correction
     # Power control strategy
     instance.settings.power_control_strategy        = power_control_strategy
     # Master heating coil
@@ -557,7 +567,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HeatingCoilConfigEntry) 
         CONF_DAC_OUTPUT_TYPE:           dac_output_type,
         CONF_MINIMUM_POWER_POINT:          minimum_power_point,
         CONF_MAXIMUM_POWER_POINT:       maximum_power_point,
-        CONF_GAMMA:                     gamma,
+        CONF_SSR_CORRECTION:                     ssr_correction,
         # Power control strategy
         CONF_POWER_CONTROL_STRATEGY:    power_control_strategy,
         # Master heating coil
