@@ -84,7 +84,7 @@
         "title": "Adjusting the output power curve",
         "description": "Set the output power curve parameters",
         "data": {
-          "zero_power_point": "Zero power point (%)",
+          "minimum_power_point": "Minimum power point (%)",
           "maximum_power_point": "Maximum power point (%)",
           "gamma": "Gamma (%)"
         }
@@ -250,7 +250,7 @@
       "unknown": "Unexpected error",
       "no_modbus_nodes": "No Modbus nodes found in the system. Please define at least one Modbus hub first.",
       "no_serial_ports": "No free serial ports found. All ports may already be in use.",
-      "zero_power_point_too_high": "Zero power point must be less than Maximum power point.",
+      "minimum_power_point_too_high": "Minimum power point must be less than Maximum power point.",
       "no_modbus_node_entries": "No Modbus Node devices found. Please create at least one Modbus Node device first.",
       "dac_yaml_invalid": "dac.yaml contains errors (heating coils using an undefined DAC are blocked):\n{dac_errors}",
       "dac_type_not_defined": "The selected DAC type is not defined in dac.yaml.",
@@ -339,7 +339,7 @@
         "title": "Adjusting the output power curve",
         "description": "Set the output power curve parameters",
         "data": {
-          "zero_power_point": "Zero power point (%)",
+          "minimum_power_point": "Minimum power point (%)",
           "maximum_power_point": "Maximum power point (%)",
           "gamma": "Gamma (%)"
         }
@@ -503,7 +503,7 @@
     "error": {
       "no_modbus_nodes": "No Modbus nodes found in the system. Please define at least one Modbus hub first.",
       "no_serial_ports": "No free serial ports found. All ports may already be in use.",
-      "zero_power_point_too_high": "Zero power point must be less than Maximum power point.",
+      "minimum_power_point_too_high": "Minimum power point must be less than Maximum power point.",
       "no_modbus_node_entries": "No Modbus Node devices found. Please create at least one Modbus Node device first.",
       "dac_yaml_invalid": "dac.yaml contains errors (heating coils using an undefined DAC are blocked):\n{dac_errors}",
       "dac_type_not_defined": "The selected DAC type is not defined in dac.yaml.",

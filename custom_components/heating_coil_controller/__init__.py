@@ -103,8 +103,31 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     return True
 
 
+# Premenované konfiguračné kľúče: starý názov → nový názov
+_RENAMED_CONFIG_KEYS = {
+    CONF_LEGACY_ZERO_POWER_POINT: CONF_MINIMUM_POWER_POINT,   # "Zero power point" → "Minimum power point"
+}
+
+
+def _async_migrate_renamed_keys(hass: HomeAssistant, entry: HeatingCoilConfigEntry) -> None:
+    """Prepíše premenované kľúče v data aj options config entry (hodnota sa zachová)."""
+    data = dict(entry.data)
+    options = dict(entry.options)
+    changed = False
+    for old_key, new_key in _RENAMED_CONFIG_KEYS.items():
+        for store in (data, options):
+            if old_key in store:
+                value = store.pop(old_key)
+                store.setdefault(new_key, value)
+                changed = True
+    if changed:
+        LOGGER.info("%s: renamed configuration keys migrated (%s)", entry.title, ", ".join(_RENAMED_CONFIG_KEYS))
+        hass.config_entries.async_update_entry(entry, data=data, options=options)
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: HeatingCoilConfigEntry) -> bool:
     """Set up Heating Coil Controller from a config entry."""
+    _async_migrate_renamed_keys(hass, entry)
     
     # -----------------------------------------------------------------------
     # Zistenie typu zariadenia
@@ -246,7 +269,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HeatingCoilConfigEntry) 
     modbus_device_id            = int(_get(CONF_MODBUS_DEVICE_ID, DEFAULT_MODBUS_DEVICE_ID))
     dac_output_port_id          = int(_get(CONF_DAC_OUTPUT_PORT_ID, DEFAULT_DAC_OUTPUT_PORT_ID))
     dac_output_type             = _get(CONF_DAC_OUTPUT_TYPE, DEFAULT_DAC_OUTPUT_TYPE)
-    zero_power_point            = int(_get(CONF_ZERO_POWER_POINT, DEFAULT_ZERO_POWER_POINT))
+    minimum_power_point            = int(_get(CONF_MINIMUM_POWER_POINT, DEFAULT_MINIMUM_POWER_POINT))
     maximum_power_point         = int(_get(CONF_MAXIMUM_POWER_POINT, DEFAULT_MAXIMUM_POWER_POINT))
     gamma                        = int(_get(CONF_GAMMA, DEFAULT_GAMMA))
     # Power control strategy
@@ -395,7 +418,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HeatingCoilConfigEntry) 
     instance.settings.modbus_device_id             = modbus_device_id
     instance.settings.dac_output_port_id           = dac_output_port_id
     instance.settings.dac_output_type              = dac_output_type
-    instance.settings.zero_power_point             = zero_power_point
+    instance.settings.minimum_power_point             = minimum_power_point
     instance.settings.maximum_power_point          = maximum_power_point
     instance.settings.gamma                         = gamma
     # Power control strategy
@@ -532,7 +555,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HeatingCoilConfigEntry) 
         CONF_DAC_OUTPUT_PORT_ID:        dac_output_port_id,
         CONF_MODBUS_NODE_ENTRY_ID:      modbus_node_entry_id,
         CONF_DAC_OUTPUT_TYPE:           dac_output_type,
-        CONF_ZERO_POWER_POINT:          zero_power_point,
+        CONF_MINIMUM_POWER_POINT:          minimum_power_point,
         CONF_MAXIMUM_POWER_POINT:       maximum_power_point,
         CONF_GAMMA:                     gamma,
         # Power control strategy

@@ -12,7 +12,7 @@ import re as _re
 from homeassistant.const import STATE_ON, STATE_OFF, STATE_UNKNOWN, STATE_UNAVAILABLE, STATE_OK, STATE_PROBLEM
 
 DOMAIN = "heating_coil_controller"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 MANUFACTURER = "Jozef Moravcik"
 MODEL = "Heating Coil"
 NAME = "Heating Coil Controller"
@@ -251,11 +251,12 @@ MODBUS_ERROR_UNKNOWN        = 128   # bit7: neznáma chyba
 ##############################################################################################################################
 # Output power curve configuration ###########################################################################################
 ##############################################################################################################################
-CONF_ZERO_POWER_POINT    = "zero_power_point"
+CONF_MINIMUM_POWER_POINT = "minimum_power_point"
+CONF_LEGACY_ZERO_POWER_POINT = "zero_power_point"   # pôvodný názov (do 1.0.1) – migruje sa pri štarte
 CONF_MAXIMUM_POWER_POINT = "maximum_power_point"
 CONF_GAMMA               = "gamma"
 
-DEFAULT_ZERO_POWER_POINT    = 0
+DEFAULT_MINIMUM_POWER_POINT = 0
 DEFAULT_MAXIMUM_POWER_POINT = 100
 DEFAULT_GAMMA               = 0
 

@@ -174,7 +174,7 @@ class HeatingCoilControllerInstance:
         modbus_device_id: int = DEFAULT_MODBUS_DEVICE_ID              # Modbus Device ID (1-254)
         dac_output_port_id: int = DEFAULT_DAC_OUTPUT_PORT_ID           # ID portu analógového výstupu (1-32)
         dac_output_type: str = DEFAULT_DAC_OUTPUT_TYPE                 # Typ analógového výstupu
-        zero_power_point: int = DEFAULT_ZERO_POWER_POINT               # Bod nulového výkonu [%]
+        minimum_power_point: int = DEFAULT_MINIMUM_POWER_POINT         # Bod minimálneho (štartovacieho) výkonu pri 1 % [%]
         maximum_power_point: int = DEFAULT_MAXIMUM_POWER_POINT         # Bod maximálneho výkonu [%]
         gamma: int = DEFAULT_GAMMA                                   # Gamma [%]
         heating_coil_power: float = DEFAULT_HEATING_COIL_POWER         # Výkon špirály [kW]
@@ -1007,14 +1007,14 @@ class HeatingCoilControllerInstance:
             dac_value = self.calculate_dac_output(
                 power=output_power,
                 enable=self.enable,
-                zero_power_point=self.settings.zero_power_point,
+                minimum_power_point=self.settings.minimum_power_point,
                 maximum_power_point=self.settings.maximum_power_point,
                 gamma=self.settings.gamma,
             )
             LOGGER.debug(
-                "Power curve: enable=%s, output_power=%.1f, zero=%d, max=%d, gamma=%d → DAC=%.2f",
+                "Power curve: enable=%s, output_power=%.1f, min=%d, max=%d, gamma=%d → DAC=%.2f",
                 self.enable, output_power,
-                self.settings.zero_power_point, self.settings.maximum_power_point,
+                self.settings.minimum_power_point, self.settings.maximum_power_point,
                 self.settings.gamma, dac_value,
             )
             # Hodnota pre DAC sa len zaradí – odošle ju top-level cyklus v _commit_dac_writes
@@ -1261,7 +1261,7 @@ class HeatingCoilControllerInstance:
                 dac_value = self.calculate_dac_output(
                     power=output_power,
                     enable=self.enable,
-                    zero_power_point=self.settings.zero_power_point,
+                    minimum_power_point=self.settings.minimum_power_point,
                     maximum_power_point=self.settings.maximum_power_point,
                     gamma=self.settings.gamma,
                 )
@@ -1708,33 +1708,38 @@ class HeatingCoilControllerInstance:
     def calculate_dac_output(
         power: float,
         enable: bool,
-        zero_power_point: int,
+        minimum_power_point: int,
         maximum_power_point: int,
         gamma: int,
     ) -> float:
         """Vypočíta hodnotu DAC výstupu na základe power curve nastavení.
 
         Tok signálu:
-        1. Switch ``enable`` gatuje vstup – ak je OFF, effective_input = 0
-        2. Normalizácia vstupu na rozsah 0..1
+        1. Výkon 0 % (alebo vypnutá špirála) → DAC = 0 VŽDY, bez ohľadu na
+           Minimum power point (špirála je reálne vypnutá, nie na štartovacom výkone)
+        2. Výkon 1 % … 100 % sa normalizuje na 0..1 (1 % → 0, 100 % → 1);
+           výkon medzi 0 a 1 % (napr. po delení súčtového limitu) sa berie ako 1 %
         3. Aplikácia gamma krivky
-        4. Mapovanie na výstupný rozsah [zero_power_point .. maximum_power_point]
+        4. Mapovanie na výstupný rozsah [minimum_power_point .. maximum_power_point]
+           (1 % = Minimum power point = štartovací výkon, 100 % = Maximum power point)
 
         Args:
             power: výstupný výkon z calculate_output_power (0-100 %)
             enable: stav entity Enable (True/False)
-            zero_power_point: konfig. parameter – DAC hodnota pri 0 % výkonu
+            minimum_power_point: konfig. parameter – DAC hodnota pri 1 % výkonu
             maximum_power_point: konfig. parameter – DAC hodnota pri 100 % výkonu
             gamma: konfig. parameter -50..+50 – tvar krivky
 
         Returns:
             DAC výstupná hodnota (0-100 %)
         """
-        # 1. Switch gatuje vstup
+        # 1. Vypnutá špirála alebo nulový výkon → DAC 0
         effective_input = float(power) if enable else 0.0
+        if not math.isfinite(effective_input) or effective_input <= 0.0:
+            return 0.0
 
-        # 2. Normalizácia na 0..1
-        t = max(0.0, min(1.0, effective_input / 100.0))
+        # 2. Normalizácia 1..100 % na 0..1
+        t = max(0.0, min(1.0, (effective_input - 1.0) / 99.0))
 
         # 3. Gamma krivka
         if gamma != 0 and t > 0.0:
@@ -1747,7 +1752,7 @@ class HeatingCoilControllerInstance:
             curved_t = t
 
         # 4. Mapovanie na výstupný rozsah
-        output = zero_power_point + curved_t * (maximum_power_point - zero_power_point)
+        output = minimum_power_point + curved_t * (maximum_power_point - minimum_power_point)
         return round(output, 2)
 
     def get_total_power_limit(self) -> float:

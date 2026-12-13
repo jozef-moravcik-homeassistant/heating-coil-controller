@@ -790,10 +790,10 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         errors = {}
 
         if user_input is not None:
-            zero = int(user_input[CONF_ZERO_POWER_POINT])
+            minimum = int(user_input[CONF_MINIMUM_POWER_POINT])
             maximum = int(user_input[CONF_MAXIMUM_POWER_POINT])
-            if zero >= maximum:
-                errors["base"] = "zero_power_point_too_high"
+            if minimum >= maximum:
+                errors["base"] = "minimum_power_point_too_high"
             else:
                 self._data.update(user_input)
                 return await self.async_step_thermal_protection()
@@ -801,8 +801,8 @@ class HeatingCoilControllerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         data_schema = vol.Schema(
             {
                 vol.Required(
-                    CONF_ZERO_POWER_POINT,
-                    default=self._data.get(CONF_ZERO_POWER_POINT, DEFAULT_ZERO_POWER_POINT),
+                    CONF_MINIMUM_POWER_POINT,
+                    default=self._data.get(CONF_MINIMUM_POWER_POINT, DEFAULT_MINIMUM_POWER_POINT),
                 ): NumberSelector(NumberSelectorConfig(min=MIN_POWER_POINT, max=MAX_POWER_POINT, step=1, mode=NumberSelectorMode.BOX)),
                 vol.Required(
                     CONF_MAXIMUM_POWER_POINT,
@@ -2043,10 +2043,10 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlowWithRelo
         errors = {}
 
         if user_input is not None:
-            zero = int(user_input[CONF_ZERO_POWER_POINT])
+            minimum = int(user_input[CONF_MINIMUM_POWER_POINT])
             maximum = int(user_input[CONF_MAXIMUM_POWER_POINT])
-            if zero >= maximum:
-                errors["base"] = "zero_power_point_too_high"
+            if minimum >= maximum:
+                errors["base"] = "minimum_power_point_too_high"
             else:
                 self._data.update(user_input)
                 return await self.async_step_thermal_protection()
@@ -2054,8 +2054,8 @@ class HeatingCoilControllerOptionsFlowHandler(config_entries.OptionsFlowWithRelo
         data_schema = vol.Schema(
             {
                 vol.Required(
-                    CONF_ZERO_POWER_POINT,
-                    default=self._data.get(CONF_ZERO_POWER_POINT, _current(self.config_entry, CONF_ZERO_POWER_POINT, DEFAULT_ZERO_POWER_POINT)),
+                    CONF_MINIMUM_POWER_POINT,
+                    default=self._data.get(CONF_MINIMUM_POWER_POINT, _current(self.config_entry, CONF_MINIMUM_POWER_POINT, DEFAULT_MINIMUM_POWER_POINT)),
                 ): NumberSelector(NumberSelectorConfig(min=MIN_POWER_POINT, max=MAX_POWER_POINT, step=1, mode=NumberSelectorMode.BOX)),
                 vol.Required(
                     CONF_MAXIMUM_POWER_POINT,

@@ -4,6 +4,19 @@
 [![GitHub Release](https://img.shields.io/github/v/release/jozef-moravcik-homeassistant/heating-coil-controller)](https://github.com/jozef-moravcik-homeassistant/heating-coil-controller/releases)
 [![License](https://img.shields.io/github/license/jozef-moravcik-homeassistant/heating-coil-controller.svg)](LICENSE)
 
+## v1.0.2
+
+### Changed
+- **Zero power point** renamed to **Minimum power point (%)** – the stored value is taken over automatically after the update
+- At **0 % power** the DAC output is now always **0** (the coil is really off), regardless of the Minimum power point. Power 1 % = Minimum power point (starting power), 100 % = Maximum power point
+- Grid export status (STRATEGY 1 and 2) and battery charging enablement state (STRATEGY 1): a `sensor` or a `binary_sensor` can be selected (charging state also an `input_boolean`); the state `on`, `1` or `true` (any letter case) means ON
+- A coil held at 0 % by the Safety Fuse or by day-only mode at night no longer reserves part of the total power limit
+
+### Fixed
+- STRATEGY 1/2: the fast reduction after a solar drop was undone by a recalculation triggered by another coil, and did not reach the Slaves of a Master
+- After switching a coil ON, the strategy could start from the power from before it was switched OFF instead of 0 %
+- After switching Automatic power control back ON from manual mode, the strategy started from the manual power (e.g. 100 %) instead of 0 %; it is now also applied immediately
+
 ## v1.0.1 – Initial release
 
 First production release of the Heating Coil Controller integration.

@@ -84,7 +84,7 @@
         "title": "Ajuste de la curva de potencia de salida",
         "description": "Establezca los parámetros de la curva de potencia de salida",
         "data": {
-          "zero_power_point": "Punto de potencia cero (%)",
+          "minimum_power_point": "Punto de potencia mínima (%)",
           "maximum_power_point": "Punto de potencia máxima (%)",
           "gamma": "Gamma (%)"
         }
@@ -250,7 +250,7 @@
       "unknown": "Error inesperado",
       "no_modbus_nodes": "No se encontraron Modbus nodes en el sistema. Defina primero al menos un hub Modbus.",
       "no_serial_ports": "No se encontraron puertos serie libres. Puede que todos los puertos ya estén en uso.",
-      "zero_power_point_too_high": "El punto de potencia cero debe ser menor que el punto de potencia máxima.",
+      "minimum_power_point_too_high": "El punto de potencia mínima debe ser menor que el punto de potencia máxima.",
       "no_modbus_node_entries": "No se encontraron dispositivos de nodo Modbus. Cree primero al menos un dispositivo de nodo Modbus.",
       "dac_yaml_invalid": "dac.yaml contiene errores (las resistencias con un DAC no definido están bloqueadas):\n{dac_errors}",
       "dac_type_not_defined": "El tipo de DAC seleccionado no está definido en dac.yaml.",
@@ -339,7 +339,7 @@
         "title": "Ajuste de la curva de potencia de salida",
         "description": "Establezca los parámetros de la curva de potencia de salida",
         "data": {
-          "zero_power_point": "Punto de potencia cero (%)",
+          "minimum_power_point": "Punto de potencia mínima (%)",
           "maximum_power_point": "Punto de potencia máxima (%)",
           "gamma": "Gamma (%)"
         }
@@ -503,7 +503,7 @@
     "error": {
       "no_modbus_nodes": "No se encontraron Modbus nodes en el sistema. Defina primero al menos un hub Modbus.",
       "no_serial_ports": "No se encontraron puertos serie libres. Puede que todos los puertos ya estén en uso.",
-      "zero_power_point_too_high": "El punto de potencia cero debe ser menor que el punto de potencia máxima.",
+      "minimum_power_point_too_high": "El punto de potencia mínima debe ser menor que el punto de potencia máxima.",
       "no_modbus_node_entries": "No se encontraron dispositivos de nodo Modbus. Cree primero al menos un dispositivo de nodo Modbus.",
       "dac_yaml_invalid": "dac.yaml contiene errores (las resistencias con un DAC no definido están bloqueadas):\n{dac_errors}",
       "dac_type_not_defined": "El tipo de DAC seleccionado no está definido en dac.yaml.",

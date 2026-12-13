@@ -84,7 +84,7 @@
         "title": "Nastavenie krivky výstupného výkonu",
         "description": "Nastavenie parametrov krivky výstupného výkonu",
         "data": {
-          "zero_power_point": "Bod nulového výkonu (%)",
+          "minimum_power_point": "Bod minimálneho výkonu (%)",
           "maximum_power_point": "Bod maximálneho výkonu (%)",
           "gamma": "Gamma (%)"
         }
@@ -250,7 +250,7 @@
       "unknown": "Neočakávaná chyba",
       "no_modbus_nodes": "V systéme neboli nájdené žiadne Modbus nodes. Najprv definujte aspoň jeden Modbus hub.",
       "no_serial_ports": "Neboli nájdené žiadne voľné sériové porty. Všetky porty môžu byť už používané.",
-      "zero_power_point_too_high": "Bod nulového výkonu musí byť menší ako Bod maximálneho výkonu.",
+      "minimum_power_point_too_high": "Bod minimálneho výkonu musí byť menší ako Bod maximálneho výkonu.",
       "no_modbus_node_entries": "Neexistuje žiadne zariadenie typu Modbus Node. Najprv vytvorte aspoň jedno zariadenie typu Modbus Node.",
       "dac_yaml_invalid": "dac.yaml obsahuje chyby (špirály s nedefinovaným DAC sú zablokované):\n{dac_errors}",
       "dac_type_not_defined": "Zvolený typ DAC nie je definovaný v dac.yaml.",
@@ -339,7 +339,7 @@
         "title": "Nastavenie krivky výstupného výkonu",
         "description": "Nastavenie parametrov krivky výstupného výkonu",
         "data": {
-          "zero_power_point": "Bod nulového výkonu (%)",
+          "minimum_power_point": "Bod minimálneho výkonu (%)",
           "maximum_power_point": "Bod maximálneho výkonu (%)",
           "gamma": "Gamma (%)"
         }
@@ -503,7 +503,7 @@
     "error": {
       "no_modbus_nodes": "V systéme neboli nájdené žiadne Modbus nodes. Najprv definujte aspoň jeden Modbus hub.",
       "no_serial_ports": "Neboli nájdené žiadne voľné sériové porty. Všetky porty môžu byť už používané.",
-      "zero_power_point_too_high": "Bod nulového výkonu musí byť menší ako Bod maximálneho výkonu.",
+      "minimum_power_point_too_high": "Bod minimálneho výkonu musí byť menší ako Bod maximálneho výkonu.",
       "no_modbus_node_entries": "Neexistuje žiadne zariadenie typu Modbus Node. Najprv vytvorte aspoň jedno zariadenie typu Modbus Node.",
       "dac_yaml_invalid": "dac.yaml obsahuje chyby (špirály s nedefinovaným DAC sú zablokované):\n{dac_errors}",
       "dac_type_not_defined": "Zvolený typ DAC nie je definovaný v dac.yaml.",

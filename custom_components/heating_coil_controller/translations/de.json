@@ -84,7 +84,7 @@
         "title": "Anpassung der Ausgangsleistungskurve",
         "description": "Parameter der Ausgangsleistungskurve festlegen",
         "data": {
-          "zero_power_point": "Nullleistungspunkt (%)",
+          "minimum_power_point": "Minimalleistungspunkt (%)",
           "maximum_power_point": "Maximalleistungspunkt (%)",
           "gamma": "Gamma (%)"
         }
@@ -250,7 +250,7 @@
       "unknown": "Unerwarteter Fehler",
       "no_modbus_nodes": "Im System wurden keine Modbus Nodes gefunden. Definieren Sie zuerst mindestens einen Modbus-Hub.",
       "no_serial_ports": "Keine freien seriellen Ports gefunden. Möglicherweise sind alle Ports bereits belegt.",
-      "zero_power_point_too_high": "Der Nullleistungspunkt muss kleiner als der Maximalleistungspunkt sein.",
+      "minimum_power_point_too_high": "Der Minimalleistungspunkt muss kleiner als der Maximalleistungspunkt sein.",
       "no_modbus_node_entries": "Keine Modbus-Node-Geräte gefunden. Bitte erstellen Sie zuerst mindestens ein Modbus-Node-Gerät.",
       "dac_yaml_invalid": "dac.yaml enthält Fehler (Heizstäbe mit nicht definiertem DAC sind gesperrt):\n{dac_errors}",
       "dac_type_not_defined": "Der gewählte DAC-Typ ist in dac.yaml nicht definiert.",
@@ -339,7 +339,7 @@
         "title": "Anpassung der Ausgangsleistungskurve",
         "description": "Parameter der Ausgangsleistungskurve festlegen",
         "data": {
-          "zero_power_point": "Nullleistungspunkt (%)",
+          "minimum_power_point": "Minimalleistungspunkt (%)",
           "maximum_power_point": "Maximalleistungspunkt (%)",
           "gamma": "Gamma (%)"
         }
@@ -503,7 +503,7 @@
     "error": {
       "no_modbus_nodes": "Im System wurden keine Modbus Nodes gefunden. Definieren Sie zuerst mindestens einen Modbus-Hub.",
       "no_serial_ports": "Keine freien seriellen Ports gefunden. Möglicherweise sind alle Ports bereits belegt.",
-      "zero_power_point_too_high": "Der Nullleistungspunkt muss kleiner als der Maximalleistungspunkt sein.",
+      "minimum_power_point_too_high": "Der Minimalleistungspunkt muss kleiner als der Maximalleistungspunkt sein.",
       "no_modbus_node_entries": "Keine Modbus-Node-Geräte gefunden. Bitte erstellen Sie zuerst mindestens ein Modbus-Node-Gerät.",
       "dac_yaml_invalid": "dac.yaml enthält Fehler (Heizstäbe mit nicht definiertem DAC sind gesperrt):\n{dac_errors}",
       "dac_type_not_defined": "Der gewählte DAC-Typ ist in dac.yaml nicht definiert.",

@@ -304,7 +304,7 @@ The configuration of a Heating Coil consists of several steps. Virtual coils ski
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| **Zero power point (%)** | 0 | Analog output at 0 % power |
+| **Minimum power point (%)** | 0 | Analog output at 1 % power (starting power). At 0 % power the output is always 0. |
 | **Maximum power point (%)** | 100 | Analog output at 100 % power |
 | **Gamma (%)** | 0 | Shape of the curve (-50 ... +50) |
 
@@ -683,22 +683,24 @@ When Home Assistant stops, or when a Heating Coil device is unloaded or removed,
 
 ## 📈 Output Power Curve
 
-Power controllers are rarely linear, and many of them do not start at 0 V / 4 mA. The power curve maps the requested power (0-100 %) to the analog output (0-100 % of the DAC range):
+Power controllers are rarely linear, and many of them do not start at 0 V / 4 mA. The power curve maps the requested power (1-100 %) to the analog output (0-100 % of the DAC range):
 
 ```
- DAC output = Zero power point + curve(power) × (Maximum power point − Zero power point)
+ power = 0 %         →  DAC output = 0
+ power = 1 … 100 %   →  DAC output = Minimum power point + curve((power − 1) / 99) × (Maximum power point − Minimum power point)
 ```
 
 | Parameter | Use |
 |-----------|-----|
-| **Zero power point (%)** | DAC value at 0 % power. Set it to the point where the controller just starts to heat (e.g. 10 % if the controller does nothing below 1 V). |
+| **Minimum power point (%)** | DAC value at 1 % power - the starting power. Set it to the point where the controller just starts to heat (e.g. 10 % if the controller does nothing below 1 V). It is **not** used at 0 % power - then the output is always 0. |
 | **Maximum power point (%)** | DAC value at 100 % power. Set it to the point where the controller reaches full power (e.g. 90 % if it is fully open at 9 V). |
 | **Gamma (%)** | Shape of the curve (−50 ... +50). `0` = linear. Positive values raise the middle of the curve (at 50 % power the output is `50 % × (1 + gamma / 100)` of the range), negative values lower it. Use it to compensate a non-linear controller. |
 
-Example: Zero = 10, Maximum = 90, Gamma = 0 → 0 % power = 1.0 V, 50 % = 5.0 V, 100 % = 9.0 V (with a 0-10 V output).
+Example: Minimum = 10, Maximum = 90, Gamma = 0 → 0 % power = 0 V, 1 % = 1.0 V, 50 % ≈ 5.0 V, 100 % = 9.0 V (with a 0-10 V output).
 
-- When the coil is **ON** and the requested power is 0 % (e.g. no surplus, Safety Fuse, night in day-only mode), the output is exactly the **Zero power point**.
-- When the coil is switched **OFF** (and in the safe state), the output is set to the **minimum of the DAC range** (0 V / lowest current), regardless of the curve.
+- When the requested power is **0 %** (e.g. no surplus, Safety Fuse, night in day-only mode), when the coil is switched **OFF** and in the safe state, the output is set to the **minimum of the DAC range** (0 V / lowest current), regardless of the Minimum power point - the coil is really off.
+- A power between 0 and 1 % (e.g. a small share of the total power limit) is sent as the Minimum power point.
+- *Minimum power point* was called *Zero power point* up to version 1.0.1. The stored value is taken over automatically after the update.
 
 ---
 

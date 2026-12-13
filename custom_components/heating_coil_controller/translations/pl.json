@@ -84,7 +84,7 @@
         "title": "Dostosowanie krzywej mocy wyjściowej",
         "description": "Ustaw parametry krzywej mocy wyjściowej",
         "data": {
-          "zero_power_point": "Punkt zerowej mocy (%)",
+          "minimum_power_point": "Punkt minimalnej mocy (%)",
           "maximum_power_point": "Punkt maksymalnej mocy (%)",
           "gamma": "Gamma (%)"
         }
@@ -250,7 +250,7 @@
       "unknown": "Nieoczekiwany błąd",
       "no_modbus_nodes": "Nie znaleziono w systemie żadnych Modbus nodes. Najpierw zdefiniuj co najmniej jeden hub Modbus.",
       "no_serial_ports": "Nie znaleziono wolnych portów szeregowych. Możliwe, że wszystkie porty są już używane.",
-      "zero_power_point_too_high": "Punkt zerowej mocy musi być mniejszy niż punkt maksymalnej mocy.",
+      "minimum_power_point_too_high": "Punkt minimalnej mocy musi być mniejszy niż punkt maksymalnej mocy.",
       "no_modbus_node_entries": "Nie znaleziono urządzeń węzła Modbus. Najpierw utwórz co najmniej jedno urządzenie węzła Modbus.",
       "dac_yaml_invalid": "dac.yaml zawiera błędy (grzałki z niezdefiniowanym DAC są zablokowane):\n{dac_errors}",
       "dac_type_not_defined": "Wybrany typ DAC nie jest zdefiniowany w dac.yaml.",
@@ -339,7 +339,7 @@
         "title": "Dostosowanie krzywej mocy wyjściowej",
         "description": "Ustaw parametry krzywej mocy wyjściowej",
         "data": {
-          "zero_power_point": "Punkt zerowej mocy (%)",
+          "minimum_power_point": "Punkt minimalnej mocy (%)",
           "maximum_power_point": "Punkt maksymalnej mocy (%)",
           "gamma": "Gamma (%)"
         }
@@ -503,7 +503,7 @@
     "error": {
       "no_modbus_nodes": "Nie znaleziono w systemie żadnych Modbus nodes. Najpierw zdefiniuj co najmniej jeden hub Modbus.",
       "no_serial_ports": "Nie znaleziono wolnych portów szeregowych. Możliwe, że wszystkie porty są już używane.",
-      "zero_power_point_too_high": "Punkt zerowej mocy musi być mniejszy niż punkt maksymalnej mocy.",
+      "minimum_power_point_too_high": "Punkt minimalnej mocy musi być mniejszy niż punkt maksymalnej mocy.",
       "no_modbus_node_entries": "Nie znaleziono urządzeń węzła Modbus. Najpierw utwórz co najmniej jedno urządzenie węzła Modbus.",
       "dac_yaml_invalid": "dac.yaml zawiera błędy (grzałki z niezdefiniowanym DAC są zablokowane):\n{dac_errors}",
       "dac_type_not_defined": "Wybrany typ DAC nie jest zdefiniowany w dac.yaml.",

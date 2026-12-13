@@ -84,7 +84,7 @@
         "title": "Ajustarea curbei puterii de ieșire",
         "description": "Setați parametrii curbei puterii de ieșire",
         "data": {
-          "zero_power_point": "Punctul de putere zero (%)",
+          "minimum_power_point": "Punctul de putere minimă (%)",
           "maximum_power_point": "Punctul de putere maximă (%)",
           "gamma": "Gamma (%)"
         }
@@ -250,7 +250,7 @@
       "unknown": "Eroare neașteptată",
       "no_modbus_nodes": "Nu au fost găsite Modbus nodes în sistem. Definiți mai întâi cel puțin un hub Modbus.",
       "no_serial_ports": "Nu au fost găsite porturi seriale libere. Este posibil ca toate porturile să fie deja utilizate.",
-      "zero_power_point_too_high": "Punctul de putere zero trebuie să fie mai mic decât punctul de putere maximă.",
+      "minimum_power_point_too_high": "Punctul de putere minimă trebuie să fie mai mic decât punctul de putere maximă.",
       "no_modbus_node_entries": "Nu au fost găsite dispozitive nod Modbus. Creați mai întâi cel puțin un dispozitiv nod Modbus.",
       "dac_yaml_invalid": "dac.yaml conține erori (rezistențele cu un DAC nedefinit sunt blocate):\n{dac_errors}",
       "dac_type_not_defined": "Tipul de DAC selectat nu este definit în dac.yaml.",
@@ -339,7 +339,7 @@
         "title": "Ajustarea curbei puterii de ieșire",
         "description": "Setați parametrii curbei puterii de ieșire",
         "data": {
-          "zero_power_point": "Punctul de putere zero (%)",
+          "minimum_power_point": "Punctul de putere minimă (%)",
           "maximum_power_point": "Punctul de putere maximă (%)",
           "gamma": "Gamma (%)"
         }
@@ -503,7 +503,7 @@
     "error": {
       "no_modbus_nodes": "Nu au fost găsite Modbus nodes în sistem. Definiți mai întâi cel puțin un hub Modbus.",
       "no_serial_ports": "Nu au fost găsite porturi seriale libere. Este posibil ca toate porturile să fie deja utilizate.",
-      "zero_power_point_too_high": "Punctul de putere zero trebuie să fie mai mic decât punctul de putere maximă.",
+      "minimum_power_point_too_high": "Punctul de putere minimă trebuie să fie mai mic decât punctul de putere maximă.",
       "no_modbus_node_entries": "Nu au fost găsite dispozitive nod Modbus. Creați mai întâi cel puțin un dispozitiv nod Modbus.",
       "dac_yaml_invalid": "dac.yaml conține erori (rezistențele cu un DAC nedefinit sunt blocate):\n{dac_errors}",
       "dac_type_not_defined": "Tipul de DAC selectat nu este definit în dac.yaml.",
