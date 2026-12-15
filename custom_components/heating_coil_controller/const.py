@@ -265,9 +265,15 @@ MIN_POWER_POINT = 0
 MAX_POWER_POINT = 100
 MIN_SSR_CORRECTION = -100
 MAX_SSR_CORRECTION = 100
-# Interný offset SSR korekcie: skutočná sila korekcie fázového riadenia = SSR_CORRECTION_BASE + nastavená hodnota.
-# Pri nastavení 0 je výkon lineárny pre typickú špirálu so 3-fázovým SSR (namerané na 7,3 kW a 9 kW špirále).
-SSR_CORRECTION_BASE = 35
+# Tvar krivky SSR (%) spoločný pre všetky špirály – nenastavuje sa. Určený z meraní
+# smartmetrom po 5 % na 3 špirálach (7,5 a 8,5 kW).
+SSR_CURVE_S = 27          # S-krivka fázového riadenia (2. harmonická)
+SSR_CURVE_ASYMMETRY = 17  # pokles na začiatku a na konci rozsahu, hrb v strede (3. harmonická)
+SSR_CURVE_KNEE = 9        # zlom krivky: nad ním výkon rastie pomalšie
+SSR_CURVE_KNEE_POINT = 58 # poloha zlomu v riadiacom rozsahu (%)
+# Rozsah korekcie linearity (%), v ktorom krivka ešte všade rastie; hodnoty mimo sa orežú
+SSR_CORRECTION_EFFECTIVE_MIN = -85
+SSR_CORRECTION_EFFECTIVE_MAX = 35
 
 ##############################################################################################################################
 # Basic settings – Heating coil power ########################################################################################

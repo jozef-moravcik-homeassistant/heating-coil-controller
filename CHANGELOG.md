@@ -4,6 +4,12 @@
 [![GitHub Release](https://img.shields.io/github/v/release/jozef-moravcik-homeassistant/heating-coil-controller)](https://github.com/jozef-moravcik-homeassistant/heating-coil-controller/releases)
 [![License](https://img.shields.io/github/license/jozef-moravcik-homeassistant/heating-coil-controller.svg)](LICENSE)
 
+## v1.0.3
+
+### Changed
+- More accurate linearization of the SSR phase-angle control. The model now also describes the knee of the real power curve at about 60 % power: `P(s) = s − a·sin(2πs)/(2π) − b·sin(3πs)/(3π) + d·[T(s) − sin(πs)] − c·sin(πs)/π`. Its constants come from smart meter measurements in 5 % steps on three coils (7.5 kW and 8.5 kW); with an individually set Linearity correction the real power of all three stayed within 2 % of the ideal line
+- **Linearity correction (%)** now raises (positive values) or lowers (negative values) the power over the whole range instead of changing the strength of the S-curve. Effective range −85 … +35. The default 0 stays. **If you have set a value other than 0, set it again** – the same number now has a different effect
+
 ## v1.0.2
 
 ### Changed
